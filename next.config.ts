@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
     "/i/*/invitation.pdf": ["./src/modules/invitations/fonts/*.ttf"],
   },
   experimental: {
+    agentUpgrade: "security",
     // Verification-only cold runs; normal builds retain the framework default.
     turbopackFileSystemCacheForBuild: process.env.FONT_COLD_BUILD !== "1",
   },
