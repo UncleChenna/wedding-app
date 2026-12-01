@@ -1,4 +1,3 @@
-import { gunzipSync } from "node:zlib";
 import { createOfflineQueuePolicy } from "@/modules/checkin/lib/offline-queue";
 
 import { runInNewContext } from "node:vm";
@@ -393,23 +392,12 @@ it("embeds the scanner worker as executable self-contained JavaScript without to
 });
 
 describe("worker transfer encoding", () => {
-  it("compresses the complete public script without changing update semantics", async () => {
-    const response = serviceWorkerResponse(null, "gzip, deflate, br");
-    expect(response.headers.get("Content-Encoding")).toBe("gzip");
-    expect(response.headers.get("Vary")).toBe("Accept-Encoding");
+  it("leaves compression to Next.js while preserving executable source and update semantics", async () => {
+    const response = serviceWorkerResponse();
+    expect(response.headers.get("Content-Encoding")).toBeNull();
+    expect(response.headers.get("Content-Type")).toBe("application/javascript; charset=utf-8");
     expect(response.headers.get("Cache-Control")).toBe("no-cache, no-store, must-revalidate");
     expect(response.headers.get("Service-Worker-Allowed")).toBe("/");
-    const bytes = Buffer.from(await response.arrayBuffer());
-    expect(gunzipSync(bytes).toString()).toBe(serviceWorkerSource());
-    expect(bytes.byteLength).toBeLessThan(Buffer.byteLength(serviceWorkerSource()));
+    expect(await response.text()).toBe(serviceWorkerSource());
   });
-  it.each(["", "br", "gzip;q=0, *;q=1", "gzip;q=0.000", "notgzip"])(
-    "retains identity for unsupported or refused gzip: %s",
-    async (encoding) => {
-      const response = serviceWorkerResponse(null, encoding);
-      expect(response.headers.get("Content-Encoding")).toBeNull();
-      expect(response.headers.get("Vary")).toBe("Accept-Encoding");
-      expect(await response.text()).toBe(serviceWorkerSource());
-    },
-  );
 });
