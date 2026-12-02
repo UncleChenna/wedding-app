@@ -11,7 +11,7 @@ owner: chenna
 blocked_by: []
 blocks: []
 branch: TICKET-268
-pr: ""
+pr: "https://github.com/UncleChenna/wedding-app/pull/234"
 created: 2026-12-01
 updated: 2026-12-02
 ---
@@ -34,7 +34,7 @@ The owner requested fixing and pushing the existing local changes, retaining the
 - [x] Lint, types, unit tests and production build pass.
 - [x] Browser checks cover custom dropdowns, loading presentation and responsive layouts.
 - [x] Remaining limitations and migration evidence are documented.
-- [ ] Changes are pushed in a PR to develop.
+- [x] Changes are pushed in a PR to develop.
 
 ## Test plan
 
