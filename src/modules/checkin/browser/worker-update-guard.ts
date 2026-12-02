@@ -23,7 +23,7 @@ interface Host {
   ): void;
 }
 
-/** Embedded verbatim in every worker. No credentials or event identities leave the journal. */
+/** Embedded in every worker. No credentials or event identities leave the journal. */
 export function installWorkerUpdateGuard(host: Host, store: () => Store) {
   function serialized<T>(operation: () => Promise<T>): Promise<T> {
     if (!host.navigator?.locks) return Promise.reject(new Error("Update coordination unavailable"));
@@ -51,7 +51,7 @@ export function installWorkerUpdateGuard(host: Host, store: () => Store) {
         let activation: Promise<void> | undefined;
         const result = await serialized(async () => {
           const current = await status();
-          // Never trust a caller's claimed pending count or compatibility override.
+          // Never trust a claimed pending count or override.
           if (data.type === "ACTIVATE_WORKER_UPDATE" && current.state === "ready")
             activation = host.skipWaiting();
           return current;
@@ -59,15 +59,13 @@ export function installWorkerUpdateGuard(host: Host, store: () => Store) {
         event.ports[0]?.postMessage(result);
         const clients = await host.clients.matchAll({ type: "window", includeUncontrolled: true });
         for (const tab of clients) tab.postMessage({ type: "WORKER_UPDATE_STATE", ...result });
-        // Activation itself takes the same lock. Awaiting it inside serialized() deadlocks.
+        // Activation takes the same lock; awaiting it inside serialized() deadlocks.
         await activation;
       })().catch(() => event.ports[0]?.postMessage({ state: "unavailable" })),
     );
   });
   return {
-    /** Natural activation after all tabs close is allowed only to inspect compatible evidence.
-     * A future/invalid journal must not trigger cache deletion or private-store invalidation.
-     */
+    /** After all tabs close, activation may only inspect compatible evidence; never delete caches. */
     async cleanUp(operation: () => Promise<void>) {
       try {
         await serialized(async () => {

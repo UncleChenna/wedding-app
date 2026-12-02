@@ -7,7 +7,7 @@ interface InstallEvent extends Event {
 }
 type StorageAccess = Pick<Storage, "getItem" | "setItem">;
 
-/** One browser event can be consumed only once, even across several mounted controls. */
+/** A browser event can be consumed once, across all controls. */
 export function createInstallPromptController(
   host: EventTarget,
   storage: StorageAccess,
@@ -25,7 +25,7 @@ export function createInstallPromptController(
     const value = Number(storage.getItem(INSTALL_DISMISSED_KEY));
     if (Number.isFinite(value)) until = value;
   } catch {
-    // Private browsing may disable storage; session dismissal still works.
+    // Storage may be disabled; session dismissal still works.
   }
   const update = () => {
     const next =
@@ -45,9 +45,7 @@ export function createInstallPromptController(
     until = now() + DISMISSAL_MS;
     try {
       storage.setItem(INSTALL_DISMISSED_KEY, String(until));
-    } catch {
-      // Keep the in-memory dismissal when persistent storage is unavailable.
-    }
+    } catch {}
     update();
   };
   const capture = (event: Event) => {
@@ -86,13 +84,13 @@ export function createInstallPromptController(
       busy = true;
       update();
       try {
-        // Called synchronously from the click handler to retain user activation.
+        // Call synchronously from the click to keep user activation.
         await event.prompt();
         const result = await event.userChoice;
         if (result.outcome === "dismissed") dismiss();
         else installed = true;
       } catch {
-        // A rejected or expired native prompt must not interrupt the page.
+        // A rejected native prompt must not interrupt the page.
         dismiss();
       } finally {
         busy = false;

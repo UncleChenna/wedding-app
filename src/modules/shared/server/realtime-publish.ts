@@ -13,7 +13,7 @@ type Executor = Pick<Db, "execute">;
 
 let available: Promise<boolean> | undefined;
 
-/** Plain Postgres (CI) has no Realtime; there, publishing is a no-op. */
+/** No-op on plain Postgres (CI). */
 function realtimeAvailable(database: Executor): Promise<boolean> {
   available ??= database
     .execute<{ ok: boolean }>(
@@ -28,10 +28,8 @@ function realtimeAvailable(database: Executor): Promise<boolean> {
 }
 
 /**
- * Publishes one notification to a station's private topic (ADR 0024). Call it inside the write's
- * transaction: `realtime.send` stores the message in `realtime.messages`, so it's delivered only
- * if the write commits, and a rollback publishes nothing. The payload is checked against the
- * station's contract first, so a private field can't be sent by mistake.
+ * Publishes a notification to a station topic (ADR 0024). Call inside the write's transaction so
+ * it's delivered only on commit. The payload is checked against the station contract first.
  */
 export async function publishToStation<S extends Station, E extends StationEvent<S>>(
   database: Executor,

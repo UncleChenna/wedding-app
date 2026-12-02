@@ -11,7 +11,7 @@ import {
 import type { AdminMenuItem } from "../server/menu-repository";
 import { saveMenuItemAction } from "../server/menu-actions";
 
-/** Add or edit one menu item. A new item has no station until the admin chooses one. */
+/** Add or edit one menu item. New items have no station until chosen. */
 export function MenuItemForm({ item }: { item?: AdminMenuItem }) {
   const [state, action, pending] = useActionState<MenuFormState, FormData>(saveMenuItemAction, {
     status: "idle",
@@ -20,12 +20,12 @@ export function MenuItemForm({ item }: { item?: AdminMenuItem }) {
   const form = useRef<HTMLFormElement>(null);
   const prefix = item ? `menu-${item.id}` : "menu-new";
   const errors = state.status === "error" ? (state.fields ?? {}) : {};
-  // React resets a form after its action; on an error, what was typed comes back as the defaults.
+  // On error, restore what was typed as defaults after React's reset.
   const typed = state.status === "error" ? (state.values ?? {}) : {};
-  // Selects don't take new defaults after a reset, so these two are controlled instead.
+  // Selects ignore new defaults after a reset, so these are controlled.
   const [category, setCategory] = useState<string>(item?.category ?? "");
   const [station, setStation] = useState<string>(item?.station ?? "");
-  // After a new item is added, clear its choices too (adjusting state during render, not in an effect).
+  // Clear choices after adding (state adjusted during render, not in an effect).
   const [handled, setHandled] = useState(state);
   if (handled !== state) {
     setHandled(state);

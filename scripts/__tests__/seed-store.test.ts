@@ -8,7 +8,6 @@ import { buildSeedData } from "../seed-data";
 import { writeSeedData } from "../seed-store";
 
 let client: Sql;
-// Explicit opt-in: this suite replaces only the caller's disposable local fixtures.
 describe.runIf(process.env.RUN_SEED_DB_TESTS === "1")("persisted seed repeatability", () => {
   beforeAll(() => {
     process.loadEnvFile(".env.local");

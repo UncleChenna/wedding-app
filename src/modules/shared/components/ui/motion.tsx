@@ -6,7 +6,7 @@ export interface MotionProps extends HTMLAttributes<HTMLDivElement> {
   pace?: "enter" | "signature";
 }
 
-/** CSS-only entrance: content is server-rendered and actions never await animation. */
+/** CSS-only entrance; actions never await animation. */
 export function FadeIn({ pace = "enter", className, ...props }: MotionProps) {
   return (
     <div

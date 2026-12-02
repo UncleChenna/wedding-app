@@ -2,7 +2,7 @@ import "server-only";
 
 import { activeThemesToCssText, getActiveThemes } from "@/modules/theming";
 
-/** Standalone outage document: no database/render fetch and no private URL interpolation. */
+/** Standalone outage page: no fetches, no private URLs. */
 export function requestRetryDocument(context: "invitation" | "ordering" = "invitation") {
   const fonts = ["cormorant", "playfair", "inter", "jost"];
   const fontFaces = fonts
@@ -11,7 +11,7 @@ export function requestRetryDocument(context: "invitation" | "ordering" = "invit
         `@font-face{font-family:"${font}";src:url("/share/fonts/${font}.ttf") format("truetype");font-display:swap;font-weight:100 900}`,
     )
     .join("\n");
-  // Keep metrics aligned with src/modules/theming/font-fallbacks.css.
+  // Keep metrics in sync with src/modules/theming/font-fallbacks.css.
   const metrics = [
     ["cormorant", "Times New Roman", "Liberation Serif", 95.27, 29.59, 96.98],
     ["playfair", "Times New Roman", "Liberation Serif", 97.25, 22.56, 111.26],

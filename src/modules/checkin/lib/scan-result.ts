@@ -1,4 +1,4 @@
-/** Read-only scan states. None represents a committed admission (TICKET-061). */
+/** Read-only scan states; none is a committed admission. */
 export type ScanReadState =
   | "valid"
   | "already_used"
@@ -79,7 +79,7 @@ export function scanResultPresentation(state: ScanReadState): Readonly<Presentat
   return presentations[state];
 }
 
-/** Explicit display-only projection; no storage format or authorization boundary. */
+/** Display-only projection. */
 export type ScanGuestDisplay = {
   name: string;
   partySize: number;

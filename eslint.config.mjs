@@ -65,6 +65,8 @@ export default defineConfig([
     rules: { "no-console": "off" },
   },
   globalIgnores([
+    ".pnpm-store/**",
+    ".playwright-mcp/**",
     ".worktrees/**",
     ".harness/**",
     "tooling/plugin/dist/**",

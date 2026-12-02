@@ -9,9 +9,8 @@ import { setOrderingOpen } from "./support/ordering-open";
 import { applyTheme } from "./support/theme";
 
 /**
- * TICKET-075 on a production build against this worktree's local Supabase stack:
  * RUN_ORDER_STATUS_E2E=1 pnpm exec playwright test e2e/order-status.spec.ts --project=mobile
- * Needs STAFF_SESSION_SECRET (the kitchen tablet signs in) and SUPABASE_JWT_SECRET.
+ * Needs STAFF_SESSION_SECRET and SUPABASE_JWT_SECRET.
  */
 function credential(pin: string) {
   const salt = randomBytes(32);
@@ -111,7 +110,6 @@ test.describe("guest order status", () => {
       });
       expect(Date.now() - served).toBeLessThan(2_000);
 
-      // The receipt the page polls is the server's v4 order id, and the response is statuses only.
       const [receipt] = receipts;
       expect(receipt).toMatch(
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
@@ -120,13 +118,12 @@ test.describe("guest order status", () => {
       expect(await answer.json()).toEqual({ stations: [{ station: "kitchen", status: "served" }] });
       const guessed = await guestContext.request.get(`/api/orders/${randomUUID()}/status`);
       expect(guessed.status()).toBe(404);
-      // Polling is gentle (about every 1.5s), and stops once settled.
+      // Polls about every 1.5s and stops once settled.
       expect(receipts.length).toBeLessThan(20);
       const settledAt = receipts.length;
       await guest.waitForTimeout(4_000);
       expect(receipts.length).toBe(settledAt);
 
-      // Guest page: every theme at every review width.
       for (const theme of themes)
         for (const width of [375, 768, 1280]) {
           await guest.setViewportSize({ width, height: 900 });

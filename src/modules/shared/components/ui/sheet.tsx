@@ -16,13 +16,15 @@ export interface SheetProps {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * Keep Tab inside the dialog. A modal <dialog> makes the page behind it inert,
- * but Tab past the last control still escapes to the browser UI.
- */
+/** Trap Tab: inert background doesn't stop Tab escaping to the browser UI. */
 function trapTab(event: KeyboardEvent<HTMLDialogElement>) {
   if (event.key !== "Tab") return;
-  const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  // Nested previews/share dialogs own their keyboard focus.
+  if (event.target instanceof Element && event.target.closest("dialog") !== event.currentTarget)
+    return;
+  const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (element) => !element.hidden && !element.closest("[hidden]"),
+  );
   const first = focusable[0];
   const last = focusable.at(-1);
   if (!first || !last) return;
@@ -36,11 +38,7 @@ function trapTab(event: KeyboardEvent<HTMLDialogElement>) {
   }
 }
 
-/**
- * A modal panel built on the native <dialog> element (Escape, inert background
- * and focus return for free; Tab is trapped explicitly). Slides up from the
- * bottom on phones and sits centred on larger screens.
- */
+/** Modal on native <dialog> (Escape, inert background, focus return). Bottom sheet on phones, centred on larger screens. */
 export function Sheet({ open, onOpenChange, title, description, children, className }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -59,18 +57,19 @@ export function Sheet({ open, onOpenChange, title, description, children, classN
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
-        // Keep Escape in the controlled-state path: native close restores focus
-        // before its queued close event, allowing a quick reopen to be lost.
+        if (event.target !== event.currentTarget) return;
+        event.stopPropagation();
+        // Handle Escape via state: native close restores focus before its close event, so a quick reopen could be lost.
         event.preventDefault();
         onOpenChange(false);
       }}
       onClose={(event) => {
-        // A close event queued before a reopen must not close the new dialog.
+        // A queued close must not close a reopened dialog.
         if (!event.currentTarget.open) onOpenChange(false);
       }}
       onKeyDown={trapTab}
       onClick={(event) => {
-        // A click on the dialog element itself (not its content) is a backdrop click.
+        // Backdrop click.
         if (event.target === event.currentTarget) onOpenChange(false);
       }}
       className={cn(

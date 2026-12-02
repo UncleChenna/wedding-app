@@ -181,7 +181,7 @@ describe.runIf(process.env.RUN_SEATING_DB_TESTS === "1")("seating persistence", 
     const t = await table(3);
     const a = await party();
     const b = await party();
-    // Hold the target so both independent connections reach the same contention point.
+    // Hold the target so both connections contend.
     let release: () => void = () => {};
     let locked: () => void = () => {};
     const acquired = new Promise<void>((resolve) => {

@@ -2,7 +2,7 @@ import "server-only";
 import { defaultEventSettings, eventSettingsSchema } from "../lib/event-settings";
 import { logger } from "../lib/logger";
 
-/** Public branding may fall back during an outage; this never authorizes a private page. */
+/** Public branding may fall back; never authorizes anything. */
 export async function readManifestCoupleNames(
   load: () => Promise<unknown>,
   warn: () => void,

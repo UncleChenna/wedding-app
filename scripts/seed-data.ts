@@ -110,7 +110,7 @@ const MENU: Array<Omit<Insert<typeof schema.menuItems>, "id" | "sortOrder">> = [
 export type SeedProfile = "default" | "load";
 export const SEED_TIME = new Date("2026-10-21T12:00:00Z");
 
-/** Build synthetic local fixtures; never use deterministic tokens in production. */
+/** Synthetic local fixtures; deterministic tokens never belong in production. */
 export function buildSeedData(seed = 20261021, profile: SeedProfile = "default"): SeedData {
   const faker = new Faker({ locale: [en] });
   faker.seed(seed);
@@ -121,7 +121,6 @@ export function buildSeedData(seed = 20261021, profile: SeedProfile = "default")
     id: theme.id,
     name: theme.name,
     tokens: theme,
-    // One theme per device colour scheme is active (src/modules/theming/config.ts).
     isActive: ACTIVE_THEME_IDS[theme.colorScheme] === theme.id,
   }));
 
@@ -263,7 +262,7 @@ export function buildSeedData(seed = 20261021, profile: SeedProfile = "default")
     }
   }
 
-  // Seat attending guests, filling tables in order (household stays together).
+  // Seat attending guests in table order, households together.
   const attending = new Set(rsvps.filter((r) => r.attending).map((r) => r.invitationId));
   const seated = new Map<string, number>();
   for (const invitation of invitations) {
@@ -402,7 +401,7 @@ export function buildSeedData(seed = 20261021, profile: SeedProfile = "default")
       source: "online",
     },
   ];
-  // Explicit timestamps avoid database defaultNow() changing persisted row hashes.
+  // Explicit timestamps keep row hashes stable.
   const timestamps = <T extends object>(rows: T[]) =>
     rows.map((row) => ({
       createdAt: now,

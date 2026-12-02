@@ -110,7 +110,6 @@ it("does not replace an already committed transaction receipt with a later sessi
     people: 1,
     recordedAt: "2026-12-19T12:00:00.000Z",
   });
-  // The actual admission adapter reauthorizes inside the locked transaction,
-  // before a write. Read operations still recheck before returning private names.
+  // Admission reauthorizes inside its transaction; reads recheck before returning names.
   expect(p.authorize).toHaveBeenCalledTimes(1);
 });

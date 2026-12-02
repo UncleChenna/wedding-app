@@ -41,6 +41,9 @@
     "test-results",
     ".worktrees",
     ".harness",
-    "tooling/plugin/dist"
+    "tooling/plugin/dist",
+    ".pnpm-store",
+    ".playwright-mcp",
+    "artifacts"
   ]
 }

@@ -121,6 +121,27 @@ describe("Input", () => {
 });
 
 describe("Toast", () => {
+  it.each([0, 600_000])("closes within a minute even when asked for %ims", (duration) => {
+    vi.useFakeTimers();
+    function Long() {
+      const { toast } = useToast();
+      return (
+        <button onClick={() => toast({ title: "Heads up", tone: "danger", duration })}>go</button>
+      );
+    }
+    render(
+      <ToastProvider>
+        <Long />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByText("go"));
+    act(() => vi.advanceTimersByTime(59_999));
+    expect(screen.getByRole("alert")).toHaveTextContent("Heads up");
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+    vi.useRealTimers();
+  });
+
   function Trigger() {
     const { toast } = useToast();
     return <button onClick={() => toast({ title: "Order sent", duration: 1000 })}>go</button>;

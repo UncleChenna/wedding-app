@@ -41,7 +41,7 @@ export function signStaffSession(
   return `${body}.${signature(body, device, key).toString("base64url")}`;
 }
 
-/** Authentication also requires a live database check of role, version and revocation. */
+/** Also needs a live DB check of role, version and revocation. */
 export function readStaffSession(
   token: string,
   device: string,

@@ -14,7 +14,6 @@ type Dependencies = {
   now: number;
 };
 
-/** Production wiring for the `/p/<pass>` route. */
 export function resolveGatePassFrom(db: Pick<Db, "select">, token: unknown) {
   return resolveGatePass(token, {
     keys: loadGateSigningKeys(),
@@ -23,10 +22,7 @@ export function resolveGatePassFrom(db: Pick<Db, "select">, token: unknown) {
   });
 }
 
-/**
- * Resolves a `/p/<pass>` URL to a read-only, guest-safe state. The signature is checked before
- * any database read, and only the outcome is logged, never the pass or guest details.
- */
+/** Resolves `/p/<pass>` to a guest-safe state. Signature checked before any read; logs only the outcome. */
 export async function resolveGatePass(token: unknown, deps: Dependencies): Promise<PassResolution> {
   const result = await resolve(token, deps);
   logger.info("gate pass resolved", { state: result.state });

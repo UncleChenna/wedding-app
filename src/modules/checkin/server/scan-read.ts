@@ -51,7 +51,7 @@ export function postScanRead(request: Request) {
         );
         if (!recorded) return { state: "session_expired" };
       }
-      // Revocation or expiry during reading/logging must not reveal private guest information.
+      // Revocation or expiry mid-read must not reveal guest data.
       if (!(await reauthorize())) return { state: "session_expired" };
       return result;
     },

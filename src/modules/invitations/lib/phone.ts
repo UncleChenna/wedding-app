@@ -12,10 +12,8 @@ function invalidPhone(): PhoneResult {
 }
 
 /**
- * Normalise ordinary contact numbers for sharing. UK is the only default country.
- * Checks structure, not allocation, ownership, reachability or WhatsApp membership.
- * International contact numbers must contain 7–15 digits; shorter service codes
- * and extensions are not supported. Non-UK national formats need a country code.
+ * Normalise contact numbers for sharing (UK default). Checks structure only.
+ * International numbers need 7–15 digits; non-UK national formats need a country code.
  */
 export function normalisePhone(input: unknown): PhoneResult {
   if (typeof input !== "string" || input.length > 200 || /[\r\n\t]/.test(input)) {
@@ -23,8 +21,7 @@ export function normalisePhone(input: unknown): PhoneResult {
   }
 
   const presented = input.trim();
-  // Parentheses must enclose digits, without nesting. Never silently strip letters,
-  // extensions, embedded plus signs or arbitrary punctuation into a different number.
+  // Parentheses must enclose digits without nesting. Never silently strip letters, extensions or extra pluses.
   if (!/^\+?(?:[0-9 .\u00a0-]|\([0-9]+\))+$/.test(presented)) {
     return invalidPhone();
   }
@@ -48,8 +45,7 @@ export function normalisePhone(input: unknown): PhoneResult {
 
   if (digits.startsWith("44")) {
     const national = digits.slice(2);
-    // Ordinary UK numbers have ten national digits; some geographic numbers
-    // beginning 1 have nine. A trunk zero after +44 is never significant.
+    // UK numbers have ten national digits (some geographic ones nine). A zero after +44 is dropped.
     if (!/^(?:[1-9][0-9]{9}|1[0-9]{8})$/.test(national)) return invalidPhone();
   }
 

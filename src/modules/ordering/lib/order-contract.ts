@@ -33,7 +33,7 @@ export type OrderResult =
       status: "rejected";
       reason: OrderRejection;
       itemIds?: string[];
-      /** Only for `cooldown`: whole seconds until this table may order again. */
+      /** `cooldown` only: seconds until the table may order again. */
       retryAfterSeconds?: number;
     }
   | { status: "unavailable" };
@@ -74,7 +74,6 @@ export const orderCopy = {
   } satisfies Record<OrderRejection, string>,
 } as const;
 
-/** The cooldown message names the wait, so guests know exactly when to try again. */
 export function cooldownMessage(seconds: number): string {
   return seconds <= 1
     ? "Your table's last order went in a moment ago. You can send this one in a second."

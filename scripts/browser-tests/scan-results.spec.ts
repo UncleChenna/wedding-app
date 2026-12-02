@@ -109,8 +109,7 @@ for (const [title, data] of [
               const paint = () => {
                 ctx.fillStyle = "white";
                 ctx.fillRect(0, 0, 512, 512);
-                // The next guest has not presented a pass yet. Leaving the same
-                // QR in this new stream would immediately produce another result.
+                // Clear the stream: the same QR would immediately produce another result.
                 if (captures === 1) ctx.drawImage(image, 0, 0);
               };
               Object.assign(window, { scanStarted: performance.now() });

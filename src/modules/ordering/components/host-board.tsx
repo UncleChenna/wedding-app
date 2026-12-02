@@ -15,7 +15,7 @@ import { ticketAge } from "../lib/station-board";
 const stationLabels = { kitchen: "Food", bar: "Drinks" } as const;
 const statusLabels = { received: "Waiting", preparing: "Preparing" } as const;
 
-/** Open orders for a host's tables. It refreshes every few seconds while the tab is visible. */
+/** Open orders for a host's tables; refreshes while the tab is visible. */
 export function HostBoard({ initial }: { initial: Board }) {
   const notifications = useOptionalToast();
   const [tickets, setTickets] = useState<HostTicket[]>(initial.tickets);
@@ -36,7 +36,7 @@ export function HostBoard({ initial }: { initial: Board }) {
       setTickets(parsed.data.tickets);
       setNow(Date.parse(parsed.data.generatedAt));
     } catch {
-      // Offline for a moment: keep the last board and try again on the next tick.
+      // Offline: keep the last board and retry next tick.
     }
   }, []);
 
@@ -67,7 +67,7 @@ export function HostBoard({ initial }: { initial: Board }) {
         setSignedOut(true);
         return;
       }
-      // Someone at the station already served or cancelled it: the refetch shows the truth.
+      // Already moved at the station; the refetch shows the truth.
       if (!response.ok && response.status !== 409 && response.status !== 404)
         throw new Error("not saved");
       notifications?.toast({

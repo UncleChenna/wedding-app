@@ -1,4 +1,4 @@
-/** Short-lived, single-flight dependency check. A timed-out query is not multiplied by polling. */
+/** Short-lived, single-flight dependency check, so polling can't pile up queries. */
 export function createHealthProbe<T>(query: () => Promise<T>, timeoutMs = 2000, ttlMs = 5000) {
   let current: Promise<T | null> | undefined;
   let running = false;

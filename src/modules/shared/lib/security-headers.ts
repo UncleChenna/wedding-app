@@ -1,11 +1,8 @@
 import { z } from "zod";
 
 /**
- * Security headers applied to every route (see next.config.ts).
- *
- * The CSP uses 'unsafe-inline' for scripts and styles instead of nonces:
- * nonces force every page to render dynamically, which disables static
- * prerendering. See docs/decisions/0006-security-headers.md.
+ * Security headers for every route. The CSP uses 'unsafe-inline' rather than nonces, which would
+ * disable static prerendering. See docs/decisions/0006-security-headers.md.
  */
 
 export interface SecurityHeaderOptions {
@@ -29,7 +26,7 @@ export function buildContentSecurityPolicy({ isDev, supabaseUrl }: SecurityHeade
   if (supabaseUrl) {
     const parsed = connectionUrl.safeParse(supabaseUrl);
     if (!parsed.success) {
-      // Configuration fails closed; never include the supplied value or credentials.
+      // Fails closed; never echoes the value.
       throw new Error(
         "NEXT_PUBLIC_SUPABASE_URL must be an HTTP(S) URL with an exact hostname and no credentials",
       );
@@ -69,7 +66,7 @@ export function securityHeaders(options: SecurityHeaderOptions): { key: string; 
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    // Camera is needed on the same origin for gate check-in QR scanning.
+    // Camera for gate QR scanning.
     {
       key: "Permissions-Policy",
       value: "camera=(self), microphone=(), geolocation=(), payment=()",

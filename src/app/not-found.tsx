@@ -8,7 +8,7 @@ export default function NotFound() {
     <PagePlaceholder
       eyebrow="404"
       title={
-        // A fixed break keeps the heading from re-wrapping when the display font arrives.
+        // A fixed break stops re-wrapping when the display font loads.
         <>
           This page <span className="block">wandered off</span>
         </>

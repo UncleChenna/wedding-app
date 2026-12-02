@@ -3,7 +3,7 @@ import type { ShareInput } from "@/modules/invitations/lib/share";
 export const guestListStatuses = ["draft", "sent", "rsvp_yes", "rsvp_no", "revoked"] as const;
 export type GuestListStatus = (typeof guestListStatuses)[number];
 
-/** Authorized admin view only. Contact details and internal notes are not needed here. */
+/** Admin view only; no contact details or internal notes. */
 export interface GuestListInvitation {
   id: string;
   name: string;
@@ -28,7 +28,7 @@ export interface GuestListFilters {
   tableId?: string | null;
 }
 
-/** Shared by the list and future exports; stable ordering follows the server query. */
+/** Stable ordering follows the server query. */
 export function filterGuestList(
   invitations: readonly GuestListInvitation[],
   filters: GuestListFilters,

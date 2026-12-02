@@ -24,7 +24,7 @@ describe.runIf(process.env.RUN_SCAN_OBSERVATION_DB_TESTS === "1")(
         connection: { application_name: "TICKET-062-observation-tests" },
       });
       db = drizzle(client, { schema });
-      // Disposable guarded database only: grant SELECT so empty reads prove RLS, not missing privileges.
+      // Grant SELECT so empty reads prove RLS, not missing privileges.
       await client`DO $$ BEGIN
       IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
       IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;

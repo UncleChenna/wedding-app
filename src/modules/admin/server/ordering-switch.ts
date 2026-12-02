@@ -10,7 +10,7 @@ import { eventSettings } from "@/modules/shared/server/db/schema";
 import { orderingSwitchCopy, type OrderingSwitchState } from "../lib/ordering-switch";
 import { withCurrentAdminAccess } from "./current-admin-access";
 
-/** ORD-7: the couple opens and closes guest ordering. Checks admin access itself, like every action. */
+/** Opens and closes guest ordering. Checks admin access itself. */
 export async function setOrderingOpenAction(
   _previous: OrderingSwitchState,
   form: FormData,

@@ -34,11 +34,11 @@ import { TYPE_STYLES } from "../lib/typography";
 import { MotionShowcase } from "./motion-showcase";
 import { ShowcaseInteractive } from "./showcase-interactive";
 
-/** Realistic length for a signed gate pass URL; TICKET-056 defines the real format. */
+/** Realistic signed pass URL length. */
 const SAMPLE_PASS =
   "https://wedding.example/p/eyJ2IjoxLCJpbnYiOiJpbnZfOGs0bTJ4IiwicCI6Mn0.MEUCIQD3pQx7Zr9nW1vYH5kTq2LsA8cJdF0eRgUoBiNtPmXwVhIgK4sZ";
 
-/** Fixed status meanings (THM-4). Class names are literal so Tailwind can see them. */
+/** Fixed status meanings; literal class names so Tailwind sees them. */
 const STATUS_EXAMPLES: ReadonlyArray<{
   kind: StatusKind;
   label: string;
@@ -69,7 +69,7 @@ const STATUS_EXAMPLES: ReadonlyArray<{
   },
 ];
 
-/** Every base component rendered in one theme. Used by /dev/theme. */
+/** Every base component in one theme, for /dev/theme. */
 export function ThemeShowcase({ theme, active }: { theme: Theme; active: boolean }) {
   return (
     <section
@@ -243,7 +243,7 @@ export function ThemeShowcase({ theme, active }: { theme: Theme; active: boolean
               <Button size="md">Medium</Button>
               <Button size="lg">Large</Button>
             </div>
-            {/* Shown in place; on a phone a real step keeps it pinned to the bottom of the screen. */}
+            {/* Shown in place; on a phone it pins to the bottom. */}
             <ActionBar sticky={false} status="2 menu items selected." data-testid="action-bar">
               <Button>Review order</Button>
               <Button variant="ghost">Change table</Button>

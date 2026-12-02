@@ -5,8 +5,7 @@ import { submitOrder, newRequestId } from "../lib/submit-order";
 import { splitByStation, type Station } from "../lib/stations";
 import { orderStatusSchema, orderStatusCopy, nextPollMs, isSettled } from "../lib/order-status";
 
-// The document owns markup; these small adapters reuse the same request/retry and
-// response schemas as the React preview and station clients.
+// Small adapters reusing the React clients' request/retry and response schemas.
 if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
   void navigator.serviceWorker
     .register("/sw.js", { scope: "/", updateViaCache: "none" })

@@ -6,7 +6,7 @@ import { db } from "@/modules/shared/server/db/client";
 import { requestRateLimit } from "@/modules/shared/server/request-rate-limit";
 import { requestBudgetResponse } from "@/modules/shared/server/request-budget-gate";
 
-/** Guest table orders (TICKET-072). Retries reuse the client request id. */
+/** Guest table orders. Retries reuse the client request id. */
 export async function POST(request: Request) {
   await connection();
   const budget = await requestRateLimit(request.headers, "ordering");

@@ -7,10 +7,7 @@ export type UpdateView = UpdateReply | { state: "hidden" | "checking" | "updatin
 const hasExactly = (value: object, keys: readonly string[]) =>
   Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
 
-/**
- * Strict check of the three worker replies. Hand-written because this loads on every page, and a
- * validation library would add about 18 KB before the guest's content (TICKET-116).
- */
+/** Hand-written check of the three worker replies: a validation library would add ~18 KB to every page. */
 export function parseUpdateReply(value: unknown): UpdateReply {
   const unavailable = { state: "unavailable" } as const;
   if (typeof value !== "object" || value === null || Array.isArray(value)) return unavailable;
@@ -72,7 +69,7 @@ export function requestWorkerUpdate(
   });
 }
 
-/** A click requests activation; other tabs never trigger an automatic reload. */
+/** Clicks request activation; other tabs never auto-reload. */
 export function watchWorkerUpdates(
   registration: ServiceWorkerRegistration,
   container: ServiceWorkerContainer,
@@ -140,7 +137,7 @@ export function watchWorkerUpdates(
       let activationTimer: ReturnType<typeof setTimeout> | undefined;
       try {
         if (registration.waiting === worker) {
-          // Observe before messaging: controllerchange may arrive before the port reply.
+          // Observe first: controllerchange can beat the port reply.
           const controlled = new Promise<boolean>((resolve) => {
             const check = () => {
               if (container.controller === worker) resolve(true);
@@ -161,7 +158,7 @@ export function watchWorkerUpdates(
             return;
           }
         }
-        // Recheck under the same lock used by admission publication, after activation.
+        // Recheck under the admission publication lock after activation.
         if (!disposed) {
           const result = await reloadSafely();
           if (!disposed) publish(result);

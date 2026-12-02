@@ -21,7 +21,7 @@ export type AdminAccess =
   | { status: "denied" }
   | { status: "enroll" | "challenge" | "ready"; userId: string; factors: AdminFactor[] };
 
-/** Verify cookies cryptographically and consult live identity/factors before every protected operation. */
+/** Verify cookies and check live identity/factors before every protected operation. */
 export async function readAdminAccess(
   auth: AdminAccessPort,
   allowed: readonly string[],
@@ -39,7 +39,7 @@ export async function readAdminAccess(
   return { status: "ready", userId: user.id, factors };
 }
 
-/** Privileged server actions must call this boundary themselves; a layout is not action authorization. */
+/** Server actions must call this themselves; a layout isn't authorization. */
 export async function withAdminAccess<T>(
   auth: AdminAccessPort,
   allowed: readonly string[],

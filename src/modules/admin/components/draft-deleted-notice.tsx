@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useOptionalToast } from "@/modules/shared/components/ui/toast";
-/** Successful deletion leaves a surviving destination for keyboard focus. */
+/** Gives keyboard focus somewhere to land after deletion. */
 export function DraftDeletedNotice() {
   const notice = useRef<HTMLParagraphElement>(null);
   const notifications = useOptionalToast();

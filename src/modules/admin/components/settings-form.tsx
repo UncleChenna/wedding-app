@@ -16,7 +16,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Every event setting in one form; React resets it after saving, so it shows what was typed on errors. */
+/** Every event setting in one form; shows what was typed on errors. */
 export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
   const [state, action, pending] = useActionState<SettingsFormState, FormData>(saveSettingsAction, {
     status: "idle",
@@ -26,7 +26,7 @@ export function SettingsForm({ defaults }: { defaults: SettingsDefaults }) {
   const errors = state.status === "error" ? (state.fields ?? {}) : {};
   const typed = state.status === "error" ? (state.values ?? {}) : {};
   const value = (name: SettingsField) => typed[name] ?? defaults[name];
-  // Selects keep their value across the reset only when controlled.
+  // Controlled so selects survive the reset.
   const [voice, setVoice] = useState(defaults.invitationVoice);
   useEffect(() => {
     if (state.status === "error")

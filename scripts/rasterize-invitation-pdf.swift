@@ -1,4 +1,4 @@
-// macOS review helper: inspect with PDFKit and rasterize using Core Graphics at 300dpi.
+// macOS review helper: rasterize with Core Graphics at 300dpi.
 import Foundation
 import PDFKit
 import CoreGraphics

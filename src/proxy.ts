@@ -33,8 +33,7 @@ export async function proxy(request: NextRequest) {
     if (budget.status !== "allowed") {
       const response = requestBudgetResponse(budget);
       if (/^\/(?:i|p)\/[^/]+\/?$/.test(request.nextUrl.pathname)) {
-        // A native body preserves 429/503; Next page rewrites reset them to 200.
-        // The form reloads the current URL without embedding its credential.
+        // A native body keeps 429/503 (page rewrites reset them to 200).
         const headers = new Headers(response.headers);
         headers.set("Content-Type", "text/html; charset=utf-8");
         return new Response(requestRetryDocument(), { status: response.status, headers });
@@ -42,7 +41,7 @@ export async function proxy(request: NextRequest) {
       return response;
     }
   }
-  // Signed pass credentials must never enter caches, referrers or search indexes.
+  // Signed passes must never reach caches, referrers or search indexes.
   if (request.nextUrl.pathname.startsWith("/p/")) {
     const response = NextResponse.next();
     response.headers.set("Cache-Control", "private, no-store");
@@ -63,14 +62,14 @@ export async function proxy(request: NextRequest) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
-  // Cached public theme data must never make private route responses browser-cacheable.
+  // Public theme caching must not make private responses cacheable.
   if (!request.nextUrl.pathname.startsWith("/i/")) {
     const response = NextResponse.next();
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
   const token = request.nextUrl.pathname.split("/")[2];
-  // Actions validate the submitted token themselves. Rewriting POST loses its action module.
+  // Actions validate tokens themselves; rewriting POST breaks them.
   const download = request.nextUrl.pathname.split("/").length > 3;
   const available =
     request.method === "POST" || download || (await hasPublishedInvitation(db, token));
@@ -78,7 +77,7 @@ export async function proxy(request: NextRequest) {
     ? NextResponse.next()
     : NextResponse.rewrite(new URL("/invitation-unavailable", request.url), { status: 404 });
   response.headers.set("Cache-Control", "private, no-store");
-  // Strip the private path/token while retaining the origin required by native form CSRF checks.
+  // Strip the private path but keep the origin for CSRF checks.
   response.headers.set("Referrer-Policy", "strict-origin");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;

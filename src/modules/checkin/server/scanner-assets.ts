@@ -49,7 +49,7 @@ export function parseScannerAssets(value: unknown): ScannerAssets | null {
   return manifest;
 }
 
-/** Read the finalized, traced build artifact; never retain a previous deployment's manifest. */
+/** Read the finalized build artifact; never a previous deployment's manifest. */
 export async function readScannerAssets(root = process.cwd()): Promise<ScannerAssets | null> {
   try {
     const text = await readFile(join(root, "public/scanner-assets/manifest.json"), "utf8");
@@ -57,7 +57,7 @@ export async function readScannerAssets(root = process.cwd()): Promise<ScannerAs
     const value: unknown = JSON.parse(text);
     return parseScannerAssets(value);
   } catch {
-    // Development before generation, missing packaged files and invalid manifests all fail closed.
+    // Missing or invalid manifests fail closed.
     return null;
   }
 }

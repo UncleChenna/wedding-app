@@ -7,11 +7,8 @@ import { setOrderingOpen } from "./support/ordering-open";
 import { localBudgetIdentity } from "./support/local-budget-identity";
 
 /**
- * PRD Journey 3, end to end (TICKET-133): a guest orders food and a drink from their table, the
- * kitchen and bar each see only their part, staff serve it, and the guest's page follows along.
- * Runs in CI on plain Postgres (no Realtime: boards fall back to refetching), and locally with
- * Realtime. Run through `pnpm exec tsx scripts/test-ordering-journey.ts`, which supplies a
- * throwaway staff session secret.
+ * Guest orders food and a drink; kitchen and bar each see their part.
+ * Run via `pnpm exec tsx scripts/test-ordering-journey.ts`. Without Realtime, boards fall back to refetching.
  */
 function credential(pin: string) {
   const salt = randomBytes(32);
@@ -30,7 +27,7 @@ let db: Sql;
 let restoreOrdering: (() => Promise<void>) | undefined;
 let restoreSettings: (() => Promise<unknown>) | undefined;
 
-// Without Realtime (CI), a board catches up on its retry refetch, at most ~30s apart.
+// Without Realtime, boards catch up on a refetch at most ~30s apart.
 const BOARD_CATCH_UP = 45_000;
 
 async function staffDevice(browser: Browser, path: string, pin: string) {
@@ -51,7 +48,6 @@ test.describe("Journey 3: ordering from the table", () => {
     if (existsSync(".env.local")) process.loadEnvFile(".env.local");
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2, onnotice: () => {} });
-    // Staff stay signed in until after the event day, which needs a future date and a time zone.
     const [settings] = await db<{ date: string | null; zone: string | null }[]>`
       select event_date::text as date, time_zone as zone from event_settings where id = 1`;
     await db`insert into event_settings (id, event_date, time_zone)
@@ -100,7 +96,6 @@ test.describe("Journey 3: ordering from the table", () => {
     const bar = await staffDevice(browser, "/bar", pins.bar);
     const guestContext = await browser.newContext();
     try {
-      // The guest orders a meal and a drink from their table.
       const guest = await guestContext.newPage();
       await guest.goto("/order");
       const input = guest.getByLabel("Table number", { exact: true });
@@ -116,7 +111,6 @@ test.describe("Journey 3: ordering from the table", () => {
       ).toBeVisible();
       await expect(guest.getByText("Received", { exact: true })).toHaveCount(2);
 
-      // Each board gets only its own part of the order.
       const card = (page: typeof guest) =>
         page
           .getByRole("list", { name: "Orders, oldest first" })
@@ -130,20 +124,18 @@ test.describe("Journey 3: ordering from the table", () => {
       await expect(card(bar.page)).toContainText(`1 × ${drink}`);
       await expect(card(bar.page)).not.toContainText(meal);
 
-      // A limit: the same table ordering again straight away is asked to wait.
       await guest.getByRole("button", { name: "Order something else" }).click();
       await guest.getByRole("button", { name: `Increase ${drink} quantity` }).click();
       await guest.getByRole("button", { name: "Send order" }).click();
       await expect(guest.getByText(/last order went in/)).toBeVisible();
 
-      // Staff work through it; the guest's statuses follow (guests poll every 1.5s).
       await kitchen.page.getByRole("button", { name: `Start preparing table ${table}` }).click();
       await bar.page.getByRole("button", { name: `Served table ${table}` }).click();
       await kitchen.page.getByRole("button", { name: `Served table ${table}` }).click();
       await expect(card(kitchen.page)).toHaveCount(0);
       await expect(card(bar.page)).toHaveCount(0);
 
-      // The served card leaves the board as soon as it's tapped; wait for the save itself.
+      // The card leaves on tap; wait for the save itself.
       await expect
         .poll(async () => {
           const rows = await db<{ status: string }[]>`
@@ -165,7 +157,6 @@ test.describe("Journey 3: ordering from the table", () => {
     const guestContext = await browser.newContext();
     try {
       const guest = await guestContext.newPage();
-      // A fresh table, so the previous test's cooldown doesn't apply.
       const second = randomInt(100000, 900000);
       const [row] = await db<{ id: string }[]>`insert into tables (number, name, capacity)
         values (${second}, ${"Journey " + tag}, 8) returning id`;

@@ -111,7 +111,7 @@ export async function recoveryImportResponse(
     );
   }
 }
-/** A signed receipt proves only previously committed evidence; it grants no staff or admin access. */
+/** A receipt proves committed evidence only; it grants no access. */
 export async function recoveryReceiptResponse(
   request: Request,
   key: Buffer | null,

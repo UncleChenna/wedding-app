@@ -170,7 +170,7 @@ it("ignores an older lookup finishing after a newer scan and clears private resu
     options?.onTorchAvailable(false);
     options?.onCode("first");
   });
-  // A different capture is explicit; repeated frames cannot cancel a pending read.
+  // Repeated frames can't cancel a pending read.
   fireEvent.click(screen.getByRole("button", { name: "Pause camera" }));
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Open camera" })));
   await act(async () => vi.mocked(startQrCamera).mock.calls[1]?.[0].onCode("second"));

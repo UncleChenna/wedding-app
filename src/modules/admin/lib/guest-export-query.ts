@@ -1,6 +1,6 @@
 import type { GuestListFilters } from "./guest-list";
 
-/** Lightweight client serializer; validation and private CSV rendering stay on the server. */
+/** Client serializer; validation and CSV rendering stay on the server. */
 export function guestExportSearch(filters: GuestListFilters): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.query !== undefined) params.set("q", filters.query);

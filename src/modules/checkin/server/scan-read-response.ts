@@ -17,7 +17,7 @@ type Dependencies = {
   authorize: () => Promise<boolean>;
   read: (qr: string, origin: string, reportedAt: Date) => Promise<ScanReadResult>;
 };
-/** Authenticated observation; never admits or logs raw credentials. */
+/** Never admits or logs raw credentials. */
 export async function scanReadResponse(request: Request, deps: Dependencies): Promise<Response> {
   try {
     if (!(await deps.authorize()))

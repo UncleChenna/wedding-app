@@ -35,7 +35,7 @@ function tokenCollision(error: unknown, depth = 0): boolean {
   return "cause" in error && tokenCollision(error.cause, depth + 1);
 }
 
-/** Internal primitive. The action must supply the live authenticated administrator's UUID. */
+/** The action supplies the authenticated admin's UUID. */
 export async function changeInvitationLifecycle(
   database: Pick<Db, "transaction">,
   input: unknown,
@@ -49,7 +49,7 @@ export async function changeInvitationLifecycle(
     const replacement = command.operation === "reissue" ? generateInvitationToken() : null;
     try {
       const result = await database.transaction(async (tx) => {
-        // RSVP edits acquire this same row lock: old capabilities cannot write after rotation.
+        // RSVP edits take the same row lock, so old links can't write after rotation.
         const [current] = await tx
           .select({
             id: invitations.id,
@@ -80,7 +80,7 @@ export async function changeInvitationLifecycle(
             updatedAt: new Date(),
           })
           .where(eq(invitations.id, current.id));
-        // The state change must roll back if durable audit insertion fails.
+        // Roll back if the audit insert fails.
         await tx.insert(invitationLifecycleEvents).values({
           invitationId: current.id,
           operation: command.operation,

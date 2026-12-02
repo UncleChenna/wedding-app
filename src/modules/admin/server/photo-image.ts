@@ -5,7 +5,7 @@ const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_PIXELS = 24_000_000;
 const mimeFormats = { "image/jpeg": "jpeg", "image/png": "png", "image/webp": "webp" } as const;
 
-/** Require one complete container, not an image followed by a second payload. */
+/** Exactly one container, with no trailing payload. */
 function completeContainer(bytes: Buffer, format: string): boolean {
   if (format === "webp") {
     if (
@@ -78,8 +78,7 @@ function completeContainer(bytes: Buffer, format: string): boolean {
     position += length;
     if (marker === 218) {
       scanned = true;
-      // Entropy data permits byte stuffing and restart markers. Other markers
-      // resume the segment parser (including progressive JPEG's next scan).
+      // Entropy data allows byte stuffing and restart markers; other markers resume parsing.
       while (position < bytes.length) {
         if (bytes[position] !== 255) {
           position++;
@@ -105,7 +104,7 @@ export interface NormalizedPhoto {
   blurDataURL: string;
 }
 
-/** Internal decoder. The upload boundary must authorize before reading file bytes. */
+/** The upload boundary authorizes before reading bytes. */
 export async function normalizePhoto(
   input: Uint8Array,
   mime: string,
@@ -136,7 +135,7 @@ export async function normalizePhoto(
       (meta.pages ?? 1) !== 1
     )
       return invalid;
-    // Sharp strips metadata by default. Never call keepMetadata/withMetadata here.
+    // Sharp strips metadata by default; never keep it.
     const output = await decoder
       .autoOrient()
       .resize({ width: 2560, height: 2560, fit: "inside", withoutEnlargement: true })
@@ -160,7 +159,7 @@ export async function normalizePhoto(
       },
     };
   } catch {
-    // Codec errors can contain paths/metadata. Return only the safe public message.
+    // Codec errors can leak paths; return only the safe message.
     return invalid;
   }
 }

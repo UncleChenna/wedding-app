@@ -15,7 +15,7 @@ export type ShareTrackingState = {
   tokenVersion: number;
 };
 
-/** Shared means an attempt, never confirmed delivery. RSVP state is independent. */
+/** An attempt, not confirmed delivery. */
 export function planShare(current: ShareTrackingState, expectedVersion: number, now: Date) {
   if (current.status === "revoked" || current.tokenVersion !== expectedVersion)
     return { ok: false } as const;
@@ -26,7 +26,7 @@ export function planShare(current: ShareTrackingState, expectedVersion: number, 
   } as const;
 }
 
-/** Caller locks the invitation and proves this is its latest, owned, unexpired event. */
+/** Caller locks the invitation and proves this is its latest owned, unexpired event. */
 export function planShareUndo(
   current: ShareTrackingState,
   previous: ShareTrackingState,

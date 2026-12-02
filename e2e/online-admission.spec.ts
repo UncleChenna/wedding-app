@@ -111,7 +111,6 @@ test("online partial admission commits once and safely retries a lost receipt", 
       try {
         const folder = info.outputPath("synthetic-decode-diagnostics");
         mkdirSync(folder, { recursive: true });
-        // Synthetic local-only pass; retained outside published review screenshots.
         writeFileSync(`${folder}/fixture.png`, Buffer.from(qr.split(",")[1] ?? "", "base64"));
         const captured = (await page.locator("video").count())
           ? await page.locator("video").evaluate((element) => {
@@ -158,7 +157,7 @@ test("online partial admission commits once and safely retries a lost receipt", 
           );
         writeFileSync(`${folder}/video.json`, JSON.stringify(details, null, 2));
       } catch {
-        // Diagnostic failure must never replace the original assertion failure.
+        // Diagnostics must never replace the original failure.
       }
       throw error;
     }
@@ -182,7 +181,6 @@ test("online partial admission commits once and safely retries a lost receipt", 
         device_id: browserDevice,
       },
     ]);
-    // Exercise the real authenticated HTTP pipeline, not a preselected repository verdict.
     for (const result of ["already_used", "revoked", "not_rsvped"] as const) {
       const id = randomUUID();
       await db`insert into invitations(id,token,status) values(${id},${randomUUID().replaceAll("-", "")},${result === "revoked" ? "revoked" : result === "not_rsvped" ? "sent" : "rsvp_yes"})`;
@@ -284,8 +282,7 @@ test("online partial admission commits once and safely retries a lost receipt", 
     await capture("recorded");
     await page.getByRole("button", { name: "Scan next pass" }).click();
     await expect(page.getByLabel("How many are here?")).toHaveValue("2");
-    // The server commits; the browser loses only its response. Retrying must
-    // use exactly the original intent, not create a second admission.
+    // The server commits but the response is lost; a retry must not admit twice.
     let original: unknown;
     let attempts = 0;
     await page.route("**/api/checkin/admit", async (route) => {
@@ -340,13 +337,11 @@ test("online partial admission commits once and safely retries a lost receipt", 
     await page.unroute("**/api/checkin/admit");
     await page.getByRole("button", { name: "Scan next pass" }).click();
     await expect(page.getByLabel("How many are here?")).toHaveValue("1");
-    // A competing scanner uses the last place after this read. The old form
-    // cannot grant entry, even though it previously showed one place.
+    // Another scanner takes the last place; the stale form must not grant entry.
     await page.route(
       "**/api/checkin/admit",
       async (route) => {
-        // Change canonical state after the operator submits, before the server
-        // handles it. Background refresh must not replace the idle form first.
+        // Change state after submit; background refresh must not replace the idle form first.
         await db`insert into scan_events(client_event_id,invitation_id,staff_id,device_id,reported_at,reported_result,result,reported_people,admitted_people,source) values(${randomUUID()},${invitation},${staff},${device},now(),'valid','valid',1,1,'online')`;
         await route.continue();
       },
@@ -362,7 +357,6 @@ test("online partial admission commits once and safely retries a lost receipt", 
       )[0]?.admitted_people,
     ).toBe(4);
     await capture("refused");
-    // A previously checked pass can be revoked before the explicit admission.
     await db`update rsvps set count_attending=5 where invitation_id=${invitation}`;
     await page.getByRole("button", { name: "Scan next pass" }).click();
     await expect(page.getByLabel("How many are here?")).toHaveValue("1");
@@ -384,7 +378,6 @@ test("online partial admission commits once and safely retries a lost receipt", 
     ).toBe(4);
     await capture("revoked");
   } finally {
-    // Preserve immutable synthetic evidence in the isolated database.
     await db`delete from event_settings where id=1 and venue=${venue}`;
     await db`update staff set revoked_at=now() where id=${staff}`;
     await db.end();

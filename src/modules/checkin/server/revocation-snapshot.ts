@@ -5,7 +5,7 @@ import { invitations } from "@/modules/shared/server/db/schema";
 import { currentStaff } from "@/modules/shared/server/staff-cookies";
 import { credentialSnapshotResponse } from "./snapshot-response";
 
-/** Live role/device/credential checks run even if the request passed the optimistic proxy. */
+/** Live checks run even after the proxy passed. */
 export function getCredentialSnapshotResponse() {
   return credentialSnapshotResponse({
     authorize: async () => (await currentStaff("gate")) !== null,

@@ -11,10 +11,7 @@ import { drainWhatsAppAlerts } from "./whatsapp-drain";
 
 const noStore = { "cache-control": "no-store" };
 
-/**
- * `POST /api/alerts/drain`, called by the database scheduler every 10 seconds (ADR 0022). Only
- * a caller holding `ALERT_DRAIN_SECRET` may drain; without the secret the route is disabled.
- */
+/** POST /api/alerts/drain, called every 10s (ADR 0022). Needs `ALERT_DRAIN_SECRET`; disabled without it. */
 export async function alertDrainResponse(request: Request): Promise<Response> {
   const secret = serverEnv.ALERT_DRAIN_SECRET;
   if (!secret) return Response.json({ error: "unavailable" }, { status: 503, headers: noStore });
@@ -22,7 +19,7 @@ export async function alertDrainResponse(request: Request): Promise<Response> {
     return Response.json({ error: "unauthorized" }, { status: 401, headers: noStore });
   const whatsApp = whatsAppConfig();
   const pushEnabled = Boolean(staffPushConfig());
-  // Each channel is optional and independent: an unconfigured channel leaves its rows untouched.
+  // Channels are independent; an unconfigured one leaves its rows alone.
   if (!whatsApp && !pushEnabled)
     return Response.json({ error: "unavailable" }, { status: 503, headers: noStore });
   try {

@@ -26,7 +26,6 @@ export async function renderInvitationPreview(theme: Theme, event: PreviewEventD
         color: theme.colors.foreground,
       }}
     >
-      {/* ImageResponse renders embedded bytes rather than browser HTML. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`data:image/jpeg;base64,${photo.toString("base64")}`}

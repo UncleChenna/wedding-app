@@ -1,7 +1,7 @@
-/** Separate private store: never put invitation documents or mutation responses here. */
+/** Separate private store; never holds invitation documents or mutation responses. */
 export const OWN_PASS_CACHE = "wedding-own-pass-v1";
 
-/** Injected into /sw.js; uses the existing public asset precache helper. */
+/** Injected into /sw.js. */
 export function ownPassWorkerSource(): string {
   return `
 const OWN_PASS_CACHE = ${JSON.stringify(OWN_PASS_CACHE)};
@@ -22,7 +22,7 @@ async function eraseOwnPass(path) {
   const cache = await caches.open(OWN_PASS_CACHE);
   try { await cache.delete(path); }
   catch {
-    // If deletion alone fails, replace the private payload with an empty durable tombstone.
+    // If deletion fails, overwrite with an empty tombstone.
     await cache.put(path,new Response("",{status:410}));
   }
 }
@@ -70,7 +70,7 @@ async function refreshOwnPassLocked(path, appearance) {
   const privateCache = await caches.open(OWN_PASS_CACHE);
   const previous = await privateCache.match(path);
   if (previous && previous.headers.get("X-Wedding-Pass-Version") !== version) await eraseOwnPass(path);
-  // Navigations can erase invalid copies, but only the open page supplies its public fonts.
+  // Navigations can erase invalid copies, but only the open page supplies its fonts.
   if (!appearance) return { state: "current" };
   const classes = typeof appearance.classes === "string" && /^[A-Za-z0-9_ -]{0,2000}$/.test(appearance.classes) ? appearance.classes : "";
   const styles = Array.isArray(appearance.styles) ? appearance.styles.filter((path) => typeof path === "string" && /^\\/_next\\/static\\/[\\w./-]+\\.css$/.test(path) && !path.includes("..")).slice(0,20) : [];

@@ -4,7 +4,7 @@ import { alertDrainResponse } from "@/modules/ordering/server/alert-drain-reques
 
 export const maxDuration = 30;
 
-/** Scheduled order alert drain (ADR 0022). Called by the database every 10 seconds. */
+/** Order alert drain (ADR 0022), called by the database every 10s. */
 export async function POST(request: Request) {
   await connection();
   return alertDrainResponse(request);

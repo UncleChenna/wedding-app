@@ -11,7 +11,7 @@ for (const id of ["midnight-champagne", "ivory-gold"]) {
     const button = page.getByRole("button", { name: "Try again" });
     await button.evaluate(async (element) => {
       await Promise.all(document.getAnimations().map((animation) => animation.finished));
-      // Amplify the real transition in this fixture so a fast machine cannot hide the race.
+      // Slow the transition so a fast machine can't hide the race.
       element.style.transitionDuration = "1s";
       void getComputedStyle(element).backgroundColor;
     });

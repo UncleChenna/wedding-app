@@ -27,7 +27,7 @@ import { StaffPushControl } from "./staff-push-control";
 
 const FLASH_MS = 4_000;
 
-/** A short two-note chime made in the browser, so no audio file has to load. */
+/** Two-note chime synthesized in the browser. */
 function chime(context: AudioContext) {
   const start = context.currentTime;
   for (const [offset, frequency] of [
@@ -46,7 +46,7 @@ function chime(context: AudioContext) {
   }
 }
 
-/** Keeps the tablet awake while the board is open, where the browser allows it. */
+/** Keeps the tablet awake where allowed. */
 function useWakeLock() {
   useEffect(() => {
     if (!("wakeLock" in navigator)) return;
@@ -57,9 +57,7 @@ function useWakeLock() {
       try {
         lock = await navigator.wakeLock.request("screen");
         if (cancelled) void lock.release();
-      } catch {
-        // Battery saver or a browser policy refused; the board still works.
-      }
+      } catch {}
     };
     void request();
     document.addEventListener("visibilitychange", request);
@@ -104,7 +102,7 @@ export function StationBoard({
   const [recent, setRecent] = useState<RecentTicket[]>(initial.recent);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  // Tickets with a move still saving: their buttons wait, so a quick second tap can't race the first.
+  // Buttons wait while a move saves, so a second tap can't race it.
   const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
   const [cancelling, setCancelling] = useState<StationTicket | null>(null);
   const [reason, setReason] = useState("");
@@ -146,7 +144,7 @@ export function StationBoard({
       setRecent(parsed.data.recent);
       setAlertHealth(parsed.data.alertHealth);
     } catch {
-      // Offline for a moment: keep showing the last board; the channel retries and refetches.
+      // Offline: keep the last board; the channel retries.
     }
   }, [announce, station, signedOut]);
 
@@ -179,10 +177,7 @@ export function StationBoard({
     return () => clearInterval(timer);
   }, [refetch, signedOut]);
 
-  /**
-   * Shows the move at once, then saves it. If the save fails, the card goes back to how it was
-   * and the board says so; it never pretends an order moved when it didn't.
-   */
+  /** Shows the move at once, then saves; on failure the card reverts and the board says so. */
   const move = async (ticket: StationTicket, to: TicketStatus, why?: string) => {
     const before = tickets;
     setProblem(null);
@@ -437,7 +432,7 @@ function TicketCard({
 }) {
   return (
     <Card className="relative h-full overflow-hidden">
-      {/* The flash fades by opacity only; "New" says the same thing without colour. */}
+      {/* Fades by opacity only; "New" carries the meaning without colour. */}
       <div
         aria-hidden="true"
         className={cn(

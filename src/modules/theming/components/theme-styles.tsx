@@ -1,10 +1,7 @@
 import { activeThemesToCssText } from "../lib/css-vars";
 import type { ActiveThemes } from "../lib/schema";
 
-/**
- * Both active themes as one stylesheet: light by default, dark when the device prefers it.
- * Place in the root <head>. The text is generated from validated theme JSON and rejects "<".
- */
+/** Both themes as one stylesheet keyed on the device scheme. Place in <head>. Generated from validated JSON; rejects "<". */
 export function ThemeStyles({ themes }: { themes: ActiveThemes }) {
   return (
     <style

@@ -12,8 +12,7 @@ import {
   usesLocalSignInCode,
 } from "@/modules/shared/server/local-sign-in";
 const log = createLogger({ module: "admin-mfa" });
-// These bootstrap actions accept an authenticated allowlisted AAL1 session so it can reach AAL2.
-// They cannot read or mutate privileged wedding data.
+// Bootstrap actions accept an allowlisted AAL1 session so it can reach AAL2; no wedding data access.
 export async function enrollMfaAction(): Promise<MfaState> {
   try {
     const client = await createSupabaseServerClient();
@@ -29,7 +28,7 @@ export async function verifyMfaAction(_previous: MfaState, form: FormData): Prom
     const client = await createSupabaseServerClient();
     const factorId = form.get("factorId");
     let code = form.get("code");
-    // Local development only (TICKET-250). verifyAdminTotp still checks the factor is this admin's.
+    // Local development only. verifyAdminTotp still checks the factor's owner.
     if (
       typeof factorId === "string" &&
       /^[0-9a-f-]{36}$/i.test(factorId) &&

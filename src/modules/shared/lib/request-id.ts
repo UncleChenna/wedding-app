@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Correlation metadata only: bounded printable IDs, never an authorization signal.
+// Correlation only; never an authorization signal.
 const requestIdSchema = z
   .string()
   .max(64)

@@ -1,7 +1,6 @@
 import { createConnection, createServer, type Socket } from "node:net";
 
-/** Passive loopback HTTP/1 forwarding: includes service-worker bootstrap bytes
- * that Chromium's request.sizes() reports as zero. Never rewrites/compresses data. */
+/** Passive loopback HTTP/1 forwarding, to count bytes Chromium's request.sizes() misses. */
 export async function wireProxy(target: string) {
   const url = new URL(target);
   if (url.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(url.hostname)) {

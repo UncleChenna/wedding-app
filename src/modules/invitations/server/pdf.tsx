@@ -19,7 +19,7 @@ import { FONT_KEYS } from "@/modules/theming/lib/schema";
 import { eventDateLabel, timeOfDay } from "../lib/event-summary";
 import { invitationSiteCopy } from "../lib/copy";
 
-// Static instances are generated from the same pinned sources as the web fonts.
+// Static instances from the same pinned sources as the web fonts.
 for (const key of FONT_KEYS) {
   Font.register({
     family: key,
@@ -34,11 +34,11 @@ export type InvitationPdfInput = {
   passUrl: string;
 };
 
-/** The input contains only a read-only entry credential, never the invitation editing token. */
+/** Read-only entry credential only, never the editing token. */
 export async function renderInvitationPdf({ details, theme, pass, passUrl }: InvitationPdfInput) {
   const matrix = qrMatrix(passUrl);
   const side = qrViewBoxSize(matrix);
-  const name = pass.names.join(" & ") || pass.householdName || "Our dear guest";
+  const name = pass.names.join(" & ") || "Our dear guest";
   return renderToBuffer(
     <Document
       title="Your wedding invitation"

@@ -6,7 +6,7 @@ import { Button } from "@/modules/shared/components/ui";
 import { orderingSwitchCopy, type OrderingSwitchState } from "../lib/ordering-switch";
 import { setOrderingOpenAction } from "../server/ordering-switch";
 
-/** Open or close guest ordering; the current state is always written out, never colour alone. */
+/** Open or close guest ordering; state is always written out. */
 export function OrderingSwitch({ open: initialOpen }: { open: boolean }) {
   const [state, action, pending] = useActionState<OrderingSwitchState, FormData>(
     setOrderingOpenAction,

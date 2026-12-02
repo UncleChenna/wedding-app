@@ -162,8 +162,7 @@ describe.runIf(process.env.RUN_SCAN_LOG_DB_TESTS === "1")("admin scan log persis
     });
   });
   it("deduplicates concurrent retries across database transactions", async () => {
-    // This fixture is committed solely in the guarded disposable database; its
-    // append-only evidence is retained rather than disabling guards for cleanup.
+    // Append-only evidence stays in the disposable database.
     const fixture = await database.transaction(fixtures);
     const note = {
       eventId: fixture.eventId,

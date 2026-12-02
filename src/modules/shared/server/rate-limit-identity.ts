@@ -3,7 +3,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 
-/** Caller selects platform from server configuration, never from request headers. */
+/** Platform comes from server config, never request headers. */
 export function rateLimitIdentity(
   headers: Pick<Headers, "get">,
   platform: "vercel" | "local",
@@ -18,7 +18,7 @@ export function rateLimitIdentity(
     if (version === 4) {
       network = `ipv4:${raw}`;
     } else if (version === 6) {
-      // URL canonicalization collapses alternate spellings, including mapped IPv4.
+      // Canonicalization collapses alternate spellings, including mapped IPv4.
       const canonical = new URL(`http://[${raw}]/`).hostname.slice(1, -1);
       const [left = "", right = ""] = canonical.split("::");
       const start = left ? left.split(":") : [];
@@ -41,8 +41,7 @@ export function rateLimitIdentity(
       return null;
     }
   }
-  // UTC epochs are server-owned and identical across instances. Rotation also resets
-  // a network's budget at the boundary; it does not make shared-network abuse impossible.
+  // Server-owned UTC epochs, identical across instances. Rotation resets budgets at the boundary.
   const epoch = Math.floor(Date.now() / 86_400_000);
   const dailyKey = createHmac("sha256", key).update(`rate-limit:salt:v2:${epoch}`).digest();
   return createHmac("sha256", dailyKey).update(`rate-limit:identity:v2:${network}`).digest("hex");

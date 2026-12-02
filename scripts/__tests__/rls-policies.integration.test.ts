@@ -3,8 +3,7 @@ import postgres, { type Sql, type TransactionSql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { assertDatabaseTarget } from "../database-target";
 
-// TICKET-027 / ADR 0024. Runs against this worktree's seeded local Supabase stack:
-// RUN_RLS_DB_TESTS=1 pnpm vitest run scripts/__tests__/rls-policies.integration.test.ts
+// ADR 0024. RUN_RLS_DB_TESTS=1 pnpm vitest run scripts/__tests__/rls-policies.integration.test.ts
 const stations = ["gate", "kitchen", "bar"] as const;
 let client: Sql;
 const rollback = new Error("rollback RLS probe");
@@ -73,7 +72,6 @@ describe.runIf(process.env.RUN_RLS_DB_TESTS === "1")("browser access (RLS)", () 
         await inRolledBack(async (tx) => {
           await actAs(tx, actor.role, actor.claims);
           const [read] = await tx.unsafe<{ count: number }[]>(
-            // Table names come from pg_tables, never from input.
             `select count(*)::int as count from public."${table}"`,
           );
           expect(read?.count, `${actor.label} read ${table}`).toBe(0);
@@ -83,8 +81,7 @@ describe.runIf(process.env.RUN_RLS_DB_TESTS === "1")("browser access (RLS)", () 
           const deleted = await tx
             .unsafe(`delete from public."${table}"`)
             .catch((error: unknown) => {
-              // Only a real permission/RLS denial counts: syntax, connection and trigger
-              // failures must not masquerade as proof that browser writes are denied.
+              // Only a real permission/RLS denial counts, not syntax or connection failures.
               expect(error).toMatchObject({ code: "42501" });
               return { count: 0 };
             });
@@ -143,7 +140,7 @@ describe.runIf(process.env.RUN_RLS_DB_TESTS === "1")("browser access (RLS)", () 
   });
 
   it("lets a station receive only its own private broadcast channel", async () => {
-    // A per-run event name, so real messages left by Realtime use can't be mistaken for these.
+    // Per-run event name, so real Realtime messages can't be mistaken for these.
     const probe = "probe-" + randomUUID();
     await inRolledBack(async (tx) => {
       for (const station of stations)

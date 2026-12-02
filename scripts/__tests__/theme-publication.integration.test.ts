@@ -160,7 +160,6 @@ describe.runIf(process.env.RUN_THEME_PUBLICATION_DB_TESTS === "1")(
         const readRows = () => database.select().from(schema.themes).orderBy(schema.themes.id);
         const beforeRows = await readRows();
         const beforeSelection = await loadPublishedThemeSelection(database);
-        // Synthetic failure only; this DDL and all fixture writes roll back together.
         await database.execute(sql`alter table event_settings add constraint test_181_selection_failure
           check (active_theme_id not like 'test-fail-%') not valid`);
         await expect(
@@ -190,7 +189,7 @@ describe.runIf(process.env.RUN_THEME_PUBLICATION_DB_TESTS === "1")(
           throw error;
         }
       });
-      // Attach rejection observers immediately; failures are asserted again below.
+      // Attach rejection observers now; asserted below.
       void first.catch(() => {});
       let second: Promise<void> | undefined;
       try {

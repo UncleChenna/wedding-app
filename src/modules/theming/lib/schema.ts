@@ -17,9 +17,8 @@ function record<const K extends readonly string[], V extends z.ZodType>(keys: K,
 }
 
 /**
- * Optional paper texture (PRD THM-1 `pattern`). The SVG is used as a CSS mask painted in the
- * theme's foreground colour, so it never introduces its own colours. Strength is capped so
- * the texture cannot erode text contrast; see docs/theming.md.
+ * Optional paper texture: an SVG mask in the theme foreground, so no extra colours. Strength is capped
+ * to protect text contrast; see docs/theming.md.
  */
 export const patternSchema = z
   .object({
@@ -31,7 +30,7 @@ export const patternSchema = z
       ),
     /** Opacity of the texture over the page background. */
     strength: z.number().min(0.02).max(0.12),
-    /** Tile size, e.g. "240px". */
+    /** e.g. "240px". */
     size: z
       .string()
       .regex(/^\d+px$/, "pattern.size must be pixels, e.g. 240px")
@@ -53,7 +52,7 @@ export const themeSchema = z
       .object({
         display: z.enum(FONT_KEYS),
         body: z.enum(FONT_KEYS),
-        /** Optional script font for the couple's names only; defaults to `display`. */
+        /** Couple's names only; defaults to `display`. */
         script: z.enum(FONT_KEYS).optional(),
       })
       .strict(),

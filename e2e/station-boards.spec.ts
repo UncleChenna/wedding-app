@@ -9,8 +9,7 @@ import { applyTheme } from "./support/theme";
 import { localBudgetIdentity } from "./support/local-budget-identity";
 
 /**
- * TICKET-076 and TICKET-077 on a production build against this worktree's local Supabase stack
- * (Realtime on): RUN_KITCHEN_BOARD_E2E=1 pnpm exec playwright test e2e/station-boards.spec.ts --project=mobile
+ * RUN_KITCHEN_BOARD_E2E=1 pnpm exec playwright test e2e/station-boards.spec.ts --project=mobile
  * Needs STAFF_SESSION_SECRET and SUPABASE_JWT_SECRET (pnpm db:start fills the latter).
  */
 function credential(pin: string) {
@@ -31,7 +30,7 @@ const invitationIds: string[] = [];
 let db: Sql;
 let restoreSettings: (() => Promise<unknown>) | undefined;
 
-/** Writes an order the way createOrder does, including its broadcast, in one transaction. */
+/** Writes an order like createOrder does, broadcast included. */
 async function placeOrder(item: string, quantity: number, dietary?: string, drinks = 0) {
   const number = randomInt(100000, 900000);
   return db.begin(async (tx) => {
@@ -74,8 +73,7 @@ async function chimes(page: Page) {
 }
 
 test.describe("kitchen board", () => {
-  // The tests share the event settings that keep staff signed in; parallel workers restoring
-  // them would sign each other out mid-test.
+  // Tests share event settings; parallel workers would sign each other out.
   test.describe.configure({ mode: "serial" });
   test.skip(process.env.RUN_KITCHEN_BOARD_E2E !== "1", "Needs a local stack with Realtime");
 
@@ -83,8 +81,7 @@ test.describe("kitchen board", () => {
     if (existsSync(".env.local")) process.loadEnvFile(".env.local");
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2, onnotice: () => {} });
-    // Staff access ends after the event day, so sign-in needs an event date in the future and
-    // a time zone. Seeded data may lack the time zone; set both for this run and put them back.
+    // Staff sign-in needs a future event date and a time zone; set both, then restore.
     const [settings] = await db<{ date: string | null; zone: string | null }[]>`
       select event_date::text as date, time_zone as zone from event_settings where id = 1`;
     await db`insert into event_settings(id, event_date, time_zone)
@@ -102,8 +99,7 @@ test.describe("kitchen board", () => {
     await db`insert into staff(id, name, role, pin_hash, pin_issued_at, pin_expires_at)
       values (${barStaffId}, ${tag + " bar"}, 'bar', ${credential(barPin)}, now() - interval '1 minute', now() + interval '1 day')`;
   });
-  // Every test signs devices in with PINs; repeated local runs would otherwise use up the
-  // localhost PIN budget (30 per 10 minutes) and fail at sign-in.
+  // Repeated runs would exhaust the localhost PIN budget (30 per 10 minutes).
   test.beforeEach(async () => {
     await db`delete from request_budgets where scope = 'pin' and identity = ${localBudgetIdentity()}`;
   });
@@ -128,7 +124,7 @@ test.describe("kitchen board", () => {
     page,
   }) => {
     test.setTimeout(120_000);
-    // Count chimes: each one starts two oscillators.
+    // Each chime starts two oscillators.
     await page.addInitScript(() => {
       const state = window as unknown as { __chimes: number };
       state.__chimes = 0;
@@ -141,14 +137,12 @@ test.describe("kitchen board", () => {
     await page.goto("/kitchen");
     await page.getByLabel("Your six-digit PIN").fill(pin);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    // Signed in: the board's own heading and sign-out, not the sign-in page with the same title.
     await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /orders? waiting/ })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Live" })).toBeVisible({
       timeout: 15_000,
     });
 
-    // Without sound the board still flashes: the visual cue doesn't depend on audio.
     const first = await placeOrder("first", 1);
     const started = Date.now();
     const firstCard = page.getByRole("listitem").filter({ hasText: `Table ${first.number}` });
@@ -166,12 +160,11 @@ test.describe("kitchen board", () => {
     await expect(secondCard).toBeVisible({ timeout: 2_000 });
     await expect(secondCard).toContainText("3 ×");
     await expect(secondCard).toContainText("No pepper");
-    // The kitchen, and only the kitchen, sees the table's dietary notes (PRD privacy rule).
+    // Only the kitchen sees dietary notes.
     await expect(secondCard).toContainText("Ada Obi: Nut allergy");
     await expect(firstCard).not.toContainText("Dietary");
     await expect.poll(() => chimes(page)).toBeGreaterThan(afterUnlock);
 
-    // Oldest first: the first order's card comes before the second's.
     const order = await page
       .getByRole("list", { name: "Orders, oldest first" })
       .getByRole("heading", { level: 3 })
@@ -181,7 +174,6 @@ test.describe("kitchen board", () => {
     expect(firstIndex).toBeGreaterThanOrEqual(0);
     expect(firstIndex).toBeLessThan(secondIndex);
 
-    // Staff screens: an axe scan in every theme at 375px and one screenshot.
     await page.setViewportSize({ width: 375, height: 900 });
     for (const theme of themes) {
       await applyTheme(page, theme);
@@ -221,7 +213,6 @@ test.describe("kitchen board", () => {
       }
       await expect(bar.page.getByRole("heading", { name: "Bar board", level: 1 })).toBeVisible();
 
-      // One guest order with food and drinks splits into a ticket per station.
       const mixed = await placeOrder("mixed", 2, "Shellfish allergy", 3);
       const kitchenCard = kitchen.page
         .getByRole("listitem")
@@ -233,12 +224,10 @@ test.describe("kitchen board", () => {
       await expect(kitchenCard).not.toContainText("Chapman");
       await expect(barCard).toContainText("3 × Chapman");
       await expect(barCard).not.toContainText("Pepper soup");
-      // Dietary notes are the kitchen's only.
       await expect(kitchenCard).toContainText("Shellfish allergy");
       await expect(barCard).not.toContainText("Shellfish");
       await expect(barCard).not.toContainText("Dietary");
 
-      // A drinks-only order never reaches the kitchen.
       const drinksOnly = await placeOrder("drinks", 0, undefined, 1);
       await expect(
         bar.page.getByRole("listitem").filter({ hasText: `Table ${drinksOnly.number}` }),
@@ -248,13 +237,11 @@ test.describe("kitchen board", () => {
         kitchen.page.getByRole("listitem").filter({ hasText: `Table ${drinksOnly.number}` }),
       ).toHaveCount(0);
 
-      // The bar device can't open the kitchen board or read its data.
       await bar.page.goto("/kitchen");
       await expect(bar.page.getByLabel("Your six-digit PIN")).toBeVisible();
       await expect(bar.page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
       expect((await bar.context.request.get("/api/kitchen/board")).status()).toBe(403);
       expect((await kitchen.context.request.get("/api/bar/board")).status()).toBe(403);
-      // And the bar PIN doesn't sign in at the kitchen.
       await bar.page.getByLabel("Your six-digit PIN").fill(barPin);
       await bar.page.getByRole("button", { name: "Sign in", exact: true }).click();
       await expect(bar.page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
@@ -297,7 +284,6 @@ test.describe("kitchen board", () => {
         });
     await expect(card(cancelled.number)).toBeVisible({ timeout: 2_000 });
 
-    // Received → preparing → served; it leaves the queue for "Recently done".
     await page.getByRole("button", { name: `Start preparing table ${served.number}` }).click();
     await expect(card(served.number)).toContainText("Preparing");
     await page.getByRole("button", { name: `Served table ${served.number}` }).click();
@@ -306,7 +292,6 @@ test.describe("kitchen board", () => {
     await recent.locator("summary").click();
     await expect(recent).toContainText(`Table ${served.number} · Served`);
 
-    // A forced failure: the card comes straight back and the board says so.
     await page.route("**/api/kitchen/tickets", (route) =>
       route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
     );
@@ -318,7 +303,6 @@ test.describe("kitchen board", () => {
     await expect(card(failing.number)).toContainText("Waiting");
     await page.unroute("**/api/kitchen/tickets");
 
-    // Cancelling asks for confirmation and a reason.
     await page.getByRole("button", { name: `Cancel table ${cancelled.number}` }).click();
     const sheet = page.getByRole("dialog", { name: `Cancel table ${cancelled.number}’s order?` });
     await expect(sheet).toBeVisible();
@@ -414,7 +398,6 @@ test.describe("kitchen board", () => {
       await expect(barCard).toContainText("Staff order", { timeout: 2_000 });
       await expect(barCard).toContainText("1 × Chapman");
 
-      // Straight away, a second order for the same table: a guest's phone would hit the cooldown.
       await (await enter(1, 0)).getByRole("button", { name: "Send order" }).click();
       await expect(
         kitchen.page.getByRole("status").filter({ hasText: `Order sent for table ${number}.` }),

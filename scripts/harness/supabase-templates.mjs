@@ -22,7 +22,7 @@ function inspect(root, path) {
   return lstatSync(path, { throwIfNoEntry: false });
 }
 
-// Preflight the entire tree before copying; never follow links or remove unrelated files.
+// Preflight the tree first; never follow links or remove unrelated files.
 export function copySupabaseTemplates(checkout, setup) {
   const lexicalRoot = resolve(checkout);
   const setupRelative = inside(lexicalRoot, resolve(setup));

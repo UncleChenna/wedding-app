@@ -9,13 +9,13 @@ export interface GuestNameMatch {
   matchedName: string;
 }
 
-/** Display only; the search projection retains every full name separately. */
+/** Display only; full names are kept separately for search. */
 export function manualHouseholdName(
   primary: readonly string[],
-  householdName: string | null,
+  _householdName: string | null,
 ): string {
-  const suffix = primary.length > 2 ? " & household" : "";
-  const label = primary.slice(0, 2).join(" & ") || householdName?.trim() || "Guest household";
+  const suffix = primary.length > 2 ? " & guests" : "";
+  const label = primary.slice(0, 2).join(" & ") || "Guest";
   const budget = 512 - suffix.length;
   return (label.length > budget ? label.slice(0, budget - 1) + "…" : label) + suffix;
 }
@@ -29,7 +29,7 @@ function normalized(value: string): string {
     .trim();
 }
 
-/** One insertion/deletion/substitution, bounded by the short query and name tokens. */
+/** One edit, bounded by the short query and name tokens. */
 function oneEdit(left: string, right: string): boolean {
   if (Math.abs(left.length - right.length) > 1) return false;
   let i = 0,
@@ -48,7 +48,7 @@ function oneEdit(left: string, right: string): boolean {
   return edits + Number(i < left.length || j < right.length) <= 1;
 }
 
-/** No directory-on-empty behavior; returns a minimal projection, never complete cache rows. */
+/** No results for an empty query; returns a minimal projection. */
 export function searchGuestNames<T extends SearchableGuest>(
   rows: readonly T[],
   query: string,

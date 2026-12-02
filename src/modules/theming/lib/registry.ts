@@ -10,7 +10,7 @@ export function getTheme(id: string): Theme {
   return theme;
 }
 
-/** Resolve a light/dark pair of ids, rejecting a theme placed in the wrong scheme's slot. */
+/** Rejects a theme in the wrong scheme's slot. */
 export function resolveActiveThemes(ids: Readonly<Record<ColorScheme, string>>): ActiveThemes {
   const pick = (scheme: ColorScheme): Theme => {
     const theme = getTheme(ids[scheme]);
@@ -24,12 +24,11 @@ export function resolveActiveThemes(ids: Readonly<Record<ColorScheme, string>>):
   return { light: pick("light"), dark: pick("dark") };
 }
 
-/** The themes for light and dark devices, from src/modules/theming/config.ts. */
 export function getActiveThemes(): ActiveThemes {
   return resolveActiveThemes(ACTIVE_THEME_IDS);
 }
 
-/** The active theme for one scheme; the default scheme where no viewer is known. */
+/** Falls back to the default scheme when no viewer is known. */
 export function getActiveTheme(scheme: ColorScheme = DEFAULT_COLOR_SCHEME): Theme {
   return getActiveThemes()[scheme];
 }

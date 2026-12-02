@@ -1,4 +1,4 @@
-/** Per-code suppression uses the caller's monotonic clock; never stores QR data on disk. */
+/** Per-code suppression on a monotonic clock; never persists QR data. */
 export function createScanThrottle(): (code: string, now: number) => boolean {
   const accepted = new Map<string, number>();
   return (code, now) => {

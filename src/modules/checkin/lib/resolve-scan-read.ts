@@ -5,7 +5,7 @@ import { signedPassToken } from "./signed-pass-url";
 import type { ScanReadResult } from "./scan-read-result";
 
 const count = z.number().int().min(0).max(2147483647);
-/** Transient authorized reader projection. Persistence and freshness are owned by065. */
+/** Transient reader projection; persistence lives elsewhere. */
 const rowSchema = z
   .strictObject({
     status: z.enum(["draft", "sent", "rsvp_yes", "rsvp_no", "revoked"]),
@@ -27,7 +27,7 @@ const rowSchema = z
   })
   .refine((row) => row.admittedSoFar <= row.countAttending);
 
-/** Never loads a QR URL. Only verified invitation identity reaches the supplied reader. */
+/** Never loads a QR URL; only verified identity reaches the reader. */
 export async function resolveScanRead(
   qr: string,
   origin: string,
@@ -42,7 +42,7 @@ export async function resolveScanRead(
   return resolveGuestRead(input, verified.payload.ver);
 }
 
-/** Shared presentation decision; callers must authorize the identity before loading this row. */
+/** Callers authorize the identity before loading this row. */
 export function resolveGuestRead(input: unknown, passVersion: number): ScanReadResult {
   if (input === null) return { state: "unknown" };
   const parsed = rowSchema.safeParse(input);

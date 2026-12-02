@@ -33,7 +33,6 @@ function freshKeys(kid = "k2026a") {
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-// Deterministic PRNG so a failing fuzz case is reproducible.
 function prng(seed: number) {
   let state = seed >>> 0;
   return () => {
@@ -80,14 +79,12 @@ describe("gate pass signing and verification", () => {
       const mode = tampered.size % 2;
       let candidate: string;
       if (mode === 0) {
-        // Replace one character of the token string with a different alphabet character.
         const index = Math.floor(random() * token.length);
         if (token[index] === ".") continue;
         const replacement = ALPHABET[Math.floor(random() * ALPHABET.length)];
         if (replacement === undefined || replacement === token[index]) continue;
         candidate = token.slice(0, index) + replacement + token.slice(index + 1);
       } else {
-        // Flip one bit of one decoded byte in either segment, then re-encode canonically.
         const target = random() < 0.5 ? "payload" : "signature";
         const bytes = decodeBase64Url(target === "payload" ? payloadPart : signaturePart);
         if (!bytes) throw new Error("fixture segment must decode");

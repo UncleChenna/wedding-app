@@ -24,12 +24,12 @@ import { readAlertHealth } from "./alert-health";
 
 type Reader = Pick<Db, "select">;
 
-/** The kitchen board, with the dietary notes of guests seated at each order's table. */
+/** Kitchen board, with dietary notes of guests at each table. */
 export function readKitchenBoard(database: Reader, now = new Date()): Promise<KitchenBoard> {
   return readBoard(database, "kitchen", now) as Promise<KitchenBoard>;
 }
 
-/** The bar board. It never reads guests, so dietary notes can't reach it (TICKET-128). */
+/** Bar board; never reads guests, so no dietary notes. */
 export function readBarBoard(database: Reader, now = new Date()): Promise<BarBoard> {
   return readBoard(database, "bar", now) as Promise<BarBoard>;
 }
@@ -42,10 +42,7 @@ export async function readStationBoard(database: Reader, station: BoardStation, 
   return { ...board, alertHealth };
 }
 
-/**
- * A station's open tickets, oldest first (ORD-4). Each ticket lists its items and the guest's
- * note; the kitchen's also lists the dietary notes of guests seated at that table.
- */
+/** A station's open tickets, oldest first, with items and the guest's note. */
 async function readBoard(
   database: Reader,
   station: BoardStation,
@@ -146,7 +143,7 @@ async function readBoard(
       recent,
     };
 
-  // A guest's own table wins; otherwise their household's table.
+  // Guest's own table first, else their guest's.
   const tableIds = [...new Set(tickets.map((ticket) => ticket.tableId))];
   if (tableIds.length === 0) return { generatedAt: now.toISOString(), tickets: [], recent };
   const seatedAt = sql<string>`coalesce(${guests.tableId}, ${invitations.tableId})`;

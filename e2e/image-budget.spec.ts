@@ -40,7 +40,7 @@ test.afterAll(async () => {
   }
 });
 
-/** Can use a disposable private invitation path; never save the invitation URL in evidence. */
+/** Never save the invitation URL in evidence. */
 test("mobile invitation photographs stay within the 150 KB delivery budget", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const delivered: { status: number; type: string; bytes: number }[] = [];

@@ -1,8 +1,4 @@
-/**
- * Reset and seed the LOCAL database with deterministic fake data.
- * Usage: pnpm db:seed
- * Refuses to run against a non-local DATABASE_URL.
- */
+/** Reset and seed the local database with fake data. Refuses non-local DATABASE_URL. */
 import { existsSync } from "node:fs";
 
 import { drizzle } from "drizzle-orm/postgres-js";

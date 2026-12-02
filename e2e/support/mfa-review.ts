@@ -28,7 +28,7 @@ async function waitForMfaAnimations(page: Page) {
     .toBe(0);
 }
 
-/** Real authenticated UI; only the pictured setup key/QR are replaced by a public sample before saving. */
+/** Only the setup key/QR are replaced with a public sample before saving. */
 export async function reviewMfa(page: Page, state: string) {
   if (process.env.CAPTURE_MFA_SCREENSHOTS !== "1") return;
   await page.emulateMedia({ reducedMotion: "reduce" });

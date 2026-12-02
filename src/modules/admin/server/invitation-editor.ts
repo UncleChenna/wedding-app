@@ -51,7 +51,7 @@ async function readStored(database: Reader, id: string) {
     .select()
     .from(admissionCounters)
     .where(eq(admissionCounters.invitationId, id));
-  // Includes guest changes and gate admissions, not merely the invitation timestamp.
+  // Includes guest changes and admissions, not just the invitation timestamp.
   const snapshot = createHash("sha256")
     .update(JSON.stringify({ invitation, members, reply: reply ?? null, counter: counter ?? null }))
     .digest("hex");
@@ -64,7 +64,7 @@ async function readStored(database: Reader, id: string) {
   };
 }
 
-/** Internal reader: route boundary must authorize first. Never returns raw tokens. */
+/** Caller authorizes first. Never returns raw tokens. */
 export async function readInvitationEditor(
   database: Reader,
   id: string,
@@ -88,7 +88,6 @@ function editorValues(
   stored: NonNullable<Awaited<ReturnType<typeof readStored>>>,
 ): InvitationEditorValues {
   return {
-    householdName: stored.invitation.householdName ?? "",
     side: stored.invitation.side ?? "",
     tableId: stored.invitation.tableId ?? "",
     maxTagAlongs: String(stored.invitation.maxTagAlongs),
@@ -108,7 +107,7 @@ async function tableExists(tx: Transaction, tableId: string | null) {
   );
 }
 
-/** The authenticated action validates input first. Existing RSVPs retain their yes/no answer. */
+/** Input is validated by the action. Existing RSVPs keep their answer. */
 export async function saveAdminInvitation(
   database: Pick<Db, "transaction">,
   input: InvitationEditorInput,
@@ -207,7 +206,6 @@ export async function saveAdminInvitation(
     await tx
       .update(invitations)
       .set({
-        householdName: input.householdName,
         side: input.side,
         tableId: input.tableId,
         maxTagAlongs: input.maxTagAlongs,
@@ -223,7 +221,7 @@ export async function saveAdminInvitation(
   });
 }
 
-/** Permanent removal is restricted to an untouched draft with no durable evidence. */
+/** Only untouched drafts with no evidence can be deleted. */
 export async function deleteAdminDraft(
   database: Pick<Db, "transaction">,
   id: string,

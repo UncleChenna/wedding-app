@@ -138,7 +138,6 @@ describe.runIf(process.env.RUN_EVENT_CLOSURE_DB_TESTS === "1")("event closure re
     let order: Promise<unknown> | undefined;
     let closure: Promise<unknown> | undefined;
     try {
-      // This test must never revoke pre-existing identities outside its fixtures.
       const [identities] =
         await client`select (select count(*) from staff)::int as staff, (select count(*) from registered_devices)::int as devices`;
       expect(identities).toEqual({ staff: 0, devices: 0 });
@@ -159,7 +158,7 @@ describe.runIf(process.env.RUN_EVENT_CLOSURE_DB_TESTS === "1")("event closure re
         await held;
         return result;
       });
-      // If setup fails, propagate it rather than hanging on the handshake.
+      // Propagate setup failure instead of hanging.
       await Promise.race([ready, order]);
       closure = closeEvent(database, {
         confirmation: "CLOSE EVENT",

@@ -8,7 +8,7 @@ const windowSettings = z.object({
 });
 export type RsvpWindow = "open" | "locked" | "not-open";
 
-/** A stored cutoff may close replies early, but cannot extend the approved wedding-day window. */
+/** A stored cutoff can close replies early but never extend the window. */
 export function rsvpWindow(
   settings: Pick<EventSettings, "eventDate" | "timeZone" | "rsvpLockAt">,
   now: Date = new Date(),

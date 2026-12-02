@@ -35,7 +35,7 @@ const recovery: Record<CameraProblem, string> = {
   failed: "The camera stopped. Try again, or ask the gate lead for help.",
 };
 
-/** Capture checks the pass; only an explicit confirmed count records admission. */
+/** Capture checks the pass; only a confirmed count records admission. */
 export function Scanner({
   resolveRead = readLivePass,
   submitAdmission,
@@ -118,8 +118,7 @@ export function Scanner({
   }, []);
 
   async function check(qr: string, cameraSignal: AbortSignal) {
-    // A decoded frame may repeat after the camera throttle expires. Aborting a
-    // request cannot undo a server observation, so keep this capture single-flight.
+    // Frames can repeat after the throttle, and aborting can't undo a server observation: single-flight.
     if (cameraSignal.aborted || readController.current) return;
     const request = new AbortController();
     readController.current = request;
@@ -174,7 +173,7 @@ export function Scanner({
   }
 
   useEffect(() => {
-    // Background freshness updates must not steal focus from an admission receipt.
+    // Background updates must not steal focus from a receipt.
     if (readResult && focusNewCheck.current) {
       focusNewCheck.current = false;
       resultRegion.current?.focus();
@@ -205,10 +204,10 @@ export function Scanner({
           setReadResult(next);
         }
       } catch {
-        // Snapshot recovery owns network/storage failures. Do not invent a new verdict.
+        // Snapshot recovery owns failures; don't invent a verdict.
       }
     })();
-    // QR changes, a newer revision, session unmount and explicit reset all fence old reads.
+    // QR change, newer revision, unmount and reset all fence old reads.
     return () => request.abort();
   }, [checkedQr, readRevision, refreshRead]);
 
@@ -236,8 +235,7 @@ export function Scanner({
 
   useEffect(() => {
     const onVisibility = () => {
-      // Hiding a phone stops its camera, not its unresolved transaction. Keep
-      // AdmissionResult mounted so a lost receipt retries the original event ID.
+      // Hiding stops the camera but keeps AdmissionResult mounted so a lost receipt retries.
       if (document.hidden) pauseCapture();
     };
     document.addEventListener("visibilitychange", onVisibility);
@@ -265,7 +263,7 @@ export function Scanner({
         void context.resume().catch(() => {});
       }
     } catch {
-      /* Optional audio must not prevent opening the camera. */
+      /* Audio is optional. */
     }
     setTorchFailed(false);
     const next = await startQrCamera({

@@ -4,11 +4,7 @@ export const STATIONS = [
 ] as const;
 export type Station = (typeof STATIONS)[number]["value"];
 
-/**
- * One guest submission becomes one ticket per station it touches (current-state assumption 8):
- * kitchen and bar each see only their items. Groups follow the fixed station order and keep
- * the items' own order; a station with nothing in the submission gets no ticket.
- */
+/** One ticket per station a submission touches, each with only its items, in fixed station order. */
 export function splitByStation<T extends { station: Station }>(
   items: readonly T[],
 ): { station: Station; label: string; items: T[] }[] {

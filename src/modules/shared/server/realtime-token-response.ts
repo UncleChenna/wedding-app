@@ -10,7 +10,7 @@ const headers = {
 };
 
 type Dependencies = {
-  /** The device id when a live, signed-in session for this station exists. */
+  /** Device id when a live session for this station exists. */
   authorize: () => Promise<string | null>;
   secret: string;
   mint: (claims: { station: Station; deviceId: string }, secret: string) => RealtimeToken;

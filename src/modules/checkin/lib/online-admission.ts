@@ -20,7 +20,7 @@ type RecordedAdmission = {
   inputMethod?: string | null;
 };
 
-/** An existing immutable event is a receipt, never permission to admit someone again. */
+/** An existing event is a receipt, never permission to admit again. */
 export function sameOnlineAdmission(
   stored: RecordedAdmission,
   actor: Pick<AdmissionActor, "staffId" | "deviceId">,
@@ -28,7 +28,7 @@ export function sameOnlineAdmission(
 ): boolean {
   return (
     stored.source === "online" &&
-    // Older QR receipts predate input_method; manual receipts must be explicit.
+    // Older QR receipts predate input_method.
     (stored.inputMethod ?? "qr") === (intent.inputMethod ?? "qr") &&
     stored.result === "valid" &&
     !stored.conflict &&

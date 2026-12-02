@@ -39,7 +39,7 @@ function fixture() {
 }
 it("defers every tab for pending or rejected evidence, ignoring caller overrides", async () => {
   const f = fixture();
-  // Only length is consumed here; real shape validation is covered by store/browser tests.
+  // Only length is used here; shape is tested elsewhere.
   f.journal.attempts.length = 2;
   expect(await f.send("ACTIVATE_WORKER_UPDATE")).toEqual({ state: "deferred", pending: 2 });
   expect(f.skipWaiting).not.toHaveBeenCalled();

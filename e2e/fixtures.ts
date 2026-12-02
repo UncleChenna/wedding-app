@@ -1,7 +1,7 @@
 import { test as base, expect } from "@playwright/test";
 import { watchGuestQuality } from "./support/guest-quality";
 
-/** Positive guest journeys opt in by importing this test; expected fault tests remain separate. */
+/** Positive guest journeys import this test; fault tests stay separate. */
 export const test = base.extend({
   context: async ({ context }, runTest, info) => {
     const quality = await watchGuestQuality(context);

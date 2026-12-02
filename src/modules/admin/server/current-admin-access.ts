@@ -27,7 +27,7 @@ export async function requireAdminPageAccess() {
   return access;
 }
 
-/** Direct action/handler boundary; never rely only on the page layout or request proxy. */
+/** Action/handler boundary; don't rely on the layout or proxy. */
 export async function withCurrentAdminAccess<T>(
   operation: (userId: string) => Promise<T>,
 ): Promise<{ ok: true; value: T } | { ok: false; message: string }> {

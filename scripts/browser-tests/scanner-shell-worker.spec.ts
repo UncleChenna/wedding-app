@@ -303,7 +303,7 @@ test("actual worker restores the complete scanner bundle offline and decodes QR 
         JSON.stringify({ ...captured, frame: undefined }, null, 2),
       );
     } catch {
-      // Diagnostics must never replace the original failed camera assertion.
+      // Diagnostics must never replace the original failure.
     }
     throw error;
   }
@@ -312,11 +312,9 @@ test("actual worker restores the complete scanner bundle offline and decodes QR 
   await expect(page.getByText("Table 9", { exact: true })).toBeVisible();
   await expect(page.getByRole("spinbutton")).toHaveCount(0);
   await expect(page.getByText(/No entry is recorded by an offline check/)).toBeVisible();
-  // The signature/household proves the actual QR pixels reached local resolution.
-  // Offline checks must not route the QR to a live admission/read endpoint.
+  // The QR resolved locally; offline checks must not hit a live endpoint.
   expect(await page.evaluate(() => window.scannerFixtureDecoded)).toEqual([]);
-  // TICKET-060 stops capture after a read. Restart on blank frames to prove that
-  // session expiry, rather than a completed read, shuts down an active camera.
+  // Capture stops after a read; restart on blank frames to prove expiry stops the camera.
   await page.evaluate(() => {
     window.scannerFixturePaintQr = false;
   });

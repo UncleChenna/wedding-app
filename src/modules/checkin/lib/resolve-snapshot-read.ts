@@ -2,7 +2,7 @@ import { parseGuestSnapshot, type GuestSnapshot } from "./guest-snapshot";
 import { resolveScanRead } from "./resolve-scan-read";
 import type { ScanReadResult } from "./scan-read-result";
 
-/** Read-only: shared signature/eligibility rules, no admission receipt or queue mutation. */
+/** Read-only: no admission receipt or queue change. */
 export async function resolveSnapshotRead(
   qr: string,
   origin: string,

@@ -189,7 +189,7 @@ describe.runIf(process.env.RUN_INVITATION_LIFECYCLE_DB_TESTS === "1")(
             .where(eq(schema.invitationLifecycleEvents.invitationId, invitation.id)),
         ).toHaveLength(1);
       } finally {
-        // Retain audit evidence; deactivate only this test's synthetic invitation.
+        // Keep audit evidence; deactivate only this test's invitation.
         await database
           .update(schema.invitations)
           .set({ status: "revoked" })

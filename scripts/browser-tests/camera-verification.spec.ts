@@ -41,8 +41,7 @@ for (const { fallback, dense } of [
     });
     const script = bundle.outputFiles[0];
     if (!script) throw new Error("Camera bundle missing");
-    // Retained synthetic signed-pass pixels reproduced scale-sensitive finder
-    // detection failure. No signing key or real guest data is present.
+    // Synthetic signed-pass pixels that once broke scale-sensitive finder detection.
     const data = dense
       ? `data:image/png;base64,${(await readFile(`scripts/browser-tests/fixtures/${dense === "orientation" ? "orientation" : "dense"}-signed-pass.png`)).toString("base64")}`
       : await QRCode.toDataURL("synthetic-camera-qr", { width: 512, margin: 4 });
@@ -73,7 +72,6 @@ for (const { fallback, dense } of [
       canvas.width = canvas.height = 512;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Canvas context missing");
-      // Start blank: the decoder must tolerate frames without a code.
       context.fillStyle = "white";
       context.fillRect(0, 0, 512, 512);
       const stream = canvas.captureStream(15);
@@ -138,8 +136,7 @@ for (const { fallback, dense } of [
     await expect.poll(() => page.evaluate(() => window.cameraResult.firstRead)).toBeDefined();
     const firstRead = await page.evaluate(() => window.cameraResult.firstRead);
     expect(firstRead?.count).toBe(1);
-    // Live streams may report HAVE_CURRENT_DATA rather than HAVE_ENOUGH_DATA.
-    // Both provide a usable frame; record this at decoding, before stop clears it.
+    // Live streams may report HAVE_CURRENT_DATA; both are usable. Record before stop clears it.
     expect(firstRead?.ready).toBeGreaterThanOrEqual(2);
     expect(firstRead?.width).toBe(512);
     expect(await page.evaluate(() => window.cameraResult.debug)).toEqual(["fake media granted"]);
@@ -150,8 +147,7 @@ for (const { fallback, dense } of [
         .digest("hex"),
     ).toBe(expectedHash);
     expect(await page.evaluate(() => window.cameraResult.problems)).toEqual([]);
-    // Keep the same real QR pixels in view: decoding continues, but delivery
-    // must remain throttled across actual animation/video frames.
+    // Same QR in view: decoding continues but delivery stays throttled.
     await expect.poll(() => page.evaluate(() => window.cameraResult.codes.length)).toBe(2);
     const reads = await page.evaluate(() => window.cameraResult.readTimes);
     expect(reads).toHaveLength(2);

@@ -5,18 +5,12 @@ import { themes } from "../src/modules/theming/themes";
 import { applyTheme } from "./support/theme";
 import { scanA11y } from "./support/axe";
 
-/**
- * Service worker on the production build (TICKET-105, ADR 0014): registered at root
- * scope, never cached itself, caches only immutable build assets, and never stores
- * private pages, invitation URLs, admin or API responses. A separate random identity
- * marker detects partial admission-journal eviction without caching guest data.
- */
+/** Service worker on the production build (ADR 0014): root scope, caches only immutable assets, never private pages. */
 async function controlledPage(page: Page) {
   await page.goto("/");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  // The first load registers the worker; a reload puts the page under its control.
   await page.reload();
   await expect
     .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
@@ -66,10 +60,9 @@ test.describe("service worker @smoke", () => {
     await page.evaluate(() => fetch("/api/does-not-exist").catch(() => undefined));
     const urls = await cachedUrls(page);
     expect(urls.length).toBeGreaterThan(0);
-    // The only page ever stored is the generic, public offline page (TICKET-106).
+    // The only page stored is the public offline page.
     expect(urls.filter((url) => url === "/offline")).toHaveLength(1);
-    // Partial-eviction detection stores exactly one non-private random UUID,
-    // not a navigable page or invitation payload. Validate its dedicated cache.
+    // Eviction detection stores one random UUID, nothing private.
     const marker = await page.evaluate(async () => {
       const cache = await caches.open("wedding-scanner-queue-identity-v1");
       const keys = await cache.keys();
@@ -151,7 +144,6 @@ test.describe("service worker @smoke", () => {
     await page.goto("/i/never-opened-token");
     await expect(page.getByRole("heading", { level: 1, name: "You're offline" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    // Its stylesheet and fonts were precached, so it is themed rather than bare HTML.
     const styled = await page.evaluate(() => {
       const h1 = document.querySelector("h1");
       return {
@@ -164,7 +156,6 @@ test.describe("service worker @smoke", () => {
     expect(styled.size).toBeGreaterThanOrEqual(32);
     expect(styled.background).not.toBe("rgba(0, 0, 0, 0)");
 
-    // Back online, "Try again" loads the page the guest was after.
     await context.setOffline(false);
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByRole("heading", { name: "You're offline" })).toBeHidden();

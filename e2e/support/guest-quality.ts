@@ -43,8 +43,7 @@ export async function watchGuestQuality(context: BrowserContext) {
   context.on("page", watch);
   for (const page of context.pages()) watch(page);
   await context.exposeBinding("__reportGuestQuality", (_source, issue: GuestQualityIssue) => {
-    // The init script emits only route labels, numeric shifts, layout rectangles, element tags and static categories.
-    // Never retain console text, guest names, URLs, request bodies or pass tokens.
+    // Emit only labels, numbers, rects and tags; never guest data, URLs or tokens.
     issues.push(issue);
   });
   await context.addInitScript(() => {

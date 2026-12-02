@@ -6,7 +6,7 @@ import type { MenuItemInput } from "../lib/menu-item";
 
 export type AdminMenuItem = MenuItemInput & { id: string; available: boolean };
 
-/** Every column the admin edits. Callers must already hold admin access. */
+/** Callers must already hold admin access. */
 export async function listAdminMenu(): Promise<AdminMenuItem[]> {
   const rows = await db
     .select({
@@ -58,7 +58,7 @@ export async function setMenuItemAvailability(id: string, available: boolean) {
   return rows.length > 0;
 }
 
-/** Returns "in-use" when an order references the item; ordered items stay on record. */
+/** "in-use" when an order references the item. */
 export async function deleteMenuItem(id: string): Promise<"deleted" | "missing" | "in-use"> {
   try {
     const rows = await db

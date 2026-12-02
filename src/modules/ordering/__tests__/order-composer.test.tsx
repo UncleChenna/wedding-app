@@ -32,7 +32,7 @@ const items: MenuItem[] = [
   },
 ];
 
-// Availability polling uses the global fetch; order submission uses the injected one.
+// Polling uses global fetch; submission uses the injected one.
 beforeEach(() => {
   vi.stubGlobal(
     "fetch",
@@ -152,7 +152,6 @@ it("says it is still trying, then offers a retry that reuses the same id", async
   for (let retry = 0; retry < 3; retry++) {
     await vi.waitFor(() => expect(sleep).toHaveBeenCalledTimes(retry + 1));
     await act(async () => release());
-    // Attempts 2 and 3 fail and back off again; attempt 4 is the last one.
     if (retry < 2) expect(await screen.findByText(orderCopy.slow)).toBeVisible();
   }
   expect(await screen.findByText(orderCopy.failed)).toBeVisible();

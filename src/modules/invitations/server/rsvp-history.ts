@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/modules/shared/server/db/client";
 import { guests, invitations, rsvps, rsvpChanges } from "@/modules/shared/server/db/schema";
 
-/** Called only inside a transaction holding this invitation's row lock. */
+/** Call inside a transaction holding the invitation row lock. */
 export async function readRsvpSnapshot(database: Pick<Db, "select">, invitationId: string) {
   const [invitation] = await database
     .select({ status: invitations.status })

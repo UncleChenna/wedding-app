@@ -10,7 +10,7 @@ export interface TableCardWifi {
   password: string | null;
 }
 
-/** One card per table, lowest number first; blank names are left off the card. */
+/** One card per table, lowest first. */
 export function buildTableCards(
   tables: readonly { number: number; name: string | null }[],
 ): TableCard[] {
@@ -19,12 +19,12 @@ export function buildTableCards(
     .map(({ number, name }) => ({ number, name: name?.trim() ? name.trim() : null }));
 }
 
-/** Every card shares one QR: guests choose their table on the order page itself. */
+/** Every card shares one QR; guests pick their table on the page. */
 export function orderUrl(siteUrl: string): string {
   return new URL(appRoutes.order.path, siteUrl).toString();
 }
 
-/** Wi-Fi is printed only once the network name is set; an open network has no password. */
+/** Wi-Fi is printed once the network name is set. */
 export function wifiDetails(settings: {
   wifiName: string | null;
   wifiPassword: string | null;

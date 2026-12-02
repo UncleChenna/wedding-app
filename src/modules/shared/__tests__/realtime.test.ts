@@ -203,7 +203,7 @@ describe("subscribeStation", () => {
     });
     const { id: _ignored, ...fields } = payload;
     expect(onEvent.mock.calls).toEqual([["order.changed", fields]]);
-    // The socket reconnecting rejoins the channel: refetch again so nothing is missed.
+    // Rejoining refetches so nothing is missed.
     first?.status("SUBSCRIBED");
     expect(onResync).toHaveBeenCalledTimes(2);
     expect(statuses).toEqual(["connecting", "live", "live"]);

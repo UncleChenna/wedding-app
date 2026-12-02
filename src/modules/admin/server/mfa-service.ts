@@ -3,8 +3,8 @@ import { z } from "zod";
 import { qrMatrix, qrPathData, qrViewBoxSize } from "@/modules/shared/lib/qr";
 import {
   readAdminAccess as readEmailAccess,
-  type AdminAccess,
   type AdminAccessPort,
+  type AdminAccess,
 } from "./admin-access";
 import type { MfaState } from "../lib/mfa-state";
 
@@ -40,7 +40,7 @@ export async function enrollAdminTotp(
   const access = await readAdminAccess(auth, allowed);
   if (access.status !== "enroll")
     return failure("Please sign in and use your existing authenticator if you have one.");
-  // Restart only this account's abandoned, unverified setup; never replace a verified factor at AAL1.
+  // Restart only an abandoned unverified setup; never replace a verified factor at AAL1.
   for (const factor of access.factors) {
     if (factor.status !== "unverified") continue;
     const removed = await auth.mfa.unenroll({ factorId: factor.id });

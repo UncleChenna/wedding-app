@@ -37,7 +37,7 @@ export function OrderPreview({
 }) {
   const Container = embedded ? "div" : "main";
   const Heading = embedded ? "h3" : "h1";
-  // "" follows the device light/dark setting, like the real site; a theme id pins the preview.
+  // "" follows the device setting; a theme id pins the preview.
   const [themeId, setThemeId] = useState("");
   const [step, setStep] = useState<Step>("table");
   const [tableInput, setTableInput] = useState("");
@@ -235,7 +235,7 @@ export function OrderPreview({
                     {errors.quantities}
                   </p>
                 )}
-                {/* The menu is long on a phone; keep the next step in thumb reach. */}
+                {/* Keep the next step in thumb reach. */}
                 <ActionBar
                   sticky={!embedded}
                   status={

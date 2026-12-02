@@ -8,10 +8,7 @@ import { recordMove } from "./move-ticket";
 
 export type HostActor = { staffId: string; deviceId: string };
 
-/**
- * A table host marks one ticket served (TICKET-082). Only tickets for the host's own tables can
- * be touched; anything else looks missing. Hosts can't start preparing or cancel.
- */
+/** A host marks a ticket served. Other tables' tickets look missing; hosts can't prepare or cancel. */
 export async function serveHostTicket(
   database: Pick<Db, "transaction">,
   actor: HostActor,

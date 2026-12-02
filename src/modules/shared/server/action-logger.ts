@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { logger, type Logger } from "../lib/logger";
 import { parseRequestId } from "../lib/request-id";
 
-/** Call inside each Server Action; never cache the logger or request headers. */
+/** Call inside each Server Action; never cache it. */
 export async function runLoggedAction<T>(
   context: { module: string; action: string },
   run: (log: Logger) => Promise<T>,
@@ -19,11 +19,11 @@ export async function runLoggedAction<T>(
   log.info("action started");
   try {
     const result = await run(log);
-    // Returned domain errors are normal results; do not label them business success.
+    // Returned domain errors are normal results, not success.
     log.info("action returned", { durationMs: durationMs() });
     return result;
   } catch (error) {
-    // Exception messages/stacks may contain tokens or personal input. Do not log them.
+    // Messages/stacks may contain tokens or personal input; don't log them.
     log.error("action threw", { durationMs: durationMs() });
     throw error;
   }

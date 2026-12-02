@@ -5,7 +5,6 @@ import { settingsCopy, utcToZonedLocal } from "../lib/settings-form";
 import { requireAdminPageAccess } from "../server/current-admin-access";
 import { SettingsForm, type SettingsDefaults } from "./settings-form";
 
-/** One place for every event setting (TICKET-101). */
 export async function AdminSettings() {
   await requireAdminPageAccess();
   const settings = await getEventSettings();

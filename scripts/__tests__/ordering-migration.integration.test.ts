@@ -58,7 +58,7 @@ describe.runIf(process.env.RUN_ORDERING_DB_TESTS === "1")("ordering migration pr
     process.loadEnvFile(".env.local");
     const url = process.env.DATABASE_URL ?? "";
     assertDatabaseTarget(url, { localOnly: true });
-    // Each rollback-only schema owns fresh enum OIDs; do not reuse prepared result types.
+    // Each rollback-only schema has fresh enum OIDs; don't reuse prepared types.
     db = postgres(url, { max: 1, connect_timeout: 10, prepare: false });
   });
   afterAll(async () => {
@@ -78,7 +78,6 @@ describe.runIf(process.env.RUN_ORDERING_DB_TESTS === "1")("ordering migration pr
       const f = await fixture(tx);
       const before = await originalRows(tx);
       await apply(tx, schema, "expand");
-      // Explicit fixture decision; real drinks require a separately reviewed operator mapping.
       await tx`update menu_items set category_v2='soft_drink' where id=${f.drink}`;
       await apply(tx, schema, "backfill");
       await apply(tx, schema, "contract");

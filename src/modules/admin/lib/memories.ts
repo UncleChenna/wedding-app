@@ -11,7 +11,7 @@ const memoriesSchema = z.object({
 });
 export type Memories = z.infer<typeof memoriesSchema>;
 
-/** Allowlist projection: never serialize query rows or extra personal fields directly. */
+/** Allowlist projection: never serialize raw rows. */
 export function parseMemories(input: unknown): Memories {
   return memoriesSchema.parse(input);
 }
@@ -27,7 +27,7 @@ export function memoriesCsv(input: unknown): string {
   const data = parseMemories(input);
   const rows: (string | number)[][] = [
     ["Category", "Label", "Count", "Served"],
-    ["Invitations", "Households", data.invitations, ""],
+    ["Invitations", "Invitations", data.invitations, ""],
     ["RSVP", "Yes", data.repliedYes, ""],
     ["RSVP", "No", data.repliedNo, ""],
     ["Attendance", "Expected guests", data.attending, ""],

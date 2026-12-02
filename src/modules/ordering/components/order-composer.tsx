@@ -29,7 +29,7 @@ export function OrderComposer({
   items: MenuItem[];
   table: number;
   pollIntervalMs?: number;
-  /** Whether guest ordering was open at render (ORD-7). */
+  /** Whether ordering was open at render. */
   initialOpen?: boolean;
   /** Test seam; the page uses the browser's fetch and real timers. */
   deps?: Partial<SubmitDeps>;
@@ -43,7 +43,7 @@ export function OrderComposer({
     phase.kind === "sent" ? orderCopy.sent : phase.kind === "failed" ? orderCopy.failed : "",
     phase.kind === "sent" ? "success" : "danger",
   );
-  // One id per submission. Automatic retries and "Try again" reuse it; any edit starts afresh.
+  // One id per submission; retries reuse it, any edit starts afresh.
   const requestId = useRef<string | null>(null);
   const sentHeading = useRef<HTMLHeadingElement>(null);
 
@@ -131,7 +131,7 @@ export function OrderComposer({
     requestId.current = null;
     const { reason, itemIds = [], retryAfterSeconds } = outcome.result;
     if (reason === "sold-out") markSoldOut(itemIds);
-    // Closed while the page still showed it open: switch to the closed view, keeping the choices.
+    // Closed while the page showed it open: switch views, keeping choices.
     if (reason === "closed") markClosed();
     setPhase({
       kind: "editing",
@@ -153,7 +153,6 @@ export function OrderComposer({
         >
           {orderCopy.sent}
         </h3>
-        {/* Kitchen and bar prepare their parts separately; the guest sees both in one place. */}
         <LiveOrderStatus orderId={phase.orderId}>
           {({ view, slow }) =>
             splitByStation(phase.lines).map((group) => (

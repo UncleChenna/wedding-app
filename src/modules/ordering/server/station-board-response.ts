@@ -14,9 +14,8 @@ type Dependencies = { authorize: () => Promise<boolean>; load: () => Promise<Sta
 const signIn = { kitchen: "Kitchen sign-in required.", bar: "Bar sign-in required." } as const;
 
 /**
- * GET /api/<station>/board: what a board refetches on load, on every rejoin and on each notice.
- * The response is checked against that station's contract, so the bar can never be sent a
- * dietary note and neither board gets a field outside its contract.
+ * GET /api/<station>/board, refetched on load, rejoin and each notice. Checked against the
+ * station contract, so the bar never gets dietary notes.
  */
 export async function stationBoardResponse(
   station: BoardStation,

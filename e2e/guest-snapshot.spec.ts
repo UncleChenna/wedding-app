@@ -136,8 +136,7 @@ test("authenticated private snapshot supports offline reads and erases on sign-o
     ).toHaveCount(0);
     expect(await db`select id from scan_events where invitation_id=${invitation}`).toHaveLength(0);
     await capture("cached-valid");
-    // Advance only this page's display clock, not the worker/server authority.
-    // A 31-minute-old snapshot remains usable with an explicit stale warning.
+    // Advance only the page clock: a 31-minute-old snapshot still works with a stale warning.
     await page.clock.setFixedTime(new Date(Date.now() + 31 * 60_000));
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(
@@ -186,9 +185,7 @@ test("authenticated private snapshot supports offline reads and erases on sign-o
     await expect(page.getByRole("heading", { name: "Revoked pass", exact: true })).toBeVisible();
     await capture("cached-revoked");
     await context.setOffline(false);
-    // A refusal after the initial valid check is new authoritative evidence.
-    // Preserve historical admissions, give this synthetic party one remaining
-    // place, then revoke after a fresh copy was genuinely saved on the device.
+    // Give the party one place left, then revoke after a fresh copy is saved on the device.
     await db`update invitations set status='rsvp_yes',token_version=1 where id=${invitation}`;
     await db`update rsvps set count_attending=3 where invitation_id=${invitation}`;
     await page.reload();
@@ -265,8 +262,7 @@ test("authenticated private snapshot supports offline reads and erases on sign-o
       }),
     ).toBeNull();
   } finally {
-    // Retain synthetic admission evidence under the same append-only guards as
-    // the real flow; revoke the disposable actor instead of deleting history.
+    // Keep admission evidence; revoke the actor instead of deleting history.
     await db`update staff set revoked_at=now() where id=${staff}`;
     await db`delete from event_settings where id=1 and venue=${venue}`;
     await db.end();

@@ -2,10 +2,10 @@ import { useId, type ReactNode } from "react";
 
 import { cn } from "../../lib/cn";
 
-/** Fixed status colour families (theme tokens; meanings fixed in every theme, THM-4). */
+/** Status colour families; meanings fixed in every theme. */
 export type StatusTone = "success" | "warning" | "danger";
 
-/** Gate scan results (PRD CHK-2). */
+/** Gate scan results. */
 export const SCAN_STATUSES = ["valid", "used", "invalid", "revoked", "not-rsvpd"] as const;
 export type ScanStatus = (typeof SCAN_STATUSES)[number];
 
@@ -18,9 +18,8 @@ interface Appearance {
 }
 
 /**
- * Valid is green; already used and not RSVP'd are amber (stop and check, not a refusal);
- * invalid and revoked are red (a problem). Each status has its own icon and label so
- * the meaning never depends on colour.
+ * Green: valid. Amber: already used or not RSVP'd (check, not refuse). Red: invalid or revoked.
+ * Each has its own icon and label.
  */
 const APPEARANCE: Record<ScanStatus, Appearance> = {
   valid: { tone: "success", label: "Valid", icon: "check" },
@@ -103,15 +102,15 @@ function StatusIcon({
 
 export interface StatusPanelProps {
   status: ScanStatus;
-  /** The main thing staff read at arm's length: a guest name or "Table 12". */
+  /** Read at arm's length: a guest name or "Table 12". */
   identifier: string;
-  /** Supporting line, e.g. "Party of 2 · Table 7" or "Admitted 19:42 at Gate 1". */
+  /** e.g. "Party of 2 · Table 7". */
   detail?: ReactNode;
   children?: ReactNode;
   className?: string;
 }
 
-/** Large, high-contrast result for staff screens (≥32px identifier, ≥18px text). */
+/** Large high-contrast result (≥32px identifier, ≥18px text). */
 export function StatusPanel({ status, identifier, detail, children, className }: StatusPanelProps) {
   const { tone, label, icon } = APPEARANCE[status];
   const labelId = useId();
@@ -134,8 +133,7 @@ export function StatusPanel({ status, identifier, detail, children, className }:
       </div>
       <p
         data-testid="status-identifier"
-        // `anywhere`, not `break-word`: it also lowers the min-content width, so a long
-        // single-word name cannot stretch the grid around the panel on a phone.
+        // `anywhere` also lowers min-content width, so a long name can't stretch the grid.
         className="font-display text-4xl leading-tight font-medium wrap-anywhere"
       >
         {identifier}
@@ -158,7 +156,7 @@ export interface StatusBadgeProps {
   className?: string;
 }
 
-/** Compact status for board cards: icon + text on the solid status colour. */
+/** Compact status for board cards. */
 export function StatusBadge({ tone, icon, children, className }: StatusBadgeProps) {
   return (
     <span

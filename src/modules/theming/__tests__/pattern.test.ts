@@ -15,7 +15,7 @@ describe("theme pattern texture (THM-1)", () => {
   it("is optional: a theme without a pattern is valid and resets the pattern variables", () => {
     const parsed = themeSchema.parse({ ...base, pattern: undefined });
     expect(parsed.pattern).toBeUndefined();
-    // Explicit reset so a plain theme nested inside a patterned one does not inherit its texture.
+    // A plain theme nested in a patterned one must not inherit its texture.
     expect(themeToCssVars(parsed)).toMatchObject({
       "--t-pattern-image": "none",
       "--t-pattern-opacity": "0",

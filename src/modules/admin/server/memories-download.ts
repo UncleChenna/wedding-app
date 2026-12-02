@@ -24,7 +24,7 @@ export async function memoriesDownload(
   context: { params: Promise<{ format: string }> },
 ) {
   try {
-    // Layout/proxy protection is not sufficient for a direct route invocation.
+    // Authorize here; layout/proxy checks don't cover direct route calls.
     if ((await currentAdminAccess()).status !== "ready")
       return new Response("Please sign in with your admin email first.", { status: 403, headers });
     const { format } = await context.params;

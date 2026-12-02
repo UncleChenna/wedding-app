@@ -4,7 +4,7 @@ import type { Db } from "@/modules/shared/server/db/client";
 import { invitationPhotos } from "@/modules/shared/server/db/schema";
 import type { NormalizedPhoto } from "./photo-image";
 
-/** Call only after authorization and normalization. The fixed slot range bounds storage in SQL. */
+/** Call after authorization and normalization. The slot range bounds storage. */
 export async function storePhoto(
   database: Pick<Db, "transaction">,
   photo: NormalizedPhoto,
@@ -36,7 +36,7 @@ export async function storePhoto(
   });
 }
 
-/** Private delivery only; the caller must independently enforce admin access. */
+/** Caller must enforce admin access. */
 export async function loadPhoto(database: Pick<Db, "select">, id: string) {
   const [photo] = await database
     .select({ bytes: invitationPhotos.bytes })

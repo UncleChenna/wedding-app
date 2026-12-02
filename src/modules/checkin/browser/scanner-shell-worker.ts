@@ -59,7 +59,7 @@ interface Options {
   };
 }
 
-/** Self-contained worker wiring. Only the server-issued grant may authorize offline use. */
+/** Only the server-issued grant authorizes offline use. */
 export function installScannerShellWorker({
   host,
   store,
@@ -72,8 +72,7 @@ export function installScannerShellWorker({
   guests,
   queue,
 }: Options) {
-  // Origin-wide lock also covers an old worker finishing work during activation.
-  // Without it, failed IDB invalidation cannot safely race a pending publication.
+  // Origin-wide lock also covers an old worker finishing during activation.
   function serialized<T>(operation: () => Promise<T>): Promise<T> {
     if (!host.navigator?.locks)
       return Promise.reject(new Error("Scanner storage coordination unavailable"));
@@ -112,7 +111,7 @@ export function installScannerShellWorker({
     try {
       await guests?.store().invalidate();
     } catch {
-      /* Keep the latch closed; missing public readiness prevents restart access. */
+      /* Keep the latch closed; missing readiness blocks restart access. */
     }
     try {
       const names = await storage.keys();
@@ -182,7 +181,7 @@ export function installScannerShellWorker({
       ]);
     } finally {
       clearTimeout(timer);
-      // Even a failed/timed-out sign-out relinquishes this saved scanner access.
+      // Even a failed sign-out drops saved scanner access.
       await invalidate();
     }
   }
@@ -224,7 +223,7 @@ export function installScannerShellWorker({
       serialized(async () => {
         try {
           const client = event.source?.id ? await host.clients.get(event.source.id) : undefined;
-          // Resolve the real client, never trust a URL supplied in the message.
+          // Resolve the real client; never trust a URL in the message.
           if (!client || !scannerUrl(client.url)) return;
           let result: unknown;
           if (
@@ -276,8 +275,7 @@ export function installScannerShellWorker({
               await invalidate();
               result = { state: "removed", ...(guests ? { privateSnapshotRemoved: true } : {}) };
             } else {
-              // Absent authority cannot own a private snapshot. A different live
-              // session, however, must remain untouched by a stale tab's denial.
+              // No authority can't own a snapshot, but a different live session is left alone.
               if (!current) await syncSnapshotAuthority();
               result = { state: "unavailable" };
             }
@@ -298,7 +296,7 @@ export function installScannerShellWorker({
                 const snapshot = await guestRuntime.read(data.session);
                 if (snapshot && queue) {
                   const journal = await queue.store().read();
-                  // Canonical storage stays unchanged; all retained local operators share allowance.
+                  // Retained local operators share the allowance.
                   const invitations = snapshot.invitations.map((row) => ({
                     ...row,
                     admittedSoFar: Math.min(
@@ -370,13 +368,13 @@ export function installScannerShellWorker({
       if (current && current.build !== build) await invalidate();
       else if (guests) await snapshotAuthority();
     } catch {
-      // Storage unavailable: document/status remain fail-closed.
+      // Storage unavailable: stay fail-closed.
       await notify();
     }
   }
   return {
     cacheName,
-    // Only the top-level worker update guard calls this while holding the same origin lock.
+    // Only the update guard calls this, holding the same lock.
     activateUnderLock,
     async activate() {
       await serialized(activateUnderLock).catch(() => notify());
@@ -384,9 +382,7 @@ export function installScannerShellWorker({
     handleFetch(event: FetchEvent) {
       const request = event.request;
       const url = new URL(request.url);
-      // Native sign-out submits a navigation POST. Hold publication until its
-      // cookie-changing response finishes, then clear access even if redirect
-      // following does not dispatch another fetch event. Never cache the response.
+      // Hold publication until the sign-out response sets cookies, then clear access. Never cache it.
       if (request.method === "POST" && request.mode === "navigate" && scannerUrl(request.url)) {
         event.respondWith(serialized(() => nativeSignOut(request)).catch(() => Response.error()));
         return true;
@@ -397,8 +393,7 @@ export function installScannerShellWorker({
         request.headers.has("next-router-prefetch")
       )
         return false;
-      // A native/no-JavaScript sign-out redirects here. Choosing a staff role also
-      // relinquishes saved gate access and private snapshots, without touching queues.
+      // No-JS sign-out lands here; choosing a role also drops saved gate access, not queues.
       if (
         request.mode === "navigate" &&
         url.origin === host.location.origin &&
@@ -445,7 +440,7 @@ export function installScannerShellWorker({
                 else if (response.status === 200) await reconcile();
               });
             } catch {
-              // A healthy online page must not depend on offline storage being available.
+              // A healthy online page must not depend on offline storage.
             }
             return response;
           })(),
@@ -462,7 +457,7 @@ export function installScannerShellWorker({
           } catch {
             /* Public asset remains available from the network. */
           }
-          // Preparation alone stores verified complete assets. Ordinary fetches cannot publish a grant.
+          // Only preparation stores assets; ordinary fetches can't publish a grant.
           return fetcher(request);
         })(),
       );

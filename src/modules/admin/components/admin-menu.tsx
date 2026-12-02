@@ -7,11 +7,10 @@ import { MenuItemForm } from "./menu-item-form";
 
 const stationLabel = Object.fromEntries(STATION_OPTIONS.map((o) => [o.value, o.label]));
 
-/** ADM-4: the couple's menu, with a live sold-out toggle (TICKET-095). */
+/** The couple's menu, with a live sold-out toggle. */
 export async function AdminMenu() {
   await requireAdminPageAccess();
   const items = await listAdminMenu();
-  // Same headings as the guest menu (Meals, Soft drinks, Alcoholic drinks).
   const sections = MENU_CATEGORIES.map((category) => ({
     ...category,
     items: items.filter((item) => item.category === category.value),
@@ -35,7 +34,7 @@ export async function AdminMenu() {
               <li key={item.id} className="border-b border-border pb-8">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                   <h3 className="font-display text-2xl leading-snug">{item.name}</h3>
-                  {/* State in words, never colour alone (design principles §9, §11). */}
+                  {/* State in words, never colour alone. */}
                   <p className="font-medium">
                     {item.available ? menuAdminCopy.available : menuAdminCopy.soldOut}
                   </p>

@@ -52,3 +52,7 @@ tooling/plugin/dist/
 e2e/regression/**/*-darwin.png
 e2e/regression/**/*-win32.png
 /public/order-assets/
+
+# Local package cache and browser diagnostics
+/.pnpm-store/
+/.playwright-mcp/

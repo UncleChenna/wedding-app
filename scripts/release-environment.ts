@@ -99,7 +99,7 @@ function publicProjectKey(value: string | undefined): boolean {
   }
 }
 
-/** Offline shape checks only. Never returns supplied values or raw validator messages. */
+/** Offline shape checks; never returns supplied values. */
 export function validateReleaseEnvironment(
   source: Record<string, string | undefined>,
   profile: ReleaseProfile,

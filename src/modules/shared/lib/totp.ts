@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-/** RFC 6238 SHA-1, six digits and a 30-second step; used only against disposable local Auth (tests and TICKET-250). */
+/** RFC 6238 (SHA-1, 6 digits, 30s); only for disposable local Auth. */
 export function totp(secret: string, now = Date.now()): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let bits = "";

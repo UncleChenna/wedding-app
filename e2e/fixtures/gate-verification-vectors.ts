@@ -5,7 +5,7 @@ import {
   type GatePublicKey,
 } from "../../src/modules/checkin/lib/gate-token";
 
-/** Synthetic keys generated per run; private bytes never enter browser fixture data. */
+/** Keys are generated per run; private bytes never reach browser fixtures. */
 export function gateVerificationVectors() {
   const now = Date.UTC(2026, 11, 19, 16);
   const deadline = Date.UTC(2026, 11, 20, 6);
@@ -24,8 +24,7 @@ export function gateVerificationVectors() {
   const token = signed(payload);
   const signature = token.split(".")[1];
   if (!signature) throw new Error("Missing fixture signature");
-  // Ed25519 scalar S must be less than the subgroup order. Adding the order
-  // preserves the group equation but must never produce an accepted signature.
+  // Adding the subgroup order to S keeps the equation valid but must never verify.
   const highS = Buffer.from(signature, "base64url");
   let scalar = 0n;
   for (let i = 63; i >= 32; i--) scalar = (scalar << 8n) | BigInt(highS[i] ?? 0);
@@ -102,7 +101,7 @@ export function gateVerificationVectors() {
         expected: { ok: false, reason: "unknown-key" },
       },
     ],
-    // Kept in Node only, for exact-byte leak checks on the verifier bundle/cache.
+    // Node only, for leak checks on the verifier bundle.
     privateMaterial: privateKey.export({ format: "der", type: "pkcs8" }).toString("base64url"),
   };
 }

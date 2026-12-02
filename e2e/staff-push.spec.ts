@@ -94,8 +94,7 @@ test.describe("staff notification controls and worker delivery", () => {
     context,
     baseURL,
   }) => {
-    // DevTools supplies the transport payload. This verifies the real worker and
-    // Notification API, not external FCM/APNs registration or provider encryption.
+    // Tests the real worker and Notification API, not FCM/APNs delivery.
     if (!baseURL) throw new Error("Missing local browser base URL");
     await context.grantPermissions(["notifications"], { origin: baseURL });
     const cdp = await context.newCDPSession(page);

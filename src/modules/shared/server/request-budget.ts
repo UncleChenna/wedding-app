@@ -14,7 +14,7 @@ const budgetSchema = z.object({
 export type RequestBudget = z.infer<typeof budgetSchema>;
 export type BudgetResult = { allowed: boolean; retryAfterSeconds: number };
 
-/** One row lock per scope/network, shared by all application instances. */
+/** One row lock per scope/network across instances. */
 export async function consumeRequestBudget(
   db: Pick<Db, "transaction" | "execute">,
   input: RequestBudget,
@@ -22,8 +22,7 @@ export async function consumeRequestBudget(
   const parsed = budgetSchema.safeParse(input);
   if (!parsed.success) return { allowed: false, retryAfterSeconds: 60 };
   const { identity, scope, limit, windowSeconds } = parsed.data;
-  // Commit cleanup separately so requests for different keys cannot hold cleanup
-  // locks while waiting for each other's counter. Never touch guest/staff records.
+  // Commit cleanup separately so different keys don't wait on each other's locks.
   await db.execute(sql`
       delete from ${requestBudgets} where (scope, identity) in (
         select scope, identity from ${requestBudgets}
@@ -31,11 +30,8 @@ export async function consumeRequestBudget(
         order by expires_at limit 32 for update skip locked
       )
   `);
-  // One statement decides and records the request, so the shared row is locked only while that
-  // statement runs. A multi-statement transaction held it across app round trips: under load
-  // every request queued on it and exhausted the connection pool, stalling unrelated routes such
-  // as gate scans (TICKET-258). The update applies only while budget remains; no row back means
-  // the request is refused.
+  // One statement decides and records the request, so the row is locked only briefly (a held transaction
+  // exhausted the pool under load). No row back means refused.
   const allowed = await db.execute(sql`
     insert into ${requestBudgets} (scope, identity, used, expires_at)
     values (

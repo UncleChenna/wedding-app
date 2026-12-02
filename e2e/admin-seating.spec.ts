@@ -1,3 +1,4 @@
+import { selectDropdown } from "./support/select-dropdown";
 import { createPrivateKey, randomBytes, randomInt, randomUUID, sign } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import postgres, { type Sql } from "postgres";
@@ -13,7 +14,7 @@ test.describe("seating admin", () => {
   test.setTimeout(240_000);
   let db: Sql;
   const id = randomUUID();
-  const tag = `Seating household ${randomUUID().slice(0, 8)}`;
+  const tag = `Seating guest ${randomUUID().slice(0, 8)}`;
   const first = randomInt(100000, 500000);
   const second = first + 1;
   const renamed = first + 2;
@@ -22,8 +23,8 @@ test.describe("seating admin", () => {
     process.loadEnvFile(".env.local");
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 1 });
-    await db`insert into invitations(id,token,household_name,status) values (${id},${randomBytes(32).toString("base64url")},${tag},'rsvp_yes')`;
-    await db`insert into guests(invitation_id,name,is_primary) values (${id},'Ada Seating',true),(${id},'Uchenna Seating',false)`;
+    await db`insert into invitations(id,token,status) values (${id},${randomBytes(32).toString("base64url")},'rsvp_yes')`;
+    await db`insert into guests(invitation_id,name,is_primary) values (${id},${tag},true),(${id},'Uchenna Seating',false)`;
     await db`insert into rsvps(invitation_id,attending,count_attending) values (${id},true,2)`;
     const payload = Buffer.from(
       JSON.stringify({
@@ -97,13 +98,16 @@ test.describe("seating admin", () => {
         .click();
       await expect(page.getByRole("dialog")).not.toBeVisible();
     }
-    await page.getByLabel("Find a household").fill(tag);
-    const assign = page.getByRole("button", { name: `Assign table for ${tag}`, exact: true });
+    await page.getByLabel("Find a guest").fill(tag);
+    const assign = page.getByRole("button", {
+      name: `Assign table for ${tag} & Uchenna Seating`,
+      exact: true,
+    });
     await assign.focus();
     await page.keyboard.press("Enter");
-    await page
-      .getByLabel("Table", { exact: true })
-      .selectOption({ label: `Table ${first} · ${tag}` });
+    await selectDropdown(page.getByLabel("Table", { exact: true }), {
+      label: `Table ${first} · ${tag}`,
+    });
     await expect(page.getByRole("dialog").getByRole("status")).toContainText("1 over capacity");
     const save = page.getByRole("button", { name: "Save assignment" });
     let releaseSave: () => void = () => {};
@@ -130,7 +134,9 @@ test.describe("seating admin", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     releaseSave();
     await expect(page.getByRole("dialog")).not.toBeVisible();
-    await expect(page.getByRole("status").filter({ hasText: "Household assigned" })).toBeFocused();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Table assigned to guest and plus-one" }),
+    ).toBeFocused();
     await page.unrouteAll({ behavior: "wait" });
     const guest = await context.newPage();
     await guest.goto(`/p/${pass}`);
@@ -184,9 +190,9 @@ test.describe("seating admin", () => {
       await expect(assign).toBeFocused();
     }
     await assign.click();
-    await page
-      .getByLabel("Table", { exact: true })
-      .selectOption({ label: `Table ${second} · ${tag}` });
+    await selectDropdown(page.getByLabel("Table", { exact: true }), {
+      label: `Table ${second} · ${tag}`,
+    });
     await page.getByRole("button", { name: "Save assignment" }).click();
     await expect(page.getByRole("dialog")).not.toBeVisible();
     await guest.reload();
@@ -221,7 +227,7 @@ test.describe("seating admin", () => {
     await guest.reload();
     await expect(guest.locator("dd").getByText(String(renamed), { exact: true })).toBeVisible();
     await assign.click();
-    await page.getByLabel("Table", { exact: true }).selectOption("");
+    await selectDropdown(page.getByLabel("Table", { exact: true }), "");
     await page.getByRole("button", { name: "Save assignment" }).click();
     await expect(page.getByRole("dialog")).not.toBeVisible();
     await guest.reload();

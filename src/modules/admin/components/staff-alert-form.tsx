@@ -5,7 +5,7 @@ import { Button, Checkbox, Input } from "@/modules/shared/components/ui";
 import { alertCopy, type AlertContactState } from "../lib/staff-alerts";
 import { saveAlertContactAction } from "../server/staff-actions";
 
-/** WhatsApp number and order-alert opt-in for one kitchen or bar person (TICKET-086). */
+/** WhatsApp number and order-alert opt-in for one kitchen or bar person. */
 export function StaffAlertForm({
   id,
   name,
@@ -22,8 +22,7 @@ export function StaffAlertForm({
     { status: "idle" },
   );
   useActionFeedback(state);
-  // React resets the form after every action, which unticks a box whose state didn't change.
-  // Remounting the fields per result with the right defaults keeps what was typed on a refusal.
+  // Remount per result so a refusal keeps what was typed (React's reset would untick boxes).
   const [shown, setShown] = useState(state);
   const [round, setRound] = useState(0);
   if (state !== shown) {

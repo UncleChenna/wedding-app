@@ -12,8 +12,7 @@ import { MenuSections } from "./menu-sections";
 type Outcome = { kind: "sent"; table: number } | { kind: "signed-out" };
 
 /**
- * "New order" on a board (TICKET-079): a waiter takes a guest's order by voice when the guest's
- * phone can't connect. Same menu, caps and sold-out states as the guest page; the order is marked
+ * "New order" on a board, for guests whose phone can't connect. Same menu and caps; marked
  * staff-entered and skips only the table cooldown.
  */
 export function StaffOrderSheet({
@@ -33,7 +32,7 @@ export function StaffOrderSheet({
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [tableError, setTableError] = useState<string | null>(null);
-  // One id per order attempt, so a retried tap can't create a second order.
+  // One id per attempt, so a retried tap can't double-order.
   const requestId = useRef<string | null>(null);
   const available = Object.fromEntries(menu.map((item) => [item.id, item.available]));
   const items = Object.entries(quantities)
@@ -90,7 +89,7 @@ export function StaffOrderSheet({
         return;
       }
       if (parsed.success && parsed.data.status === "rejected") {
-        // A refusal is final for this attempt; the next tap is a new order.
+        // A refusal ends this attempt; the next tap is a new order.
         requestId.current = null;
         setProblem(orderCopy.rejected[parsed.data.reason]);
         return;

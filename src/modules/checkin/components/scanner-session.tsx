@@ -4,7 +4,7 @@ import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 
 import { scannerInvalidated, type ScannerIdentity } from "../browser/scanner-invalidation";
 
-/** Browser timers may be suspended; event-time checks guard every camera interaction too. */
+/** Timers may be suspended; camera interactions check event time too. */
 function sessionClock(expiresAt: number, identity?: ScannerIdentity) {
   let closed = !Number.isSafeInteger(expiresAt) || expiresAt <= 0;
   const listeners = new Set<() => void>();
@@ -56,7 +56,7 @@ function sessionClock(expiresAt: number, identity?: ScannerIdentity) {
   };
 }
 
-/** Unmounting Scanner stops every camera track through its existing lifecycle cleanup. */
+/** Unmounting Scanner stops every camera track. */
 export function ScannerSession({
   expiresAt,
   session,

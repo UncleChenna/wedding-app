@@ -2,18 +2,17 @@ import type { Station } from "./stations";
 import { projectOrderInstructionForRole } from "@/modules/shared/lib/dietary-privacy";
 
 /**
- * Batching (current-state assumption 7, ADR 0022): a station's pending alerts are sent together once
- * the oldest has waited `ALERT_BATCH_WINDOW_MS`. A drain runs every `ALERT_DRAIN_INTERVAL_MS`, so no
- * alert waits longer than their sum (60 seconds). A quiet station still gets one message per order.
+ * Batching (ADR 0022): a station's pending alerts go together once the oldest has waited
+ * `ALERT_BATCH_WINDOW_MS`, so no alert waits longer than window + drain interval (60s).
  */
 export const ALERT_BATCH_WINDOW_MS = 50_000;
 export const ALERT_DRAIN_INTERVAL_MS = 10_000;
-/** A message that keeps failing is given up after this many attempts; the board still has the order. */
+/** Give up after this many attempts; the board still has the order. */
 export const ALERT_MAX_ATTEMPTS = 5;
 
 export type AlertLine = { quantity: number; name: string };
 
-/** "Table 12: 2 x chicken, 1 x water. Note: no pepper." (PRD ORD-9). */
+/** "Table 12: 2 x chicken, 1 x water. Note: no pepper." */
 export function formatOrderAlert(
   order: {
     table: number;
@@ -35,7 +34,7 @@ export function formatOrderAlert(
 export type PendingAlert = { id: string; station: Station; createdAt: Date; text: string };
 export type AlertBatch = { station: Station; ids: string[]; text: string };
 
-/** Batches due at `now`, one per station whose oldest pending alert has waited the full window. */
+/** One batch per station whose oldest alert has waited the full window. */
 export function dueBatches(pending: readonly PendingAlert[], now: Date): AlertBatch[] {
   const byStation = new Map<Station, PendingAlert[]>();
   for (const alert of [...pending].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()))

@@ -3,13 +3,13 @@ import { subscribeStation, type RealtimeClientLike } from "@/modules/shared/lib/
 type Options = {
   client?: RealtimeClientLike;
   refresh: () => Promise<void>;
-  /** Reuse the snapshot's known-change barrier before fetching authoritative state. */
+  /** Reuse the snapshot's change barrier before fetching. */
   invalidate: () => Promise<void>;
   signedOut: () => void;
   subscribe?: typeof subscribeStation;
 };
 
-/** Notifications invalidate; their counts never become canonical local admissions. */
+/** Notifications invalidate; their counts are never canonical. */
 export function startScannerUpdates({
   client,
   refresh,
@@ -23,9 +23,7 @@ export function startScannerUpdates({
     if (stopped) return;
     try {
       await refresh();
-    } catch {
-      // Existing snapshot freshness/recovery UI owns failure presentation.
-    }
+    } catch {}
   };
   const changed = async () => {
     if (stopped) return;
@@ -33,11 +31,10 @@ export function startScannerUpdates({
       await invalidate();
       await refetch();
     } catch {
-      // A failed invalidation must not bypass the private snapshot's safety barrier.
+      // A failed invalidation must not bypass the snapshot barrier.
     }
   };
-  // Independent of WebSocket/token retry state: even a stalled token request
-  // cannot disable fallback. The snapshot layer coalesces overlapping fetches.
+  // Independent of WebSocket/token retries, so a stalled token can't disable fallback.
   const poll = setInterval(() => void refetch(), 5_000);
   function stop() {
     if (stopped) return;

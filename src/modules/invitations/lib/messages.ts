@@ -37,7 +37,7 @@ export interface RenderedInvitationMessages {
 export type InvitationMessagesResult =
   { ok: true; messages: RenderedInvitationMessages } | { ok: false; message: string };
 
-/** Plain text only. Callers retain guest authorization and transport-encoding duties. */
+/** Plain text. Callers handle authorization and encoding. */
 export function renderInvitationMessages(
   recipient: unknown,
   settings: unknown,
@@ -54,7 +54,7 @@ export function renderInvitationMessages(
     "{Couple}": data.settings.coupleNames.join(" & "),
     "{Link}": data.recipient.link,
   };
-  // A callback inserts values literally: $&, $1 and dollar signs are not replacement syntax.
+  // A callback inserts values literally ($& and $1 aren't special).
   const fill = (template: string) =>
     template.replace(/\{GuestName\}|\{Couple\}|\{Link\}/g, (token) => replacements[token] ?? token);
   const messages: RenderedInvitationMessages = {

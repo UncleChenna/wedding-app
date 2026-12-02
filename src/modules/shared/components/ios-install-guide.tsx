@@ -51,7 +51,7 @@ function GuideIcon({ kind }: { kind: "share" | "home" }) {
   );
 }
 
-/** Optional help; never automatically opens a modal or copies a private invitation link. */
+/** Optional help; never auto-opens or copies a private link. */
 export function IosInstallGuide() {
   const mode = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const [open, setOpen] = useState(false);

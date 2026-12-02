@@ -30,7 +30,7 @@ export const pushSubscriptionSchema = z.strictObject({
 });
 export type StaffPushSubscription = z.infer<typeof pushSubscriptionSchema>;
 
-/** Never include the outbox message: it can contain a guest's dietary note. */
+/** Never include the message: it can contain a dietary note. */
 export function staffPushMessage(station: Station) {
   return {
     type: "station-order" as const,

@@ -31,7 +31,7 @@ it("requires access and offers every area without a redundant sign-in link", asy
     "href",
     "/admin/event-closure",
   );
-  // Sign-out lives in the admin shell around every page (admin-shell.test.tsx), not in each page.
+  // Sign-out lives in the admin shell, not each page.
   expect(screen.queryByRole("link", { name: "Sign out" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
 });

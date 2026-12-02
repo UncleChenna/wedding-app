@@ -13,7 +13,7 @@ export type EventClosureDecision =
       message: string;
     };
 
-/** Recheck inside the closure transaction using current settings and server time. */
+/** Recheck inside the closure transaction with current settings and server time. */
 export function evaluateEventClosure(
   input: unknown,
   settings: { eventDate: string; timeZone: string | null },

@@ -341,8 +341,7 @@ for (const invalidation of ["INVALIDATE_SCANNER", "INVALIDATE_GUEST_SNAPSHOT"]) 
       if (invalidation === "INVALIDATE_SCANNER") {
         expect(await message(page, "DENY_SCANNER_SESSION")).toEqual({ state: "unavailable" });
       } else {
-        // Private-only failure retains the shell record, but removed readiness
-        // must prevent use of that record after the worker's memory latch resets.
+        // Removed readiness must block the shell record after the worker's memory latch resets.
         expect(await message(page, "READ_GUEST_SNAPSHOT")).toEqual({ state: "unavailable" });
         expect(await message(page, "DENY_SCANNER_SESSION")).toEqual({
           state: "removed",

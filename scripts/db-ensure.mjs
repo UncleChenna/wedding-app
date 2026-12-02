@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /**
- * TICKET-218: starts this worktree's Supabase stack on first use. db:migrate, db:seed and db:reset
- * call it first, so `wt:new` no longer needs to start Docker for every ticket. Outside a managed
- * worktree (the primary checkout, CI) it does nothing: those use their configured database.
+ * Starts this worktree's Supabase stack on first use (called by db:migrate, db:seed, db:reset).
+ * No-op outside a managed worktree.
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { cli, entry, pnpm, root, run } from "./harness/io.mjs";
 
-/** Pure decision, for tests: start only in a managed worktree whose stack isn't running. */
+/** Start only in a managed worktree whose stack isn't running. */
 export function needsStart({ managed, running }) {
   return managed && !running;
 }

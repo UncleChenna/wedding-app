@@ -31,8 +31,7 @@ test.describe("gate scanner route", () => {
   test.afterAll(async () => {
     if (!db) return;
     try {
-      // Invalid scans now retain immutable evidence referencing this synthetic actor/device.
-      // Retire credentials instead of deleting their FK targets or disabling audit guards.
+      // Retire credentials rather than deleting FK targets of immutable scan evidence.
       const evidence =
         await db`select id from scan_events where staff_id in (${gateId},${barId}) order by id`;
       await db`update registered_devices set revoked_at=now() where registered_by_staff_id in (${gateId},${barId})`;
@@ -105,8 +104,7 @@ test.describe("gate scanner route", () => {
     await page.reload();
     await expect(open).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    // Realtime and five-second snapshot polling intentionally remain active.
-    // Observe settled font/layout frames, not a globally idle network.
+    // Realtime and polling stay active, so wait for settled frames rather than network idle.
     await page.evaluate(
       () =>
         new Promise<void>((resolve) =>

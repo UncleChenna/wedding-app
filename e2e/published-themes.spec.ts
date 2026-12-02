@@ -53,8 +53,7 @@ test("published custom snapshots reach HTML and artifacts while invalid drafts s
         }
         await tx`insert into event_settings(id, active_theme_id, active_dark_theme_id) values(1, ${pair.light.id}, ${pair.dark.id}) on conflict(id) do update set active_theme_id=excluded.active_theme_id, active_dark_theme_id=excluded.active_dark_theme_id`;
       });
-      // Fixtures publish directly in SQL. The real action's immediate invalidation
-      // is covered by action tests; here wait for the documented 30s cache refresh.
+      // Fixtures publish via SQL, so wait for the 30s cache refresh.
       for (const route of [`/i/${token}`, "/order"]) {
         await expect
           .poll(

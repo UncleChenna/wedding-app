@@ -1,13 +1,8 @@
 /**
- * Full-page screenshots of routes × themes × widths, for the ui-reviewer agent.
- *
- *   pnpm screenshots                                   # default routes
- *   SCREENSHOT_ROUTES=/,/invite pnpm screenshots       # custom routes
- *
- * Output: artifacts/screenshots/<theme>/<width>/<route>.png (+ <route>.part-N.png
- * viewport-height slices for long pages)
- * Each theme is applied by overriding the theme variables on <html>, so pages
- * can be reviewed in every theme without changing the active theme.
+ * Full-page screenshots of routes × themes × widths.
+ *   pnpm screenshots
+ *   SCREENSHOT_ROUTES=/,/invite pnpm screenshots
+ * Output: artifacts/screenshots/<theme>/<width>/<route>.png, plus .part-N.png slices for long pages.
  */
 import { expect, test } from "@playwright/test";
 
@@ -40,8 +35,6 @@ for (const theme of listThemes()) {
         const dir = `artifacts/screenshots/${theme.id}/${width}`;
         await page.screenshot({ path: `${dir}/${slug(route)}.png`, fullPage: true });
 
-        // Long pages shrink too much to inspect as one image, so also save
-        // viewport-height slices: <route>.part-1.png, part-2, ...
         const height = await page.evaluate(() => document.documentElement.scrollHeight);
         if (height > SLICE_HEIGHT * 1.5) {
           for (let i = 0; i * SLICE_HEIGHT < height; i++) {

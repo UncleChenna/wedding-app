@@ -4,7 +4,7 @@ import { menuAvailabilityResponse } from "@/modules/ordering/server/menu";
 import { listMenuAvailability } from "@/modules/ordering/server/menu-repository";
 import { getEventSettings } from "@/modules/shared/server/settings";
 
-/** Live sold-out and open/closed state polled by the open order page (TICKET-071, TICKET-080). */
+/** Live sold-out and open/closed state for the order page. */
 export async function GET() {
   await connection();
   return menuAvailabilityResponse(

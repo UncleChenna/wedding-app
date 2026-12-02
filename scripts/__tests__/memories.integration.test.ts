@@ -44,7 +44,6 @@ describe.runIf(process.env.RUN_MEMORIES_DB_TESTS === "1")("anonymous memories qu
     await tx
       .insert(schema.registeredDevices)
       .values({ id: deviceId, name: "Synthetic scanner", role: "gate" });
-    // Real scan guards update the canonical counter: two partial arrivals, three people.
     for (const people of [2, 1]) {
       await tx.insert(schema.scanEvents).values({
         clientEventId: randomUUID(),

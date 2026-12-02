@@ -6,7 +6,7 @@ import {
   type ScanReadState,
 } from "../lib/scan-result";
 
-/** Read-only presentation; admission confirmation belongs to the committed write flow. */
+/** Read-only; admission confirmation lives in the write flow. */
 export function ScanResultPanel({
   state,
   guest,

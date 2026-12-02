@@ -1,5 +1,5 @@
 @media print {
-  /* A6 portrait, in millimetres: Chromium ignores the A6 keyword. */
+  /* A6 portrait in mm: Chromium ignores the A6 keyword. */
   @page table-card {
     size: 105mm 148mm;
     margin: 8mm;
@@ -19,7 +19,7 @@
   .table-cards {
     display: block !important;
   }
-  /* One card per A6 page; keep the theme's paper and QR colours when printing. */
+  /* One card per page; keep theme colours when printing. */
   .table-card {
     page: table-card;
     break-after: page;

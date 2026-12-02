@@ -2,7 +2,7 @@ import "server-only";
 
 import { generateInvitationToken } from "../lib/token";
 
-/** The insert must atomically reserve the token; null means a unique-token collision only. */
+/** The insert reserves the token atomically; null means a collision. */
 export async function allocateInvitationToken<T>(
   insert: (token: string) => Promise<T | null>,
 ): Promise<{ ok: true; value: T } | { ok: false; code: "token_exhausted" }> {

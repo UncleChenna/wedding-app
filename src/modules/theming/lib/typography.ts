@@ -1,8 +1,4 @@
-/**
- * The named text styles (design principles §2 and §9). Each `className` is a Tailwind
- * `@utility` defined in src/app/globals.css; use these instead of ad hoc size classes.
- * This list drives the /dev/theme specimen and the typography tests.
- */
+/** Named text styles, each a Tailwind `@utility` in src/app/globals.css. Use these instead of ad hoc sizes. */
 export interface TypeStyle {
   className: string;
   name: string;

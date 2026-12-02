@@ -10,7 +10,7 @@ const headers = {
   "X-Robots-Tag": "noindex, nofollow, noarchive",
 };
 
-/** Every poll rechecks live authorization before reading any aggregate. */
+/** Every poll rechecks authorization. */
 export async function dashboardResponse(
   access: () => Promise<AdminAccess>,
   read: () => Promise<unknown>,

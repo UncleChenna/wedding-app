@@ -8,10 +8,10 @@ import { resolveGatePassFrom } from "@/modules/checkin/server/resolve-pass";
 import { clientEnv } from "@/modules/shared/lib/env/client";
 import { db } from "@/modules/shared/server/db/client";
 
-// Pass state is current server data; render per request and wait for it rather than streaming.
+// Render per request and wait for current pass state.
 export const instant = false;
 
-// Generic and identical for every pass: previews must never reveal guest names (ADR 0020).
+// Generic previews: never reveal guest names (ADR 0020).
 const preview = invitationPreviewMetadata(clientEnv.NEXT_PUBLIC_SITE_URL);
 export const metadata: Metadata = {
   ...preview,

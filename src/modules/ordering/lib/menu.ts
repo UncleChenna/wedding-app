@@ -8,7 +8,7 @@ export const MENU_CATEGORIES = [
 ] as const;
 export type MenuCategory = (typeof MENU_CATEGORIES)[number]["value"];
 
-/** Guest-safe menu fields. The station lets the confirmation group items; timestamps stay on the server. */
+/** Guest-safe fields; timestamps stay on the server. */
 export type MenuItem = {
   id: string;
   name: string;
@@ -21,7 +21,7 @@ export type MenuItem = {
 };
 export type MenuSection = { category: MenuCategory; label: string; items: MenuItem[] };
 
-/** Fixed category order; empty categories are left out. Items keep the order they arrive in. */
+/** Fixed category order; empty ones are dropped. */
 export function groupMenu(items: readonly MenuItem[]): MenuSection[] {
   return MENU_CATEGORIES.map(({ value, label }) => ({
     category: value,
@@ -32,7 +32,7 @@ export function groupMenu(items: readonly MenuItem[]): MenuSection[] {
 
 export const MENU_POLL_INTERVAL_MS = 3000;
 export const menuAvailabilitySchema = strictObject({
-  /** Whether guests can send orders right now (ORD-7, set by the couple in admin). */
+  /** Whether guests can order right now. */
   open: boolean(),
   items: array(strictObject({ id: uuid(), available: boolean() })).check(maxLength(500)),
 });

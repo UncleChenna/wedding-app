@@ -5,7 +5,7 @@ import { Button, Input } from "@/modules/shared/components/ui";
 import { hostTablesCopy, type HostTablesState } from "../lib/staff";
 import { saveHostTablesAction } from "../server/staff-actions";
 
-/** Which tables one table host looks after (TICKET-082). */
+/** Which tables one host looks after. */
 export function HostTablesForm({
   id,
   name,
@@ -19,7 +19,7 @@ export function HostTablesForm({
     status: "idle",
   });
   useActionFeedback(state);
-  // React resets the form after an action; remount with what was typed when it was refused.
+  // Remount with what was typed when the action is refused.
   const [shown, setShown] = useState(state);
   const [round, setRound] = useState(0);
   if (state !== shown) {

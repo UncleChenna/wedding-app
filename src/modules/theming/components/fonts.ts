@@ -5,10 +5,8 @@ import type { FontKey } from "../lib/schema";
 import "../font-fallbacks.css";
 
 /**
- * Primary subsets keep first paint small; complete faces cover other code points.
- * Complementary unicode ranges prevent full-font downloads during Latin swaps.
- * Font registry. Each font exposes `--font-<key>`, which themes reference by
- * key. To add a font: load it here, then add its key to FONT_KEYS in lib/schema.ts.
+ * Font registry. Each font exposes `--font-<key>`; to add one, load it here and add its key to
+ * FONT_KEYS in lib/schema.ts. Primary subsets keep first paint small; unicode ranges avoid full downloads.
  */
 const cormorantComplete = localFont({
   preload: false,
@@ -18,8 +16,7 @@ const cormorantComplete = localFont({
   ],
   variable: "--font-cormorant-complete",
   display: "swap",
-  // The automatic face only names Times New Roman, which may be absent on Linux.
-  // Our metric-compatible local face also supports Liberation Serif.
+  // Times New Roman may be absent on Linux; our local face also covers Liberation Serif.
   adjustFontFallback: false,
   declarations: [
     {
@@ -32,8 +29,7 @@ const cormorantComplete = localFont({
 });
 
 const cormorant = localFont({
-  // Let rendered text request the normal/italic face it actually uses. Preloading
-  // this paired registration downloads italic even on plain ordering pages.
+  // No preload: it would download italic even on plain ordering pages.
   preload: false,
   src: [
     { path: "../fonts/cormorant-common.woff2", weight: "400 600", style: "normal" },
@@ -41,13 +37,11 @@ const cormorant = localFont({
   ],
   variable: "--font-cormorant",
   display: "swap",
-  // The automatic face only names Times New Roman, which may be absent on Linux.
-  // Our metric-compatible local face also supports Liberation Serif.
+  // Times New Roman may be absent on Linux; our local face also covers Liberation Serif.
   adjustFontFallback: false,
   fallback: ["var(--font-cormorant-complete)"],
 });
-// Alternate-theme fonts remain available on demand without competing with the
-// default invitation fonts during the first page load.
+// Alternate-theme fonts load on demand, not during first paint.
 const playfairComplete = localFont({
   src: [{ path: "../fonts/playfair.woff2", weight: "400 900", style: "normal" }],
   preload: false,
@@ -89,7 +83,7 @@ const interComplete = localFont({
 });
 
 const inter = localFont({
-  // Jost themes do not need Inter; request it only when rendered text uses it.
+  // Jost themes don't need Inter.
   preload: false,
   src: [{ path: "../fonts/inter-common.woff2", weight: "100 900", style: "normal" }],
   variable: "--font-inter",
@@ -129,7 +123,7 @@ const fonts: Record<FontKey, { variable: string }> = {
   jost,
 };
 
-/** Class names that define every `--font-<key>` variable. Apply to <html>. */
+/** Defines every `--font-<key>` variable. Apply to <html>. */
 export const fontVariables = Object.values(fonts)
   .concat([cormorantComplete, playfairComplete, interComplete, jostComplete])
   .map((font) => font.variable)

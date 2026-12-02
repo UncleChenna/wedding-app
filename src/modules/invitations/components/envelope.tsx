@@ -7,7 +7,7 @@ import "./envelope.css";
 
 const seenKey = "wedding:envelope-opened:v1";
 
-/** Decorative motion only: invitation content never waits for this component. */
+/** Decorative only; content never waits for it. */
 export function Envelope({
   initials,
   returning = false,
@@ -27,7 +27,7 @@ export function Envelope({
         seen ||= localStorage.getItem(seenKey) === "1";
         localStorage.setItem(seenKey, "1");
       } catch {
-        // Private browsers may deny storage; decoration must never block the letter.
+        // Storage may be denied; never block the letter.
       }
       setReduced(preference?.matches ?? false);
       setReady(true);

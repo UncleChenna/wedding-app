@@ -9,11 +9,7 @@ import { describeViolations, scanA11y } from "./support/axe";
 import { ALL_ROUTES, PAGE_ROUTES } from "./support/routes";
 import { applyTheme } from "./support/theme";
 
-/**
- * WCAG A/AA on every route in every theme, on every PR (TICKET-115). Any violation fails,
- * whatever its axe impact. Criteria axe cannot judge are covered by manual audits
- * (TICKET-117, TICKET-118).
- */
+/** WCAG A/AA on every route in every theme; any violation fails. */
 test.describe("accessibility on every route @smoke", () => {
   for (const theme of listThemes()) {
     for (const route of ALL_ROUTES) {

@@ -10,7 +10,7 @@ export type LostLinkSubmissionResult = {
   message: string;
 };
 
-/** Deliberately has no guest lookup dependency: matching belongs to the private admin queue. */
+/** No guest lookup here; matching happens in the admin queue. */
 export async function submitLostLinkRequest(
   input: unknown,
   dependencies: SubmissionDependencies,
@@ -39,7 +39,7 @@ export async function submitLostLinkRequest(
         "Thank you. Your request is with us. If we can find your invitation, we’ll help you get your link again.",
     };
   } catch {
-    // Database exceptions may include submitted contact information. Do not expose or log them.
+    // DB errors may contain contact details; don't expose or log them.
     return unavailable;
   }
 }

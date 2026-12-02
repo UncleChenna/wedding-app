@@ -11,7 +11,7 @@ import {
 import { staffEventExpiry } from "@/modules/shared/lib/staff-expiry";
 import { type StaffPushSender } from "./staff-push-send";
 
-/** Independent delivery state keeps WhatsApp drains from consuming browser pushes (and vice versa). */
+/** Separate delivery state so WhatsApp and push drains don't consume each other. */
 export function drainStaffPush(
   database: Pick<Db, "transaction">,
   send: StaffPushSender,
@@ -69,11 +69,9 @@ export function drainStaffPush(
           : [];
       let retry = false;
       let incomplete = false;
-      // One generic notification per station and device, even during a burst of orders.
-      // Notification tags coalesce any at-least-once retry after a database commit failure.
+      // One generic notification per station and device; tags coalesce retries.
       for (const { subscription } of recipients) {
-        // Leave unattempted work pending. Successful recipients retain a watermark,
-        // so the next tick progresses instead of repeatedly sending to the first device.
+        // Leave unattempted work pending; watermarks let the next tick progress.
         if (performance.now() + 3_000 >= deadline) {
           incomplete = true;
           break;

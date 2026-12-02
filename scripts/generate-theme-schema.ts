@@ -1,7 +1,4 @@
-/**
- * Write src/modules/theming/themes/theme.schema.json from the Zod schema, so
- * editors autocomplete and validate theme files. Run: pnpm themes:schema
- */
+/** Writes theme.schema.json from the Zod schema for editor validation. Run: pnpm themes:schema */
 import { writeFileSync } from "node:fs";
 
 import { z } from "zod";

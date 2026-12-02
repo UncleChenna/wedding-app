@@ -12,7 +12,7 @@ export type AdminDevice = {
   revoked: boolean;
 };
 
-/** Devices that have signed in with a staff PIN (TICKET-031 registers them on first sign-in). */
+/** Devices that have signed in with a staff PIN. */
 export async function listDevices(database: Pick<Db, "select">): Promise<AdminDevice[]> {
   const rows = await database
     .select({
@@ -33,7 +33,7 @@ export async function listDevices(database: Pick<Db, "select">): Promise<AdminDe
   }));
 }
 
-/** The new name shows on the device's next screen and on results it records from now on. */
+/** The new name applies to future screens and results. */
 export async function renameDevice(database: Pick<Db, "update">, id: string, name: string) {
   const rows = await database
     .update(registeredDevices)

@@ -22,7 +22,7 @@ const acceptanceSchema = z.object({
   messages: z.array(z.object({ id: z.string().min(1).max(512) })).length(1),
 });
 const rejectionSchema = z.object({ error: z.object({ code: z.int() }) });
-// Only explicit Graph rejections are retryable. A bare HTTP 5xx can hide acceptance.
+// Only explicit Graph rejections retry; a bare 5xx may hide acceptance.
 const transientCodes = new Set([1, 2, 131000, 131016, 130429]);
 
 type Dependencies = {
@@ -32,7 +32,7 @@ type Dependencies = {
   sleep?: (milliseconds: number) => Promise<void>;
 };
 
-/** API acceptance is not delivery. Never log provider bodies, tokens, numbers or order notes. */
+/** Acceptance isn't delivery. Never log bodies, tokens, numbers or notes. */
 export async function sendWhatsAppTemplate(
   config: WhatsAppConfig,
   message: { number: string; text: string },
@@ -85,7 +85,7 @@ export async function sendWhatsAppTemplate(
       if (!transientCodes.has(rejection.data.error.code) || attempt === 3) return "failed";
       const retryAfter = response.headers.get("retry-after");
       const requestedDelay = retryAfter ? Number(retryAfter) * 1000 : 0;
-      // Do not violate a long/unknown provider backoff or hold a route open indefinitely.
+      // Respect long provider backoff without holding the route open.
       if (!Number.isFinite(requestedDelay) || requestedDelay > 5_000 || requestedDelay < 0)
         return "failed";
       const delay = Math.max(500 * 2 ** attempt, requestedDelay);
@@ -93,7 +93,7 @@ export async function sendWhatsAppTemplate(
         return "failed";
       await sleep(delay);
     } catch {
-      // The provider may already have accepted this POST. No automatic replay.
+      // The provider may have accepted it; no automatic replay.
       return "uncertain";
     }
   }

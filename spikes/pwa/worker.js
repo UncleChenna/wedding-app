@@ -1,4 +1,4 @@
-// Throwaway TICKET-102 prototype. Only synthetic files under this scope are cached.
+// Throwaway PWA prototype; caches only synthetic files under this scope.
 const PREFIX = "/__pwa-spike/";
 const CACHE = "ticket-102-prototype-v1";
 const PRECACHE = [`${PREFIX}offline.html`];

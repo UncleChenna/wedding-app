@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { Button, FadeIn, Rise } from "@/modules/shared/components/ui";
 
-/** Demo-only state; the primitives themselves need no client JavaScript. */
+/** Demo-only state; the primitives need no client JS. */
 export function MotionShowcase() {
   const [replay, setReplay] = useState(0);
   return (

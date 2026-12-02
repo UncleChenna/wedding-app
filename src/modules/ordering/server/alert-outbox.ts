@@ -7,15 +7,12 @@ import { drainAlerts, type AlertOutbox, type AlertSender, type DrainResult } fro
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/** A drain never holds more than this many alerts; anything beyond waits for the next tick. */
+/** Max alerts per drain; the rest wait. */
 const CLAIM_LIMIT = 500;
 
 /**
- * The outbox inside one drain transaction. Claimed rows stay locked (`FOR UPDATE SKIP LOCKED`)
- * until the transaction ends, so an overlapping drain skips them instead of sending them twice,
- * and a crash mid-drain rolls back to pending rather than stranding rows. Releasing is therefore
- * just ending the transaction. A send that succeeds just before the commit fails is retried:
- * delivery is at least once, never silently dropped.
+ * Outbox within one drain transaction. Claimed rows stay locked (`FOR UPDATE SKIP LOCKED`) so
+ * overlapping drains skip them, and a crash rolls back to pending. Delivery is at least once.
  */
 function transactionOutbox(tx: Tx): AlertOutbox {
   return {
@@ -53,13 +50,11 @@ function transactionOutbox(tx: Tx): AlertOutbox {
         })
         .where(and(inArray(orderAlerts.id, [...ids]), eq(orderAlerts.status, "pending")));
     },
-    async release() {
-      // Locks are released when the drain transaction commits.
-    },
+    async release() {},
   };
 }
 
-/** One scheduled drain against the database outbox (ADR 0022). */
+/** One scheduled drain against the database outbox. */
 export function drainOrderAlerts(
   database: Pick<Db, "transaction">,
   send: AlertSender,

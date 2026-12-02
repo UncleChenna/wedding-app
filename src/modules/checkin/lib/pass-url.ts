@@ -1,9 +1,6 @@
 import { passHref } from "@/modules/shared/lib/routes";
 
-/**
- * The QR on a guest's pass opens this read-only page (ADR 0020 decision 1). It never carries
- * or reveals the personal `/i/<token>` link, so a forwarded pass cannot edit an RSVP.
- */
+/** The pass QR opens this read-only page (ADR 0020). It never reveals `/i/<token>`, so a forwarded pass can't edit an RSVP. */
 export function gatePassPath(token: string): string {
   return passHref(token);
 }

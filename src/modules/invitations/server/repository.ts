@@ -11,12 +11,11 @@ import { resolveInvitation } from "./resolve-invitation";
 type InvitationDb = Pick<Db, "select" | "insert">;
 const newInvitationSchema = z
   .object({
-    householdName: z.string().trim().min(1).max(200),
     maxTagAlongs: z.number().int().min(0).max(10).default(1),
   })
   .strict();
 
-/** Internal creation primitive; caller authorization belongs in the admin workflow. */
+/** Caller authorization belongs in the admin workflow. */
 export async function createInvitation(db: InvitationDb, input: unknown) {
   const parsed = newInvitationSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "invalid_input" } as const;
@@ -37,7 +36,6 @@ export async function findGuestInvitation(db: InvitationDb, token: unknown) {
         cardNumber: invitations.cardNumber,
         maxTagAlongs: invitations.maxTagAlongs,
         status: invitations.status,
-        householdName: invitations.householdName,
         name: guests.name,
       })
       .from(invitations)
@@ -50,13 +48,13 @@ export async function findGuestInvitation(db: InvitationDb, token: unknown) {
       cardNumber: first.cardNumber,
       capacity: Math.max(1, rows.filter((row) => row.name !== null).length) + first.maxTagAlongs,
       status: first.status,
-      householdName: first.householdName,
+      householdName: null,
       primaryNames: rows.flatMap((row) => (row.name === null ? [] : [row.name])),
     };
   });
 }
 
-/** Small pre-stream existence check; never fetch guest content in Proxy. */
+/** Small existence check; never fetch guest content in Proxy. */
 export async function hasPublishedInvitation(db: InvitationDb, token: unknown): Promise<boolean> {
   const parsed = invitationTokenSchema.safeParse(token);
   if (!parsed.success) return false;

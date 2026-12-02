@@ -35,7 +35,7 @@ test.describe("event closure rehearsal", () => {
     process.loadEnvFile(".env.local");
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2 });
-    // Closure affects every staff/device record: refuse any pre-existing identities.
+    // Refuse to run if staff/device identities already exist.
     const [counts] =
       await db`select (select count(*) from staff)::int as staff, (select count(*) from registered_devices)::int as devices`;
     expect(counts).toEqual({ staff: 0, devices: 0 });
@@ -212,8 +212,7 @@ test.describe("event closure rehearsal", () => {
       expect(member.pin_hash).toBeNull();
       expect(member.revoked_at).toBeInstanceOf(Date);
     }
-    // Restore a future date only inside this synthetic rehearsal to prove rejection
-    // comes from live revocation, not merely the now-expired event cutoff.
+    // Restore a future date so rejection is proven to come from revocation, not the cutoff.
     await db`update event_settings set event_date='2099-12-19' where id=1`;
     for (let index = 0; index < members.length; index++) {
       const context = contexts[index];

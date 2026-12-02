@@ -7,7 +7,7 @@ import type { ThemeSelection } from "./stored-themes";
 import { saveThemeSelection } from "./theme-repository";
 import { assertThemeDraftsUnchanged, validateThemePublication } from "./theme-publication";
 
-/** Internal only: caller must validate tokens and authorize an AAL2 administrator. */
+/** Caller validates tokens and authorizes an AAL2 admin. */
 export async function persistThemeDraft(theme: Theme, database: Pick<Db, "insert"> = db) {
   await database
     .insert(schema.themes)
@@ -22,14 +22,14 @@ export async function persistThemeDraft(theme: Theme, database: Pick<Db, "insert
     });
 }
 
-/** No cache changes inside the transaction; callers invalidate only after commit. */
+/** Callers invalidate caches after commit. */
 export async function publishThemeDrafts(
   selection: ThemeSelection,
   database: Pick<Db, "transaction"> = db,
   reviewed?: ActiveThemes,
 ) {
   return database.transaction(async (tx) => {
-    // One transaction-scoped lock serializes all publications, including initial setup.
+    // One lock serializes all publications.
     await tx.execute(sql`select pg_advisory_xact_lock(181, 1)`);
     const rows = await tx
       .select()

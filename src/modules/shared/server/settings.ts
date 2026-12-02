@@ -17,7 +17,7 @@ export async function getEventSettings(database: Pick<Db, "select"> = db) {
   });
 }
 
-/** Internal helper; the admin boundary must authorize before calling. Never exposed as a Server Action. */
+/** The admin boundary authorizes first. Not a Server Action. */
 export async function saveInvitationVoice(value: unknown, database: Pick<Db, "insert"> = db) {
   const parsed = invitationVoiceSchema.safeParse(value);
   if (!parsed.success) return { ok: false as const, message: "Choose Warm, Playful or Formal." };

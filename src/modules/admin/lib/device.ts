@@ -10,7 +10,7 @@ export const deviceNameSchema = z
   )
   .pipe(z.string().min(1, "Give the device a name.").max(60, "Keep the name to 60 characters."));
 
-/** Device ids are the 64-hex values from the signed device cookie, or seeded ids in test data. */
+/** 64-hex ids from the signed device cookie, or seeded test ids. */
 export const deviceIdSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/);
 
 export type DeviceFormState =

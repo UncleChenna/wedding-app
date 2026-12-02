@@ -5,7 +5,7 @@ import type { BoardStation } from "../lib/station-board";
 import { stationBoardResponse } from "./station-board-response";
 import { readStationBoard } from "./station-board";
 
-/** Live staff, device, credential and event-expiry checks for this station run on every read. */
+/** Staff, device, credential and expiry checks on every read. */
 export function getStationBoardResponse(station: BoardStation) {
   return stationBoardResponse(station, {
     authorize: async () => (await currentStaff(station)) !== null,

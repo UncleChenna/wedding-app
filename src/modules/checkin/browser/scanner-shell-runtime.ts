@@ -17,7 +17,7 @@ interface Options {
   build: string;
 }
 
-/** Self-contained so the generated worker embeds exactly the tested implementation. */
+/** Self-contained so the worker embeds the tested implementation. */
 export function createScannerShellRuntime({ store, storage, fetcher, origin, build }: Options) {
   const cacheName = "wedding-scanner-assets-v1-" + build;
   const complete = (response: Response) =>
@@ -33,8 +33,7 @@ export function createScannerShellRuntime({ store, storage, fetcher, origin, bui
         (async () => {
           const response = await fetcher(url, { ...options, signal: controller.signal });
           if (!complete(response)) return response;
-          // Consume the network body while the abort deadline is still active, so later
-          // JSON parsing/cache.put cannot hold the publication lock on a stalled stream.
+          // Read the body before the abort deadline so a stalled stream can't hold the lock.
           const body = await response.arrayBuffer();
           const headers = new Headers(response.headers);
           headers.delete("Content-Encoding");
@@ -85,7 +84,7 @@ export function createScannerShellRuntime({ store, storage, fetcher, origin, bui
     const grant: unknown = await response.json();
     if (!store.accepts(grant)) return { state: "unavailable" as const };
     if (grant.expiresAt <= Date.now()) return deny(generation);
-    // New authorization must replace older state even if this worker cannot use the build.
+    // New authorization replaces old state even if this build is unusable.
     if (!(await store.authorize(generation, grant.session, grant.expiresAt)))
       return { state: "unavailable" as const };
     return { state: "authorized" as const, generation, grant };
@@ -163,7 +162,7 @@ export function createScannerShellRuntime({ store, storage, fetcher, origin, bui
           if (!expected.test(mime)) return { state: "unavailable" as const };
           await cache.put(path, asset);
         }
-        // Cache writes can be evicted even before publication. Read back every required asset.
+        // Caches can be evicted before publishing; read back every asset.
         for (const path of grant.assets)
           if (!(await cache.match(path))) return { state: "unavailable" as const };
         if (!(await store.commit(generation, grant))) return { state: "unavailable" as const };

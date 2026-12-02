@@ -6,7 +6,7 @@ import { Button } from "@/modules/shared/components/ui";
 import { staffCopy, type PinState } from "../lib/staff";
 import { issuePinAction, revokeStaffAction } from "../server/staff-actions";
 
-/** Issue or reset a PIN (shown once, here only) and remove access, each with immediate feedback. */
+/** Issue or reset a PIN (shown once) and remove access. */
 export function StaffMemberActions({
   id,
   name,

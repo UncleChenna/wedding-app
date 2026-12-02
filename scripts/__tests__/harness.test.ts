@@ -3,7 +3,6 @@ import { branchName, isolatedConfig, protectedPath } from "../harness/core.mjs";
 
 const task = { id: "TICKET-001", title: "A shared change" };
 describe("collaboration invariants", () => {
-  // Claim, release and dependency rules moved to scripts/tickets/workflow.ts (tickets.test.ts).
   it("builds owner-scoped branch names and rejects unsafe ones", () => {
     expect(branchName("divine", task)).toBe("TICKET-001");
     expect(() => branchName("../../bad", task)).toThrow();

@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
-// Ephemeral keys exist only in this process tree, never in files or CI secrets.
+// Ephemeral keys; never written to files.
 const pair = generateKeyPairSync("ed25519");
 const result = spawnSync(
   "pnpm",

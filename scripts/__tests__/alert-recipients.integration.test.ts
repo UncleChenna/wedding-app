@@ -8,7 +8,7 @@ import type { Db } from "../../src/modules/shared/server/db/client";
 import type { alertRecipients as AlertRecipients } from "../../src/modules/ordering/server/alert-recipients";
 import type { setAlertContact as SetAlertContact } from "../../src/modules/admin/server/staff-repository";
 
-/** TICKET-086 against Postgres: only opted-in staff of the matching station receive alerts. */
+/** Only opted-in staff of the matching station receive alerts. */
 describe.runIf(process.env.RUN_ALERT_RECIPIENT_DB_TESTS === "1")("order alert recipients", () => {
   let sql: Sql;
   let database: Db;

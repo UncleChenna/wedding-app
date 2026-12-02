@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/modules/shared/lib/cn";
 
-/** A shell link that marks itself as the current page, the only part of the shell that needs the browser. */
+/** Shell link that marks the current page. */
 export function AdminNavLink({
   href,
   label,

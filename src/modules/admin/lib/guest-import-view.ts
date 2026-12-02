@@ -1,4 +1,4 @@
-/** Display-only contract; TICKET-182 owns parsing, validation and persisted previews. */
+/** Display-only contract; the import service owns parsing and validation. */
 export type ImportPreviewViewResult =
   | { status: "error"; message: string; errors: { row: number; column: string; message: string }[] }
   | {
@@ -8,7 +8,7 @@ export type ImportPreviewViewResult =
       expiresAt: string;
       invitationCount: number;
       guestCount: number;
-      households: {
+      parties: {
         key: string;
         heading: string;
         members: string[];

@@ -26,7 +26,6 @@ export async function generateViewport(): Promise<Viewport> {
     width: "device-width",
     initialScale: 1,
     viewportFit: "cover",
-    // The browser bar follows the device setting, like the page.
     themeColor: [
       { media: "(prefers-color-scheme: light)", color: themes.light.colors.background },
       { media: "(prefers-color-scheme: dark)", color: themes.dark.colors.background },
@@ -38,8 +37,7 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const themes = await getStoredActiveThemes();
   return (
-    // Both themes are rendered on the server as one stylesheet keyed on prefers-color-scheme,
-    // so each device paints its own theme first, with no flash and no client JS.
+    // Both themes ship as one stylesheet keyed on prefers-color-scheme: no flash, no client JS.
     <html lang="en" className={fontVariables}>
       <head>
         {process.env.NODE_ENV === "development" && (

@@ -15,10 +15,8 @@ OUTPUT.mkdir(parents=True, exist_ok=True)
 manifest = {"characters": CHARACTERS, "generator": "fonttools[woff]==4.60.1", "fonts": []}
 manifest["fallbackCss"] = (ROOT / "src/modules/theming/font-fallbacks.css").read_text()
 for family in ["cormorant", "inter", "playfair", "jost"]:
-    # The fixed copy uses the same Latin faces (and feature set) as the existing UI.
     source = ROOT / "src/modules/theming/fonts" / f"{family}-latin.woff2"
     font = TTFont(source, recalcTimestamp=False)
-    # Published themes may assign any approved family to either role.
     weights = (400, 600)
     options = subset.Options()
     options.layout_features = ["*"]

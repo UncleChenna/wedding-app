@@ -47,7 +47,7 @@ describe("action logs", () => {
   it.each([null, "", "x".repeat(65), "two,ids", "Bearer token", "bad\nvalue"])(
     "replaces invalid request id %j",
     async (id) => {
-      // Invalid newline values cannot be constructed as real Headers, so exercise the pure parser too.
+      // Headers can't hold newlines, so test the parser directly.
       expect(parseRequestId(id)).toBeUndefined();
       vi.mocked(headers).mockResolvedValue(
         new Headers(id && !id.includes("\n") ? { "x-request-id": id } : {}),

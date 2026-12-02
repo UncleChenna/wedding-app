@@ -6,7 +6,7 @@ import type { ActiveThemes } from "../lib/schema";
 
 const pairSchema = z.object({ light: z.unknown(), dark: z.unknown() }).strict();
 
-/** Revalidate stored drafts at the publication boundary, not just on initial save. */
+/** Revalidate drafts at publication, not just on save. */
 export function validateThemePublication(input: unknown): ActiveThemes {
   const pair = pairSchema.parse(input);
   const light = loadTheme(pair.light);
@@ -19,9 +19,9 @@ export function validateThemePublication(input: unknown): ActiveThemes {
   return { light, dark };
 }
 
-/** Compare normalized tokens, never property ordering, while draft rows are locked. */
+/** Compare normalized tokens while drafts are locked. */
 export function assertThemeDraftsUnchanged(current: unknown, reviewed: unknown): void {
-  // JSON persistence omits optional properties whose value is undefined.
+  // JSON drops undefined optional properties.
   const normalize = (input: unknown): unknown =>
     JSON.parse(JSON.stringify(validateThemePublication(input)));
   if (!isDeepStrictEqual(normalize(current), normalize(reviewed))) {

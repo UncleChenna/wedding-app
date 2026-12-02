@@ -5,9 +5,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { assertDatabaseTarget } from "../scripts/database-target";
 import { setOrderingOpen } from "./support/ordering-open";
 
-// Explicit emulation, not physical venue certification. Current CDP documents
-// latency as minimum request→response-header delay and throughput in bytes/sec:
-// https://chromedevtools.github.io/devtools-protocol/tot/Network/
+// Emulation only, not venue certification. See https://chromedevtools.github.io/devtools-protocol/tot/Network/
 const slow4g = { latency: 150, downloadThroughput: 1_600_000 / 8, uploadThroughput: 750_000 / 8 };
 async function throttle(context: BrowserContext, page: Page) {
   const cdp = await context.newCDPSession(page);
@@ -42,7 +40,6 @@ test.describe("real slow-4G guest-to-board delivery", () => {
     if (!process.env.DATABASE_URL && existsSync(".env.local")) process.loadEnvFile(".env.local");
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2, onnotice: () => {} });
-    // A native PostgreSQL stand-in cannot certify actual Realtime transport.
     const [realtime] = await db<{ present: boolean }[]>`
       select to_regprocedure('realtime.send(jsonb,text,text,boolean)') is not null as present`;
     if (!realtime?.present) throw new Error("Actual Supabase Realtime is required");
@@ -97,8 +94,7 @@ test.describe("real slow-4G guest-to-board delivery", () => {
       const broadcastFrames: { payload: string; receivedAt: number }[] = [];
       boardPage.on("websocket", (socket) => {
         socket.on("framereceived", ({ payload }) => {
-          // Supabase supports both text and binary broadcast framing; the
-          // event/JSON payload is UTF-8 in either representation.
+          // Supabase may frame text or binary; the payload is UTF-8 either way.
           const text = typeof payload === "string" ? payload : payload.toString("utf8");
           if (text.includes("order.changed")) {
             broadcastFrames.push({ payload: text, receivedAt: performance.now() });

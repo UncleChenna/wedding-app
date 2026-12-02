@@ -2,11 +2,11 @@ import { orderResponseSchema, type OrderResult } from "./order-contract";
 import type { OrderSubmission } from "./order";
 
 export const ORDERS_URL = "/api/orders";
-/** Waits before attempts 2, 3 and 4. Every attempt reuses the same client request id. */
+/** Delays before attempts 2–4; every attempt reuses the request id. */
 export const RETRY_DELAYS_MS = [1000, 2000, 4000] as const;
 export const ATTEMPT_TIMEOUT_MS = 10_000;
 
-/** RFC 4122 v4 id; `randomUUID` is missing in some older in-app browsers, `getRandomValues` is not. */
+/** `randomUUID` is missing in some older in-app browsers; `getRandomValues` isn't. */
 export function newRequestId(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -25,14 +25,13 @@ export type SubmitOutcome =
 export interface SubmitDeps {
   fetch: typeof fetch;
   sleep: (ms: number) => Promise<void>;
-  /** Called before each attempt with its 1-based number, so the page can say it's still trying. */
+  /** Called before each attempt (1-based) so the page can show progress. */
   onAttempt?: (attempt: number) => void;
 }
 
 /**
- * Sends an order and retries transport failures and 5xx responses with backoff. Rejections are
- * final: retrying would only repeat them. A lost response after the server committed is safe,
- * because the retry carries the same id and the server answers with the original order.
+ * Sends an order, retrying transport failures and 5xx with backoff. Rejections are final.
+ * A lost response is safe: the retry's id gets the original order back.
  */
 export async function submitOrder(
   order: OrderSubmission,
@@ -65,7 +64,6 @@ export async function submitOrder(
         return { status: "sent", orderId: result.orderId };
       if (result.status === "rejected") return { status: "rejected", result };
     } catch {
-      // Offline, timed out or a cut connection: try again with the same id.
     } finally {
       clearTimeout(timer);
     }
@@ -73,7 +71,7 @@ export async function submitOrder(
   return { status: "failed" };
 }
 
-/** Our API emits seconds; accept standard HTTP dates as well. Never retry malformed waits early. */
+/** Accepts seconds or HTTP dates; malformed waits never retry early. */
 export function retryAfterSeconds(value: string | null, now = Date.now()): number {
   if (!value) return 60;
   const seconds = /^\d+$/.test(value) ? Number(value) : (Date.parse(value) - now) / 1000;

@@ -24,10 +24,7 @@ export async function currentStaff(role: StaffRole) {
   return (await currentStaffDevice(role))?.identity ?? null;
 }
 
-/**
- * The signed-in staff identity and the device it is using (TICKET-064). The device id comes from
- * the signed device cookie; its name is whatever the admin last called it, read fresh each time.
- */
+/** Signed-in staff and their device. The device name is read fresh each time. */
 export async function currentStaffDevice(role: StaffRole) {
   await connection();
   const key = staffSigningKey();

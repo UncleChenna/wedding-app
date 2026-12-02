@@ -40,7 +40,7 @@ describe("wifiDetails", () => {
   });
 });
 
-/** Rasterise the rendered SVG's own geometry, 4px per module, as a printed card would show it. */
+/** Rasterise the SVG geometry at 4px per module. */
 function decodeRenderedQr(svg: SVGElement) {
   const side = Number(svg.getAttribute("viewBox")?.split(" ")[2]);
   const scale = 4;

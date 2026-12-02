@@ -7,13 +7,13 @@ export type ThemeDraftResult =
   | { status: "denied" | "invalid" | "unavailable"; message: string };
 
 type DraftDependencies = {
-  /** Public admin actions must supply their current AAL2 administrator check. */
+  /** Supplied by admin actions: the AAL2 check. */
   authorize: () => Promise<boolean>;
-  /** Draft-only write: must not change published tokens, selection or live caches. */
+  /** Draft-only: never touches published tokens or caches. */
   save: (theme: Theme) => Promise<void>;
 };
 
-/** Internal service; its caller owns authentication and the draft-only repository. */
+/** Caller owns authentication. */
 export async function saveValidatedThemeDraft(
   input: unknown,
   dependencies: DraftDependencies,
@@ -40,7 +40,7 @@ export async function saveValidatedThemeDraft(
     await dependencies.save(theme);
     return { status: "saved", id: theme.id };
   } catch {
-    // Never return database exception text or connection details to the caller.
+    // Never return DB error text or connection details.
     return unavailable;
   }
 }

@@ -11,7 +11,7 @@ export function AddStaffForm() {
   });
   useActionFeedback(state);
   const form = useRef<HTMLFormElement>(null);
-  // Controlled so a refused submit keeps the choice through React's form reset.
+  // Controlled so a refused submit survives React's form reset.
   const [role, setRole] = useState("");
   const [name, setName] = useState("");
   const [handled, setHandled] = useState(state);

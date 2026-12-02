@@ -2,7 +2,7 @@
 import { QuantityStepper } from "@/modules/shared/components/ui";
 import { groupMenu, menuCopy, type MenuItem } from "../lib/menu";
 
-/** The menu by category with a quantity choice per item. State lives in `OrderComposer`. */
+/** Menu by category with a quantity per item. State lives in `OrderComposer`. */
 export function MenuSections({
   items,
   available,
@@ -14,7 +14,7 @@ export function MenuSections({
   available: Record<string, boolean>;
   quantities: Record<string, number>;
   onQuantityChange: (id: string, quantity: number) => void;
-  /** While an order is sending, choices cannot change under it. */
+  /** Choices are locked while sending. */
   locked?: boolean;
 }) {
   return (

@@ -1,7 +1,7 @@
 import type { Sql } from "postgres";
 import { assertDatabaseTarget } from "../../scripts/database-target";
 
-/** IDs must belong to fixtures created by this test. Never remove append-only history. */
+/** Only this test's fixtures; never remove append-only history. */
 export async function retireInvitationFixtures(database: Sql, ids: string[]) {
   if (!ids.length) return;
   assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });

@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import postgres, { type Sql, type TransactionSql } from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-// Explicit integration opt-in: normal unit runs do not imply database verification.
 const enabled = process.env.RUN_INVITATION_DB_TESTS === "1";
 const rollback = new Error("rollback test fixtures");
 let db: Sql;

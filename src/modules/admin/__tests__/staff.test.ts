@@ -15,7 +15,6 @@ it("validates a new staff member's name and role", () => {
     role: "kitchen",
   });
   expect(newStaffSchema.safeParse({ name: " ", role: "bar" }).success).toBe(false);
-  // Admins sign in with email and two-step codes, never a PIN.
   expect(newStaffSchema.safeParse({ name: "Ada", role: "admin" }).success).toBe(false);
 });
 

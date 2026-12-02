@@ -87,7 +87,7 @@ describe("batching", () => {
         text: `Table ${index + 1}: 1 x water.`,
       });
     }
-    // The scheduled drain ticks every 10 seconds with no new requests arriving.
+    // Drain ticks every 10s with no new requests.
     for (let seconds = 0; seconds <= 120; seconds += ALERT_DRAIN_INTERVAL_MS / 1000)
       await drainAlerts(outbox, send, at(seconds));
     expect(send.sent).toEqual([

@@ -89,7 +89,6 @@ test.describe("authenticated offline scanner", () => {
       timeout: 20_000,
     });
     await page.evaluate(() => document.fonts.ready);
-    // Background synchronization stays active; wait for settled rendered frames.
     await page.evaluate(
       () =>
         new Promise<void>((resolve) =>

@@ -85,8 +85,7 @@ export function ScannerOfflineControls({
         return;
       }
       await clearSession();
-      // Clear again after the cookie is gone: another tab may have prepared using
-      // the old cookie between the first invalidation and this server response.
+      // Clear again: another tab may have prepared with the old cookie meanwhile.
       if (!(await clearScannerForSignOut())) {
         setSignOutFailed(true);
         return;

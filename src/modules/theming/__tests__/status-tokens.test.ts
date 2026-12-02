@@ -64,7 +64,7 @@ describe("status hue ranges", () => {
   it("rejects a theme whose 'valid' colour is not green, naming the token", () => {
     const base = themes[0];
     if (!base) throw new Error("no themes registered");
-    // A renamed copy must not inherit the base theme's pattern (patterns live in /themes/<own-id>/).
+    // A renamed copy must not inherit the base theme's pattern.
     const blue = {
       ...base,
       id: "blue-success",

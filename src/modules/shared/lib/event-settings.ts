@@ -36,7 +36,7 @@ export const eventSettingsSchema = z
       .regex(/^\+?[0-9][0-9 ()-]{6,19}$/)
       .nullable(),
     dressCode: nonblank.max(500).nullable(),
-    // Wi-Fi network names are at most 32 bytes and WPA passwords 8–63 characters.
+    // SSIDs are ≤32 bytes; WPA passwords 8–63 characters.
     wifiName: nonblank.max(32).nullable(),
     wifiPassword: z.string().min(8).max(63).nullable(),
     rsvpLockAt: z.date().nullable(),
@@ -56,7 +56,7 @@ export const eventSettingsSchema = z
 
 export type EventSettings = z.infer<typeof eventSettingsSchema>;
 
-/** The details on the printed card; anything still unknown stays null and ordering stays closed. */
+/** Unknown details stay unknown and ordering stays closed. */
 export const defaultEventSettings = Object.freeze({
   invitationVoice: defaultInvitationVoice,
   coupleNames: Object.freeze(["Uchenna", "Adaora"] as const),

@@ -13,7 +13,7 @@ interface FreshnessState {
   now: number;
 }
 
-/** External browser subscription: React stores metadata only, never household rows. */
+/** React stores metadata only, never guest rows. */
 function snapshotState(session: string, expiresAt: number) {
   const initial: FreshnessState = { summary: null, refreshing: true, failed: false, now: 0 };
   let state = initial;
@@ -65,7 +65,7 @@ function snapshotState(session: string, expiresAt: number) {
   function refresh(afterCurrent = false): Promise<void> {
     if (closed || expiresAt <= Date.now()) return Promise.resolve();
     if (pending) {
-      // A known admission can request exactly one follow-up after the earlier projection.
+      // A known admission can request one follow-up.
       refreshAfterCurrent ||= afterCurrent;
       return pending;
     }
@@ -132,7 +132,7 @@ function snapshotState(session: string, expiresAt: number) {
           channel.addEventListener("message", message);
         }
       } catch {
-        /* Service-worker messages and deadline checks remain active. */
+        /* Worker messages and deadline checks stay active. */
       }
       tick();
       void refresh();

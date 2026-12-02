@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
-// Ephemeral signing material stays only in this process tree, never in files.
+// Ephemeral keys; never written to files.
 const result = spawnSync(
   "pnpm",
   [

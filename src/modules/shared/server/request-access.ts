@@ -5,7 +5,7 @@ import { readStaffDeviceCookie } from "./staff-device-cookie";
 import { readStaffSession } from "./staff-session";
 import { STAFF_DEVICE_COOKIE, STAFF_SESSION_COOKIE, staffSigningKey } from "./staff-cookies";
 
-/** Applied to success and denial: private credentials must not leak through caches or referrers. */
+/** Applied to success and denial so credentials don't leak via caches or referrers. */
 export function privateResponse(response: NextResponse): NextResponse {
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
@@ -14,12 +14,11 @@ export function privateResponse(response: NextResponse): NextResponse {
 }
 
 export function deniedRequest(request: NextRequest, signInPath: string): NextResponse {
-  // A worker must distinguish revoked/missing access from a temporary network failure.
-  // Redirect:error intentionally refuses sign-in HTML, so give this data endpoint a denial.
+  // Workers need a denial, not sign-in HTML, to tell revocation from a network failure.
   if (request.nextUrl.pathname === "/checkin/offline-shell") {
     return privateResponse(NextResponse.json({ state: "denied" }, { status: 401 }));
   }
-  // Never redirect/replay mutation bodies or API requests onto authentication pages.
+  // Never redirect mutations or API requests to auth pages.
   if (!["GET", "HEAD"].includes(request.method) || request.nextUrl.pathname.startsWith("/api/")) {
     return privateResponse(NextResponse.json({ error: "Sign-in required." }, { status: 403 }));
   }
@@ -29,7 +28,7 @@ export function deniedRequest(request: NextRequest, signInPath: string): NextRes
 const stations = { gate: "/checkin", kitchen: "/kitchen", bar: "/bar", host: "/host" } as const;
 export function staffRequestRole(pathname: string): StaffRole | null {
   for (const [role, path] of Object.entries(stations)) {
-    // Exact roots host the PIN bootstrap UI. Their content checks live access itself.
+    // Exact roots host the PIN sign-in UI and check access themselves.
     if (
       pathname.startsWith(`${path}/`) ||
       pathname === `/api${path}` ||
@@ -41,7 +40,7 @@ export function staffRequestRole(pathname: string): StaffRole | null {
   return null;
 }
 
-/** Optimistic filter only. Every privileged operation still checks live revocation/version. */
+/** Optimistic filter; privileged operations still check live revocation. */
 export function authorizeStaffRequest(request: NextRequest, role: StaffRole): NextResponse {
   const key = staffSigningKey();
   const device =

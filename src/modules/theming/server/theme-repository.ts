@@ -4,7 +4,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db, schema, type Db } from "@/modules/shared/server/db/client";
 import type { ThemeSelection } from "./stored-themes";
 
-/** One statement observes selection and both published snapshots consistently. */
+/** One statement reads selection and both snapshots consistently. */
 export async function loadPublishedThemeSelection(database: Pick<Db, "select"> = db) {
   const lightTheme = alias(schema.themes, "light_theme");
   const darkTheme = alias(schema.themes, "dark_theme");

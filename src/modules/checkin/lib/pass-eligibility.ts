@@ -1,6 +1,5 @@
 import type { GatePassPayload } from "./gate-token";
 
-/** What the server currently holds for a pass's invitation. */
 export type StoredPass = {
   status: "draft" | "sent" | "rsvp_yes" | "rsvp_no" | "revoked";
   tokenVersion: number;
@@ -11,7 +10,7 @@ export type StoredPass = {
   tableNumber: number | null;
 };
 
-/** Guest-safe pass details: no identifiers, tokens or contact details. */
+/** No identifiers, tokens or contact details. */
 export type PassView = {
   names: string[];
   householdName: string | null;
@@ -20,9 +19,8 @@ export type PassView = {
 };
 
 /**
- * Online pass state from current server data. This is the authority a connected page shows;
- * an offline scanner may hold older evidence and follows ADR 0020's stale-list rules instead.
- * It reports eligibility only, never whether the party has already been admitted.
+ * Online pass state from current server data. Offline scanners follow ADR 0020's stale-list rules.
+ * Reports eligibility only, not admission.
  */
 export type PassResolution =
   | { state: "valid"; pass: PassView }

@@ -210,7 +210,7 @@ test("N/N+1 waiting, additive schema migration, tab closure and rollback preserv
       .toContainEqual({ type: "WORKER_UPDATE_STATE", state: "deferred", pending: 2 });
   await page.reload();
   expect(await ids(page)).toEqual(events);
-  // Actual additive IDB migration, retaining the immutable version-1 journal for rollback.
+  // Additive IDB migration that keeps the v1 journal for rollback.
   await page.evaluate(
     () =>
       new Promise<void>((done, reject) => {
@@ -224,8 +224,7 @@ test("N/N+1 waiting, additive schema migration, tab closure and rollback preserv
       }),
   );
   expect(await ids(page)).toEqual(events);
-  // Pre-180 pinned-version code is explicitly outside the rollback window; it must fail,
-  // not reset/delete the database to recover. The compatible reader still retains both IDs.
+  // Pre-180 code is outside the rollback window: it must fail, not reset the database.
   expect(
     await page.evaluate(
       () =>
@@ -252,7 +251,7 @@ test("N/N+1 waiting, additive schema migration, tab closure and rollback preserv
     )
     .toBe(true);
   expect(await ids(next)).toEqual(events);
-  // Reinstall older script after the schema upgrade: its versionless reader still opens v2.
+  // The older versionless reader still opens v2.
   release = 1;
   await update(next);
   expect(await send(next, "ACTIVATE_WORKER_UPDATE", true)).toEqual({

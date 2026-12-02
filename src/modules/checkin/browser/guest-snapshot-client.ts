@@ -1,7 +1,7 @@
 import { parseGuestSnapshot, type GuestSnapshot } from "../lib/guest-snapshot";
 import { scannerWorkerMessage } from "./scanner-worker-message";
 
-/** Only the worker reads durable private storage; the window receives a transient validated copy. */
+/** Only the worker reads private storage; the window gets a validated copy. */
 export async function readGuestSnapshot(
   authority: Pick<GuestSnapshot, "session" | "expiresAt">,
 ): Promise<GuestSnapshot | null> {

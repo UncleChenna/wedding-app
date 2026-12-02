@@ -5,7 +5,7 @@ import { orderAlerts, scanEvents } from "@/modules/shared/server/db/schema";
 import { createHealthProbe } from "../lib/health-probe";
 import { healthReadingSchema, healthSnapshot } from "../lib/health";
 
-/** No guest columns or alert message bodies are read. Each probe is bounded and single-flight. */
+/** No guest columns or alert bodies. Each probe is bounded and single-flight. */
 export const databaseReady = createHealthProbe(async () => {
   await db.execute(sql`select 1`);
   return true;

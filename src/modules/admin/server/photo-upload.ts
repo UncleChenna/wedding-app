@@ -12,7 +12,7 @@ function reply(value: object, status: number) {
   return Response.json(value, { status, headers: { "Cache-Control": "private, no-store" } });
 }
 
-/** Raw image body only: authorize before acquiring a reader; never fetch a supplied URL. */
+/** Raw image body only; authorize first and never fetch a supplied URL. */
 export async function photoUploadResponse(
   request: Request,
   authorize: () => Promise<AdminAccess>,

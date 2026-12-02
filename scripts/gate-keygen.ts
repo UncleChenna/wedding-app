@@ -1,7 +1,6 @@
 /**
- * Generate a new Ed25519 gate signing key pair as environment lines (ADR 0021).
- * Usage: pnpm gate:keygen [key-id]
- * Paste the output into the deployment's secret store, never into a committed file.
+ * Generate an Ed25519 gate signing key pair as env lines (ADR 0021).
+ * Usage: pnpm gate:keygen [key-id]. Paste into the secret store, never a committed file.
  */
 import { generateKeyPairSync } from "node:crypto";
 

@@ -27,13 +27,13 @@ export async function readStoredThemes(
     }
     return { themes, fallback: false };
   } catch {
-    // Never serialize database errors, connection URLs or untrusted stored input.
+    // Never serialize DB errors, URLs or stored input.
     warn("Theme selection unavailable; using default light and dark themes");
     return { themes: getActiveThemes(), fallback: true };
   }
 }
 
-/** Internal service, not a Server Action. Call only after authorizing the administrator. */
+/** Not a Server Action; authorize first. */
 export async function activateStoredThemes(
   input: unknown,
   save: (selection: ThemeSelection) => Promise<void>,

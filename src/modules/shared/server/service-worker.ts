@@ -22,9 +22,8 @@ import {
 } from "../lib/sw-policy";
 
 /**
- * Source of /sw.js. Embeds the unit-tested `cachePolicy` verbatim so the browser runs the
- * exact rules in docs/pwa.md. No automatic skipWaiting: a new worker waits until every tab
- * using the old one closes (TICKET-111 adds the update prompt).
+ * Source of /sw.js, embedding the tested `cachePolicy` (docs/pwa.md). No automatic skipWaiting:
+ * a new worker waits until old tabs close.
  */
 export function serviceWorkerSource(
   scanner: { build: string; assets: readonly string[]; verifier?: string } | null = null,
@@ -37,7 +36,7 @@ const SW_OFFLINE_URL = ${JSON.stringify(SW_OFFLINE_URL)};
 const cachePolicy = ${cachePolicy.toString()};
 ${staffPushWorkerSource}
 
-/** Same-origin, query-free build asset paths referenced by a page or stylesheet. */
+/** Same-origin, query-free asset paths referenced by a page or stylesheet. */
 const STATIC_ASSET = /^\\/_next\\/static\\/[\\w./-]+$/;
 const OFFLINE_FONT = /^\\/offline-assets\\/(?:cormorant|inter|playfair|jost)-[a-f0-9]{16}\\.woff2$/;
 function assetUrls(text, base) {
@@ -49,13 +48,12 @@ function assetUrls(text, base) {
         urls.add(url.pathname);
       }
     } catch {
-      // Not a URL.
     }
   }
   return [...urls];
 }
 
-/** Best-effort: a missing asset leaves the offline page plainer, never uninstallable. */
+/** Best-effort: a missing asset makes the offline page plainer, never uninstallable. */
 async function precacheAsset(cache, path) {
   try {
     const response = await fetch(path);
@@ -67,7 +65,7 @@ async function precacheAsset(cache, path) {
     }
     await cache.put(path, response);
   } catch {
-    // Offline or storage full: the asset is fetched normally next time.
+    // Offline or full: fetched normally next time.
   }
 }
 
@@ -130,8 +128,7 @@ const scannerWorker = ${
   };
 
 self.addEventListener("install", (event) => {
-  // The offline page itself is required; its build assets are best-effort.
-  // (Scanner shell: TICKET-108.)
+  // The offline page is required; its assets are best-effort.
   event.waitUntil(
     (async () => {
       const response = await fetch(SW_OFFLINE_URL, { cache: "reload" });
@@ -190,7 +187,7 @@ self.addEventListener("fetch", (event) => {
           const page = await (await caches.open(SW_OFFLINE_CACHE)).match(SW_OFFLINE_URL);
           if (page) return page;
         } catch {
-          // Cache Storage unavailable: fall through to the browser's own error.
+          // Cache Storage unavailable: fall through to the browser error.
         }
         return Response.error();
       }),
@@ -200,15 +197,15 @@ self.addEventListener("fetch", (event) => {
   if (policy !== "cache-first") return; // network-only: the browser handles it untouched
   event.respondWith(
     (async () => {
-      // Caching is best-effort: storage errors must never fail the page's request.
+      // Storage errors must never fail the request.
       try {
         const cached = await (await caches.open(SW_STATIC_CACHE)).match(request);
         if (cached) return cached;
       } catch {
-        // Cache Storage unavailable (private mode, quota, eviction): use the network.
+        // Cache Storage unavailable: use the network.
       }
       const response = await fetch(request);
-      // Only complete responses: 206 partial (range) responses cannot be stored.
+      // 206 partial responses can't be stored.
       if (response.status === 200 && response.type === "basic" && !response.redirected) {
         const copy = response.clone();
         event.waitUntil(

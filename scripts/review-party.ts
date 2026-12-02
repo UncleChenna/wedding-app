@@ -1,6 +1,5 @@
 import { generateKeyPairSync } from "node:crypto";
 import { spawnSync } from "node:child_process";
-// Disposable review keys never leave the local child processes.
 const pair = generateKeyPairSync("ed25519");
 const result = spawnSync(
   "pnpm",

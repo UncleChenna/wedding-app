@@ -4,9 +4,8 @@ export type ScannerTokenVerification =
   GatePassVerification | { ok: false; reason: "session-expired" };
 
 /**
- * The caller supplies its trusted staff-session/snapshot deadline (ADR 0020, 06:00
- * after the event). Format-1 passes have no independent expiry. A valid credential
- * does not grant admission: snapshot status, token version and allowance are checked next.
+ * Caller supplies the trusted session deadline (ADR 0020). A valid credential doesn't admit:
+ * status, token version and allowance are checked next.
  */
 export async function verifyScannerToken(
   token: string,

@@ -2,7 +2,7 @@ import "server-only";
 import { serverEnv } from "@/modules/shared/server/env";
 import { whatsAppConfigSchema } from "./whatsapp";
 
-/** Partial or absent provider configuration never consumes the outbox. */
+/** Partial config never consumes the outbox. */
 export function whatsAppConfig() {
   const parsed = whatsAppConfigSchema.safeParse({
     accessToken: serverEnv.WHATSAPP_ACCESS_TOKEN,

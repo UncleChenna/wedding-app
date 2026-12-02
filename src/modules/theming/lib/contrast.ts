@@ -4,7 +4,7 @@ import type { ColorToken, Theme } from "./schema";
 export const AA_TEXT = 4.5;
 export const AA_NON_TEXT = 3;
 
-/** Token pairs that must meet AA. [foreground, background, minimum ratio, why] */
+/** [foreground, background, minimum ratio, why] */
 export const CONTRAST_PAIRS: ReadonlyArray<readonly [ColorToken, ColorToken, number, string]> = [
   ["foreground", "background", AA_TEXT, "body text on page"],
   ["foreground", "surface", AA_TEXT, "body text on cards"],
@@ -19,7 +19,7 @@ export const CONTRAST_PAIRS: ReadonlyArray<readonly [ColorToken, ColorToken, num
   ["danger", "surface", AA_TEXT, "error messages"],
   ["danger-foreground", "danger", AA_TEXT, "danger button label"],
   ["success-foreground", "success", AA_TEXT, "success label"],
-  // Semantic statuses (valid / already used / invalid): solid badges, tinted panels and indicators.
+  // Semantic statuses: badges, tinted panels and indicators.
   ["warning-foreground", "warning", AA_TEXT, "warning (already used) label"],
   ["success-subtle-foreground", "success-subtle", AA_TEXT, "valid status panel text"],
   ["warning-subtle-foreground", "warning-subtle", AA_TEXT, "already-used status panel text"],
@@ -37,7 +37,7 @@ export const CONTRAST_PAIRS: ReadonlyArray<readonly [ColorToken, ColorToken, num
   ["qr-ink", "qr-paper", AA_TEXT, "QR code modules on QR paper"],
 ];
 
-/** Scanners expect dark modules on a light ground; an inverted QR fails on many phones. */
+/** Scanners expect dark on light; inverted QRs fail on many phones. */
 export function checkQrPolarity(theme: Pick<Theme, "colors">): string | null {
   const { "qr-ink": ink, "qr-paper": paper } = theme.colors;
   return relativeLuminance(ink) < relativeLuminance(paper)
@@ -80,7 +80,7 @@ export interface ContrastFailure {
 export function checkThemeContrast(theme: Pick<Theme, "colors">): ContrastFailure[] {
   return CONTRAST_PAIRS.flatMap(([foreground, background, required, usage]) => {
     const ratio = contrastRatio(theme.colors[foreground], theme.colors[background]);
-    // Compare at 2 d.p. like most contrast checkers, so 4.499 does not pass as 4.5.
+    // Compare at 2 d.p. so 4.499 doesn't pass as 4.5.
     return Math.floor(ratio * 100) / 100 >= required
       ? []
       : [{ foreground, background, ratio, required, usage }];

@@ -5,11 +5,7 @@ export interface TableRls {
   rlsEnabled: boolean;
 }
 
-/**
- * Public tables that do not have row-level security enabled, sorted.
- * An empty list of tables is an error: it usually means the wrong database or
- * an unmigrated one, and must never pass as "all tables protected".
- */
+/** Public tables without RLS, sorted. An empty table list is an error (wrong or unmigrated database). */
 export function tablesMissingRls(tables: readonly TableRls[]): string[] {
   if (!tables.length) throw new Error("No public tables found: is the database migrated?");
   return tables
@@ -23,7 +19,7 @@ export interface CountsReport {
   migrationsApplied: number;
 }
 
-/** One sorted line per table, then the applied-migration count, so two runs diff cleanly. */
+/** One sorted line per table plus the migration count, so runs diff cleanly. */
 export function formatCounts(report: CountsReport): string {
   const lines = Object.entries(report.tables)
     .sort(([a], [b]) => a.localeCompare(b))

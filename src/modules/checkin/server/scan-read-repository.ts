@@ -9,7 +9,7 @@ import {
 } from "@/modules/shared/server/db/schema";
 import { findStoredPass } from "./pass-repository";
 
-/** One consistent read of current eligibility, seating and canonical accepted arrivals. */
+/** One consistent read of eligibility, seating and arrivals. */
 export function readScanGuest(database: Pick<Db, "transaction">, invitationId: string) {
   return database.transaction(
     async (tx) => {

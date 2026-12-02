@@ -15,7 +15,6 @@ let restoreOrdering: (() => Promise<void>) | undefined;
 let database: Db;
 let createOrder: typeof CreateOrder;
 const tag = "TICKET-072 fixture " + randomInt(100000, 900000);
-/** Each test orders at its own table, so one test's orders never trip another's limits. */
 let table = 0;
 const tableIds: string[] = [];
 const menuIds: Record<"meal" | "drink" | "soldOut", string> = {
@@ -48,7 +47,7 @@ describe.runIf(process.env.RUN_ORDER_SUBMIT_DB_TESTS === "1")("guest order submi
     const url = process.env.DATABASE_URL ?? "";
     assertDatabaseTarget(url, { localOnly: true });
     sql = postgres(url, { max: 8, connect_timeout: 10 });
-    // Ordering is closed by default (TICKET-080); these tests need it open.
+    // Ordering is closed by default.
     restoreOrdering = await setOrderingOpen(sql, true);
     database = drizzle(sql, { schema }) as unknown as Db;
     createOrder = (await import("../../src/modules/ordering/server/create-order")).createOrder;
@@ -231,7 +230,6 @@ describe.runIf(process.env.RUN_ORDER_SUBMIT_DB_TESTS === "1")("guest order submi
 
   describe("table limits (TICKET-073)", () => {
     const tableId = () => tableIds.at(-1) ?? "";
-    /** Earlier orders for this test's table, placed long enough ago to be past any cooldown. */
     async function earlier(statuses: string[], minutesAgo = 10) {
       for (const status of statuses)
         await sql`insert into orders(table_id, status, created_at) values (${tableId()}, ${status}, now() - make_interval(mins => ${minutesAgo}))`;
@@ -242,7 +240,7 @@ describe.runIf(process.env.RUN_ORDER_SUBMIT_DB_TESTS === "1")("guest order submi
           { n: number }[]
         >`select count(*)::int as n from orders where table_id = ${tableId()}`
       )[0]?.n;
-    /** Runs with changed event settings inside a transaction that is always rolled back. */
+    /** Runs with changed settings in an always-rolled-back transaction. */
     async function withSettings(
       values: Partial<typeof schema.eventSettings.$inferInsert>,
       run: (tx: Pick<Db, "transaction">) => Promise<void>,
@@ -293,7 +291,7 @@ describe.runIf(process.env.RUN_ORDER_SUBMIT_DB_TESTS === "1")("guest order submi
       const mixed = submission();
       expect((await createOrder(database, mixed)).status).toBe("created");
       expect(await tableOrders()).toBe(3);
-      // Past the cooldown, the table is now at its limit of 3 submissions, not 4 station tickets.
+      // The table is at its limit of 3 submissions, not 4 station tickets.
       await sql`update orders set created_at = now() - interval '10 minutes' where table_id = ${tableId()}`;
       expect(await createOrder(database, submission())).toEqual({
         status: "rejected",
@@ -345,7 +343,6 @@ describe.runIf(process.env.RUN_ORDER_SUBMIT_DB_TESTS === "1")("guest order submi
         { event_date: string; time_zone: string | null }[]
       >`select event_date::text, time_zone from event_settings where id=1`;
       try {
-        // Staff may bypass a temporary pause only during a known, unexpired event.
         const future = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
         await sql`update event_settings set event_date=${future}, time_zone='Africa/Lagos' where id=1`;
         const order = submission();

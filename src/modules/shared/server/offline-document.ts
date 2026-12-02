@@ -19,7 +19,7 @@ const fallbackNames: Record<string, string> = {
 const escape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 
-/** Public fixed copy only: never serializes a route, cookie, guest or Next Flight payload. */
+/** Fixed public copy; never serializes routes, cookies, guests or Flight payloads. */
 export function offlineDocument(
   themes: ActiveThemes,
   event: PreviewEventDetails = defaultEventSettings,

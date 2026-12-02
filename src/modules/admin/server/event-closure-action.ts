@@ -7,7 +7,7 @@ import { createLogger } from "@/modules/shared/lib/logger";
 import { currentAdminAccess } from "./current-admin-access";
 import { closeEvent, type ClosureResult } from "./event-closure-repository";
 
-/** Native form adapter; keeps the same authorization boundary as direct action calls. */
+/** Form adapter with the same authorization as direct calls. */
 export async function closeEventFormAction(
   _previous: Awaited<ReturnType<typeof closeEventAction>> | null,
   form: FormData,

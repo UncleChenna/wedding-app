@@ -12,7 +12,7 @@ const headers = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-/** Only each station's status for one order: nothing about who, where or what. */
+/** Station statuses only. */
 export async function readOrderStatus(
   database: Pick<Db, "select">,
   orderId: string,
@@ -25,7 +25,7 @@ export async function readOrderStatus(
   return rows.length ? { stations: rows } : null;
 }
 
-/** GET /api/orders/<receipt>/status. An unknown or malformed receipt gets the same 404. */
+/** GET /api/orders/<receipt>/status. Unknown or malformed receipts get the same 404. */
 export async function orderStatusResponse(
   receipt: string,
   load: (orderId: string) => Promise<OrderStatusView | null>,

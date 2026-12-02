@@ -5,7 +5,7 @@ import { scannerReady, scannerWorkerMessage } from "../browser/scanner-worker-me
 import { scannerInvalidated } from "../browser/scanner-invalidation";
 import { ScannerSession } from "./scanner-session";
 
-/** Reconcile durable authorization before mounting the camera, including a missed broadcast. */
+/** Reconcile authorization before mounting the camera. */
 export function OfflineScannerSession({
   session,
   build,

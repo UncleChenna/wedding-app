@@ -3,7 +3,7 @@ import { scannerWorkerMessage } from "./scanner-worker-message";
 import { createGuestSnapshotStore } from "./guest-snapshot-store";
 import { parseGuestSnapshot } from "../lib/guest-snapshot";
 
-/** Also works before a worker controls this page; the publication lock is shared with workers. */
+/** Works before a worker controls the page; shares the publication lock. */
 export async function clearScannerForSignOut(): Promise<boolean> {
   const result = await scannerWorkerMessage("INVALIDATE_SCANNER");
   if (
@@ -36,7 +36,7 @@ export async function clearScannerForSignOut(): Promise<boolean> {
         channel.close();
       }
     } catch {
-      /* Storage result remains authoritative when cross-tab signalling is unavailable. */
+      /* Storage stays authoritative without cross-tab signalling. */
     }
   }
 }

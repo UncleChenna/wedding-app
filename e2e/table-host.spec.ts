@@ -9,7 +9,6 @@ import { applyTheme } from "./support/theme";
 import { localBudgetIdentity } from "./support/local-budget-identity";
 
 /**
- * TICKET-082 on a production build against this worktree's local Supabase stack:
  * RUN_HOST_E2E=1 pnpm exec playwright test e2e/table-host.spec.ts --project=mobile
  * Needs STAFF_SESSION_SECRET.
  */
@@ -65,7 +64,6 @@ test.describe("table host board", () => {
     if (existsSync(".env.local")) process.loadEnvFile(".env.local");
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2, onnotice: () => {} });
-    // Staff access ends after the event day: set a future date and a time zone, then restore.
     const [settings] = await db<{ date: string | null; zone: string | null }[]>`
       select event_date::text as date, time_zone as zone from event_settings where id = 1`;
     await db`insert into event_settings(id, event_date, time_zone)
@@ -121,7 +119,6 @@ test.describe("table host board", () => {
     // Hosts serve; preparing and cancelling stay with the kitchen and bar.
     await expect(page.getByRole("button", { name: /Cancel|Start preparing/ })).toHaveCount(0);
 
-    // Staff screens: an axe scan in every theme at 375px and one screenshot.
     await page.setViewportSize({ width: 375, height: 900 });
     for (const theme of themes) {
       await applyTheme(page, theme);
@@ -140,7 +137,6 @@ test.describe("table host board", () => {
     await expect(list.getByRole("heading", { level: 3 })).toHaveCount(1);
     await page.getByRole("button", { name: `Served table ${mine.number}, drinks` }).click();
     await expect(page.getByRole("heading", { name: "Nothing to bring out" })).toBeVisible();
-    // The card leaves at once; the save lands a moment later.
     await expect
       .poll(async () => {
         const [row] = await db<{ status: string }[]>`

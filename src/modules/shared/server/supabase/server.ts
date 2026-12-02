@@ -5,10 +5,7 @@ import { cookies } from "next/headers";
 
 import { clientEnv } from "../../lib/env/client";
 
-/**
- * Supabase client for Server Components and Server Actions, bound to the
- * request's auth cookies. Use for Auth; use Drizzle (`db`) for data.
- */
+/** Supabase client for Server Components and Actions, bound to auth cookies. Auth only; use Drizzle for data. */
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
   return createServerClient(
@@ -27,8 +24,7 @@ export async function createSupabaseServerClient() {
           try {
             for (const { name, value, options } of toSet) cookieStore.set(name, value, options);
           } catch {
-            // Called from a Server Component, where cookies are read-only. Session
-            // refresh happens in a Server Action or Route Handler instead.
+            // Cookies are read-only in Server Components; refresh happens in Actions or Route Handlers.
           }
         },
       },

@@ -75,7 +75,7 @@ test("@smoke HTTPS shell exposes installable metadata and retains offline naviga
     });
     const address = tlsServer.address();
     if (!address || typeof address === "string") throw new Error("Missing loopback TLS address");
-    // Pin only this disposable fixture's public key; arbitrary invalid certificates stay rejected.
+    // Trust only this fixture's key.
     const publicKey = new X509Certificate(readFileSync(cert)).publicKey.export({
       type: "spki",
       format: "der",
@@ -85,7 +85,6 @@ test("@smoke HTTPS shell exposes installable metadata and retains offline naviga
       args: [`--ignore-certificate-errors-spki-list=${pin}`],
     });
     const context = await secureBrowser.newContext();
-    // Exercise our installed-display branch; native OS installation remains TICKET-114.
     await context.addInitScript(() => {
       const original = window.matchMedia.bind(window);
       window.matchMedia = (query) => {

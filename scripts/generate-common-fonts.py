@@ -26,7 +26,7 @@ for family in ["cormorant", "cormorant-italic", "inter", "jost", "playfair"]:
     decomposed = {ord(character) for point in POINTS for character in unicodedata.normalize("NFD", chr(point))}
     characters = sorted(set(latin.getBestCmap()) | ((set(POINTS) | decomposed) & set(font.getBestCmap())))
     supported = [point for point in POINTS if point in font.getBestCmap()]
-    # Preserve original coverage; missing glyphs continue to the existing metric fallback.
+    # Missing glyphs fall back to the existing metric fallback.
     options = subset.Options()
     options.layout_features = provenance[family]["primary_layout_features"].split(",")
     options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]

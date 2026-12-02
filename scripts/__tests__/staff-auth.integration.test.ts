@@ -27,7 +27,7 @@ describe.runIf(process.env.RUN_STAFF_DB_TESTS === "1")("staff authentication", (
     const device = randomBytes(32).toString("hex");
     const key = randomBytes(32);
     const hash = await hashStaffPin("012345");
-    // Refuse to replace any existing settings; this suite requires an empty isolated fixture.
+    // Requires an empty settings fixture.
     await db`insert into event_settings(id,event_date,time_zone,venue)
       values (1,'2099-12-19','Africa/Lagos',${id})`;
     try {

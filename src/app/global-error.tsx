@@ -10,7 +10,7 @@ import "./globals.css";
 
 const themes = defaultActiveThemes;
 
-/** Replaces the root layout when it throws, so it renders its own <html> with the theme. */
+/** Replaces the root layout when it throws, so it renders its own <html>. */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     logger.error("unhandled root error", { error });

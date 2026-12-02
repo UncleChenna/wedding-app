@@ -14,7 +14,7 @@ interface StoredInvitation extends Omit<GuestInvitation, "attendance"> {
   status: "draft" | "sent" | "rsvp_yes" | "rsvp_no" | "revoked";
 }
 
-/** Do not return database identifiers, staff notes or contact details to guest components. */
+/** No database ids, staff notes or contacts for guest components. */
 export async function resolveInvitation(
   token: unknown,
   find: (token: string) => Promise<StoredInvitation | null>,

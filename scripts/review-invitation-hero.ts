@@ -31,7 +31,7 @@ try {
   );
   process.exitCode = result.status ?? 1;
 } finally {
-  // Keep the immutable invitation ledger intact; expire only the fixture created here.
+  // Expire only the fixture created here.
   if (id) await db`update invitations set status='revoked' where id=${id} and token=${token}`;
   await db.end();
 }

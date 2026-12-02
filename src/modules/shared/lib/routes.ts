@@ -8,7 +8,7 @@ export interface AppRoute {
   readonly access: RouteAccess;
 }
 
-/** Navigation metadata is not authorization; server readers still enforce access. */
+/** Navigation metadata, not authorization. */
 export const appRoutes = {
   adminCard: {
     path: "/admin/invitations/[id]/card",
@@ -167,17 +167,17 @@ export const appRoutes = {
 
 export const routeList = Object.values(appRoutes);
 
-/** Token validation belongs to the invitation boundary; URL encoding keeps a single segment. */
+/** URL encoding keeps the token a single segment. */
 export function invitationHref(token: string): string {
   return appRoutes.invitation.path.replace("[token]", encodeURIComponent(token));
 }
 
-/** Read-only pass paths never expose an invitation editing credential. */
+/** Pass paths never expose an editing credential. */
 export function passHref(pass: string): string {
   return appRoutes.pass.path.replace("[pass]", encodeURIComponent(pass));
 }
 
-/** Public error-state fixtures; never put real credentials into the route inventory. */
+/** Public fixtures; never real credentials. */
 export const pageRouteSamples = routeList.map((route) => {
   if (route.path === appRoutes.adminCard.path)
     return "/admin/invitations/00000000-0000-4000-8000-000000000000/card";

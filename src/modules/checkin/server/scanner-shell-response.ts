@@ -19,7 +19,7 @@ const headers = {
 const refuse = (status: number) =>
   Response.json({ state: status === 401 ? "denied" : "unavailable" }, { status, headers });
 
-/** Only this live-authenticated server response can authorize a worker's saved scanner shell. */
+/** Only this authenticated response can authorize a saved scanner shell. */
 export async function scannerShellResponse(
   loadThemes: () => Promise<ActiveThemes>,
 ): Promise<Response> {

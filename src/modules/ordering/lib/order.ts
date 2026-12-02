@@ -4,7 +4,7 @@ import { tableNumberSchema } from "./table-selection";
 import { ORDER_NOTE_MAX, ORDER_MAX_LINES } from "./order-contract";
 export * from "./order-contract";
 
-/** Plain text: control characters become spaces, so a note can never carry markup or line tricks. */
+/** Control characters become spaces, so notes can't carry markup or line tricks. */
 export const orderNoteSchema = z
   .string()
   .transform((note) =>
@@ -31,7 +31,7 @@ export const orderSubmissionSchema = z
   );
 export type OrderSubmission = z.infer<typeof orderSubmissionSchema>;
 
-/** Order-independent fingerprint used to tell a true retry from a reused key with a different order. */
+/** Order-independent fingerprint to tell a retry from a reused key. */
 export function orderFingerprint(order: {
   tableNumber: number;
   note: string;

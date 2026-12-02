@@ -1,10 +1,8 @@
 /**
- * Gate admission rules (PRD CHK-2, CHK-3; TICKET-058). Pure and dependency-free, so the server
- * and the offline scanner run exactly the same decision. The database keeps the same bound
- * (`admission_counters_bounded`: admitted_people <= allowance) as a second line of defence.
+ * Gate admission rules, shared by server and offline scanner. The database enforces the same bound
+ * (`admission_counters_bounded`).
  */
 
-/** What the scanner or server holds for the invitation behind a pass. */
 export type AdmissionInvitation = {
   status: "draft" | "sent" | "rsvp_yes" | "rsvp_no" | "revoked";
   tokenVersion: number;
@@ -14,11 +12,10 @@ export type AdmissionInvitation = {
 
 export type AdmissionRequest = {
   invitation: AdmissionInvitation | null;
-  /** The token version printed in the scanned pass. */
   passVersion: number;
-  /** People already admitted on this invitation, from every device. */
+  /** Already admitted on this invitation, from every device. */
   admittedSoFar: number;
-  /** People entering now. Omitted means the whole remaining party. */
+  /** Omitted means the whole remaining party. */
   requested?: number;
 };
 
@@ -28,10 +25,10 @@ export type AdmissionDecision =
       admit: number;
       admittedAfter: number;
       remaining: number;
-      /** True once the whole allowance has been admitted; later scans are "already used". */
+      /** Whole allowance admitted; later scans are "already used". */
       fullyUsed: boolean;
     }
-  /** More people than are left, or not a whole number of people: nobody is admitted. */
+  /** Too many people or a fractional count: nobody is admitted. */
   | { result: "too_many" | "bad_count"; admit: 0; remaining: number }
   | { result: "already_used" | "invalid" | "revoked" | "not_rsvped"; admit: 0; remaining: 0 };
 
@@ -46,7 +43,7 @@ export function decideAdmission({
 }: AdmissionRequest): AdmissionDecision {
   if (!invitation || invitation.status === "draft") return refused("invalid");
   if (invitation.status === "revoked") return refused("revoked");
-  // An older version means the pass was replaced by a reissue: the old QR is revoked.
+  // An older version means the pass was reissued, so this QR is revoked.
   if (passVersion < invitation.tokenVersion) return refused("revoked");
   if (passVersion > invitation.tokenVersion) return refused("invalid");
   if (

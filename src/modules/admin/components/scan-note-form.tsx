@@ -34,8 +34,7 @@ async function submitNote(previous: NoteFormState, form: FormData): Promise<Note
 }
 
 export function ScanNoteForm({ eventId, requestId }: { eventId: string; requestId: string }) {
-  // A server refresh must not replace an uncertain request's idempotency key.
-  // Rotate it only after a positive save acknowledgement, for the next note.
+  // Rotate the idempotency key only after a confirmed save.
   const [state, action, pending] = useActionState(submitNote, {
     ok: false,
     message: "",
@@ -44,8 +43,7 @@ export function ScanNoteForm({ eventId, requestId }: { eventId: string; requestI
     submittedResolution: "",
   });
   useActionFeedback(state);
-  // React resets uncontrolled action forms even for expected error return values.
-  // Retain the selected resolution so a failed request can be retried unchanged.
+  // Keep the selected resolution across React's reset so a failed save can be retried.
   const [resolution, setResolution] = useState("");
   return (
     <form action={action} className="space-y-4 [&_label]:text-lg [&_select]:text-lg">

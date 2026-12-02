@@ -6,8 +6,7 @@ permissions:
   contents: read
 jobs:
   review:
-    # TODO: human must approve API spending, add OPENAI_API_KEY, then set repository
-    # variable ENABLE_AI_REVIEW=true. Never use pull_request_target for this job.
+    # TODO: needs approved API spend, OPENAI_API_KEY and ENABLE_AI_REVIEW=true. Never use pull_request_target.
     if: vars.ENABLE_AI_REVIEW == 'true' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:

@@ -46,14 +46,13 @@ export async function changeInvitationLifecycleAction(
     if (!result.value.ok) return { status: "error", message: messages[result.value.code] };
     revalidatePath(appRoutes.adminSharing.path);
     revalidatePath(appRoutes.adminGuests.path);
-    // The authenticated mutation already validated this UUID.
     revalidatePath(`/admin/guests/${String(form.get("invitationId"))}/edit`);
     return {
       status: "saved",
       message:
         result.value.operation === "revoke"
           ? "Invitation revoked. Offline scanners will learn the change when they refresh."
-          : "New invitation link ready. Use the sharing options to send it to this household.",
+          : "New invitation link ready. Use the sharing options to send it to this guest.",
     };
   } catch (error) {
     unstable_rethrow(error);

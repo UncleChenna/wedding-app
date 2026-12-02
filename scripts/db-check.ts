@@ -1,10 +1,7 @@
 /**
- * Database checks for the LOCAL (or CI) database.
- *
- *   pnpm db:check-rls   exit 1 if any public table lacks row-level security
- *   pnpm db:counts      print row counts per public table and applied migrations
- *
- * `db:counts` makes idempotency checkable: run it after each migrate/seed and diff.
+ * Local/CI database checks.
+ *   pnpm db:check-rls   exit 1 if any public table lacks RLS
+ *   pnpm db:counts      row counts per table and applied migrations
  */
 import { existsSync } from "node:fs";
 

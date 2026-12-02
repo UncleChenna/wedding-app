@@ -15,11 +15,14 @@ import { cn } from "../../lib/cn";
 
 export type ToastTone = "default" | "success" | "danger";
 
+/** Timed notifications close within a minute; failures remain until dismissed. */
+export const TOAST_MAX_DURATION = 60_000;
+
 export interface ToastOptions {
   title: string;
   description?: string;
   tone?: ToastTone;
-  /** Milliseconds before auto-dismiss. 0 keeps it until dismissed. */
+  /** Ms before auto-dismiss, capped at a minute. Errors persist when omitted. */
   duration?: number;
 }
 
@@ -41,7 +44,7 @@ const tones: Record<ToastTone, string> = {
   danger: "border-transparent bg-danger text-danger-foreground",
 };
 
-// Tone is never colour alone: an icon plus a screen-reader label carry the meaning.
+// Icon plus screen-reader label, never colour alone.
 const toneLabels: Partial<Record<ToastTone, string>> = { success: "Success:", danger: "Error:" };
 
 function ToneIcon({ tone }: { tone: ToastTone }) {
@@ -129,12 +132,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toast = useCallback(
-    ({
-      title,
-      description,
-      tone = "default",
-      duration = tone === "danger" ? 0 : 6000,
-    }: ToastOptions) => {
+    ({ title, description, tone = "default", duration: requested }: ToastOptions) => {
+      const duration =
+        requested === undefined
+          ? tone === "danger"
+            ? 0
+            : 6000
+          : requested > 0
+            ? Math.min(requested, TOAST_MAX_DURATION)
+            : TOAST_MAX_DURATION;
       const id = nextId.current++;
       visibleIds.current.push(id);
       while (visibleIds.current.length > 3) {
@@ -163,7 +169,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={value}>
       {children}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex max-h-[50dvh] flex-col items-center gap-2 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-end">
-        {/* Errors interrupt (assertive); everything else waits its turn (polite). */}
+        {/* Errors are assertive; everything else polite. */}
         <div role="alert" className="flex w-full flex-col items-center gap-2 sm:items-end">
           {items
             .filter((item) => item.tone === "danger")

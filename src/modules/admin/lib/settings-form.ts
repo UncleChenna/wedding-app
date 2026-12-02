@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { eventSettingsSchema, type EventSettings } from "@/modules/shared/lib/event-settings";
 
-/** Settings this form edits. The ordering switch and themes have their own controls. */
+/** Settings this form edits; ordering and themes have their own controls. */
 export type EditableSettings = Omit<
   EventSettings,
   "orderingOpen" | "activeThemeId" | "activeDarkThemeId"
@@ -66,7 +66,7 @@ function zoneOffset(instant: Date, timeZone: string): number {
   return asUtc - Math.floor(instant.getTime() / 1000) * 1000;
 }
 
-/** "2026-12-18T23:00" read as wall-clock time at the venue, as a real instant. */
+/** "2026-12-18T23:00" as venue wall-clock time. */
 export function zonedLocalToUtc(local: string, timeZone: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(local);
   if (!match) return null;
@@ -119,9 +119,8 @@ const fieldFor = (path: string): SettingsField =>
   path === "coupleNames" ? "partnerOne" : (path as SettingsField);
 
 /**
- * Turns the admin form into validated settings. Unknown details stay empty (TBD) rather than
- * taking a development default; an RSVP cutoff needs a real venue time zone and must fall before
- * the wedding day, when replies lock anyway (TICKET-101).
+ * Validates the settings form. Unknown details stay empty; an RSVP cutoff needs a venue
+ * time zone and must fall before the wedding day.
  */
 export function parseSettingsForm(
   form: FormData,
@@ -161,7 +160,7 @@ export function parseSettingsForm(
     rsvpPhone: optional(raw.rsvpPhone),
     dressCode: optional(raw.dressCode),
     wifiName: optional(raw.wifiName),
-    // A password's spaces are part of it, so it isn't trimmed; empty means none yet.
+    // Passwords aren't trimmed; empty means none yet.
     wifiPassword: raw.wifiPassword === "" ? null : raw.wifiPassword,
     rsvpLockAt,
     invitationVoice: raw.invitationVoice,

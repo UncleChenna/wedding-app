@@ -57,7 +57,7 @@ async function boundedJson(request: Request): Promise<unknown> {
   }
 }
 
-/** Gate-only POST boundary; no names in URLs/logs and no client-controlled audit identity. */
+/** Gate-only POST; no names in URLs/logs, no client-controlled audit identity. */
 export async function manualResponse(request: Request, ports: ManualPorts): Promise<Response> {
   const respond = (value: unknown, status = 200) => Response.json(value, { status, headers });
   try {
@@ -74,9 +74,7 @@ export async function manualResponse(request: Request, ports: ManualPorts): Prom
         : input.operation === "read"
           ? await ports.read(input, actor)
           : await ports.admit(input, actor);
-    // Admission reauthorizes under its database locks before writing, just like
-    // QR admission. A later expiry must not turn its committed receipt into a
-    // misleading "not admitted" response. Private reads still recheck here.
+    // Admission reauthorizes under its locks, so a later expiry mustn't hide a committed receipt.
     if (input.operation !== "admit") {
       const current = await ports.authorize();
       if (

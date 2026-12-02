@@ -12,8 +12,7 @@ const variants: Record<ButtonVariant, string> = {
   danger: "bg-danger text-danger-foreground shadow-sm hover:bg-danger/90",
 };
 
-// Every size keeps a touch target of at least 44×44px (design principles §6); `sm` only
-// tightens padding and type for dense admin UI.
+// Every size keeps a 44×44px target; `sm` only tightens padding and type.
 const sizes: Record<ButtonSize, string> = {
   sm: "min-h-11 px-3 text-sm",
   md: "min-h-11 px-5 text-base",
@@ -25,6 +24,23 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   fullWidth?: boolean;
   loading?: boolean;
+}
+
+/** Button styling for elements that must stay links, such as navigation. */
+export function buttonClassName({
+  variant = "primary",
+  size = "md",
+  fullWidth = false,
+}: { variant?: ButtonVariant; size?: ButtonSize; fullWidth?: boolean } = {}) {
+  return cn(
+    // Don't animate outline-color: the focus ring would start invisible.
+    "inline-flex min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md font-medium tracking-wide transition-[color,background-color,border-color] duration-150 select-none",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    variants[variant],
+    sizes[size],
+    fullWidth && "w-full",
+  );
 }
 
 export function Button({
@@ -43,17 +59,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cn(
-        // Fade fills and text only: animating outline-color would start the focus ring in the
-        // label colour, invisible on the page for 150ms.
-        "inline-flex min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md font-medium tracking-wide transition-[color,background-color,border-color] duration-150 select-none",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        variants[variant],
-        sizes[size],
-        fullWidth && "w-full",
-        className,
-      )}
+      className={cn(buttonClassName({ variant, size, fullWidth }), className)}
       {...props}
     >
       {loading && (

@@ -8,8 +8,7 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "src/modules/ordering/fonts"
 OUTPUT.mkdir(exist_ok=True)
-# Common English UI/menu plus typographic punctuation; arbitrary Unicode names
-# retain the exact full original font through complementary CSS unicode ranges.
+# Common UI text and punctuation; other Unicode uses the full font via unicode-range.
 POINTS = sorted(set(list(range(0x20, 0x7f)) + list(range(0xa0, 0x100)) + [0x143, 0x144, 0x1e44, 0x1e45, 0x1eca, 0x1ecb, 0x1ecc, 0x1ecd, 0x1ee4, 0x1ee5, 0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026]))
 def ranges(points):
     output = []
@@ -29,8 +28,7 @@ manifest["primaryRange"] = ranges(BASE)
 manifest["igboRange"] = ranges(IGBO)
 for family in ["cormorant", "inter", "playfair", "jost"]:
     for variant, characters in [("base", BASE), ("igbo", IGBO)]:
-        # Base comes from the already-approved Latin face, retaining its exact
-        # OpenType feature closure. The small extra subset adds Igbo diacritics.
+        # Base is the approved Latin face; the extra subset adds Igbo diacritics.
         source = ROOT / f"src/modules/theming/fonts/{family}{'-latin' if variant == 'base' else ''}.woff2"
         font = TTFont(source, recalcTimestamp=False)
         options = subset.Options()

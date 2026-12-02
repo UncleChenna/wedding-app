@@ -21,8 +21,7 @@ import type { ScanReadResult } from "../lib/scan-read-result";
 import type { OfflineVerdict } from "../lib/offline-queue";
 import type { AdmissionResponse } from "../lib/online-admission";
 
-// Journal vocabulary intentionally records an unknown signed observation as
-// invalid until an explicit name-checked admission, and a replaced pass as revoked.
+// Unknown signed observations log as invalid until a name-checked admission; replaced passes as revoked.
 function observationMatches(read: ScanReadResult, recorded: OfflineVerdict): boolean {
   const expected =
     read.state === "unknown" ? "invalid" : read.state === "replaced" ? "revoked" : read.state;
@@ -46,8 +45,7 @@ export function GuestSnapshotScanner({
   const unsafeCache = useRef(false);
   const invalidationGeneration = useRef(0);
   const invalidate = useCallback(async () => {
-    // Never fall back to a copy already contradicted by an authoritative read or
-    // receipt. Only invalidate our session's private copy; preserve shell/queues.
+    // Never fall back to a contradicted copy. Invalidate only our session's private copy.
     unsafeCache.current = true;
     const generation = ++invalidationGeneration.current;
     const cleared = await scannerWorkerMessage("INVALIDATE_GUEST_SNAPSHOT", session);
@@ -64,8 +62,7 @@ export function GuestSnapshotScanner({
     await invalidate();
     void refresh(true);
   }, [invalidate, refresh]);
-  // This describes the last read, not connectivity. Reconnecting must never turn
-  // an old cached result into a newly authorized admission form.
+  // Describes the last read, not connectivity; reconnecting never authorizes an old result.
   const [cached, setCached] = useState(false);
   const [queueAvailable, setQueueAvailable] = useState(false);
   const [deniedSession, setDeniedSession] = useState<string | null>(null);
@@ -94,7 +91,6 @@ export function GuestSnapshotScanner({
             return { response, cached: false };
           }
           if (response.state !== "unavailable") {
-            // Selecting a current household can contradict its prior cached allowance.
             if (input.operation === "read") await changed();
             return { response, cached: false };
           }
@@ -162,7 +158,7 @@ export function GuestSnapshotScanner({
             return live;
           }
         } catch {
-          /* A failed read can use the still-authorized private snapshot. */
+          /* A failed read can use the still-authorized snapshot. */
         } finally {
           clearTimeout(timer);
           signal.removeEventListener("abort", abort);

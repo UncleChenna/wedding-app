@@ -1,4 +1,4 @@
-// Native review of synthetic memories samples; run after RUN_MEMORIES_PDF_REVIEW=1 tests.
+// Review memories samples; run after RUN_MEMORIES_PDF_REVIEW=1 tests.
 import Foundation
 import PDFKit
 

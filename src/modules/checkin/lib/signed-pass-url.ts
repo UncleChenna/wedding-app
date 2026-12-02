@@ -1,6 +1,6 @@
 import { GATE_PASS_MAX_LENGTH } from "./gate-token";
 
-/** Parse locally; a scanned URL is never fetched or navigated. */
+/** Parsed locally; never fetched or navigated. */
 export function signedPassToken(qr: string, origin: string): string | null {
   try {
     const url = new URL(qr);

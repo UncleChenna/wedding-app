@@ -24,7 +24,7 @@ const safeMap = z.url({ protocol: /^https$/ });
 const linkStyle =
   "inline-flex min-h-11 min-w-11 items-center py-2 text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
-/** Pass navigation is rendered only alongside actual pass content supplied by its owner. */
+/** Pass navigation renders only alongside pass content. */
 export function InvitationLetter({
   details,
   greeting,

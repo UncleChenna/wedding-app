@@ -4,7 +4,7 @@ import { themes } from "../src/modules/theming/themes";
 import { applyTheme } from "./support/theme";
 import { scanA11y } from "./support/axe";
 
-// The real shell sits behind admin sign-in (Supabase Auth); /dev/admin renders the same shell with sample content.
+// /dev/admin renders the real shell with sample content, without sign-in.
 test.describe("admin shell", () => {
   test("keyboard reaches every section and sign-out with visible focus @smoke", async ({
     page,
@@ -26,7 +26,6 @@ test.describe("admin shell", () => {
       "Settings",
     ];
     await expect(links).toHaveText(sections);
-    // On phones sign-out sits in the header, away from the section bar.
     await expect(
       page.getByRole("banner").getByRole("link", { name: "Sign out", exact: true }),
     ).toBeVisible();
@@ -56,7 +55,6 @@ test.describe("admin shell", () => {
     expect(reached).toEqual(sections);
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Enter");
-    // Without a session the section route sends the browser to sign-in.
     await expect(page).toHaveURL(/\/admin\/sign-in$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
@@ -80,9 +78,7 @@ test.describe("admin shell", () => {
         }
         const box = await nav.boundingBox();
         if (width < 768) {
-          // Thumb reach: the bar is pinned to the bottom edge of the viewport.
           expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(900);
-          // Scrolling to the end leaves the last content above the bar, not underneath it.
           await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
           const last = await page.getByRole("heading", { name: "Settings" }).boundingBox();
           const bar = await nav.boundingBox();

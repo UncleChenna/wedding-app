@@ -3,9 +3,8 @@ import { useId, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export interface FieldMessageProps {
-  /** Help text shown under the control. */
   hint?: string;
-  /** Error shown under the control; sets aria-invalid and is announced politely. */
+  /** Sets aria-invalid and is announced politely. */
   error?: string;
 }
 
@@ -13,12 +12,11 @@ export interface FieldIds {
   controlId: string;
   hintId?: string;
   errorId: string;
-  /** Space-separated ids for aria-describedby, or undefined when there is nothing to describe. */
+  /** aria-describedby ids, or undefined. */
   describedBy?: string;
   invalid: boolean;
 }
 
-/** Stable ids that tie a control to its label, hint and error. */
 export function useFieldIds({ id, hint, error }: FieldMessageProps & { id?: string }): FieldIds {
   const generated = useId();
   const controlId = id ?? generated;
@@ -28,10 +26,7 @@ export function useFieldIds({ id, hint, error }: FieldMessageProps & { id?: stri
   return { controlId, hintId, errorId, describedBy, invalid: Boolean(error) };
 }
 
-/**
- * Hint and error text. The error lives in an always-present polite live region so it is
- * announced when it appears, not only when the control is focused.
- */
+/** The error lives in an always-present live region so it's announced when it appears. */
 export function FieldMessages({
   hint,
   error,
@@ -59,7 +54,6 @@ export function FieldMessages({
 export interface FieldProps extends FieldMessageProps {
   label: string;
   id?: string;
-  /** Render the control with the ids and attributes it must carry. */
   children: (control: {
     id: string;
     "aria-describedby"?: string;
@@ -67,7 +61,7 @@ export interface FieldProps extends FieldMessageProps {
   }) => ReactNode;
 }
 
-/** Label + control + hint + error for custom controls. Built-in controls use the same parts. */
+/** Label + control + hint + error for custom controls. */
 export function Field({ label, hint, error, id, children }: FieldProps) {
   const ids = useFieldIds({ id, hint, error });
   return (
@@ -85,10 +79,7 @@ export function Field({ label, hint, error, id, children }: FieldProps) {
   );
 }
 
-/**
- * Shared look for text-like controls. No width: `cn` does not resolve conflicting
- * utilities, so each control sets its own (`w-full`, or `w-20` for the stepper).
- */
+/** Shared look for text-like controls. No width: `cn` doesn't resolve conflicts, so each control sets its own. */
 export const controlClasses = cn(
   "rounded-md border border-input bg-surface px-3.5 text-base text-foreground",
   "placeholder:text-muted-foreground",

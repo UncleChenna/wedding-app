@@ -46,7 +46,7 @@ export function StaffSignIn({ role, preview = false }: { role: StaffRole; previe
           id={statusId}
           role={pending || state.status !== "idle" ? "status" : undefined}
           aria-live="polite"
-          // Two lines reserved so most messages appear without moving the button.
+          // Two lines reserved so messages don't move the button.
           className="min-h-14 text-lg leading-relaxed text-muted-foreground"
         >
           {pending

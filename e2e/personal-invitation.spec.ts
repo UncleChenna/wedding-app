@@ -114,7 +114,6 @@ test.describe("personal invitation routes", () => {
           expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
           ).toBe(true);
-          // Start from a visible non-interactive element, not body's retained tab cursor.
           await page.getByRole("heading", { level: 1 }).click();
           await page.keyboard.press("Tab");
           await expect(

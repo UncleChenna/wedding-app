@@ -2,14 +2,10 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "../../lib/cn";
 
-/**
- * Theme-driven decoration (design principles §5): hairlines, monogram and paper texture
- * come from theme tokens, never one-off styles. Use sparingly: one divider between major
- * sections, one monogram per page at most.
- */
+/** Theme decorations. Use sparingly: one divider between major sections, one monogram per page. */
 
 export interface DividerProps {
-  /** `guest` adds a small ornament; `staff` is a plain, lighter hairline. */
+  /** `guest` adds an ornament; `staff` is a plain hairline. */
   variant?: "guest" | "staff";
   className?: string;
 }
@@ -44,14 +40,16 @@ export function Divider({ variant = "guest", className }: DividerProps) {
 }
 
 export interface MonogramProps {
-  /** The couple's initials, e.g. ["A", "G"]; later read from event settings (TICKET-025). */
+  /** The couple's initials, e.g. ["A", "G"]. */
   initials: readonly [string, string];
-  /** Hide from assistive technology when the names are already on the page. */
+  /** Hide when the names are already on the page. */
   decorative?: boolean;
+  /** `sm` for a brand mark above a heading. */
+  size?: "md" | "sm";
   className?: string;
 }
 
-export function Monogram({ initials, decorative = false, className }: MonogramProps) {
+export function Monogram({ initials, decorative = false, size = "md", className }: MonogramProps) {
   const [a, b] = initials;
   return (
     <div
@@ -59,13 +57,19 @@ export function Monogram({ initials, decorative = false, className }: MonogramPr
         ? { "aria-hidden": true }
         : { role: "img", "aria-label": `${a} & ${b} monogram` })}
       className={cn(
-        "inline-flex size-24 items-center justify-center rounded-full border border-primary text-primary",
+        "inline-flex items-center justify-center rounded-full border border-primary text-primary",
+        size === "sm" ? "size-16" : "size-24",
         className,
       )}
     >
-      <span data-initials className="font-display text-4xl leading-none">
+      <span
+        data-initials
+        className={cn("font-display leading-none", size === "sm" ? "text-2xl" : "text-4xl")}
+      >
         <span>{a}</span>
-        <span className="mx-0.5 align-middle text-2xl">&amp;</span>
+        <span className={cn("mx-0.5 align-middle", size === "sm" ? "text-base" : "text-2xl")}>
+          &amp;
+        </span>
         <span>{b}</span>
       </span>
     </div>
@@ -76,10 +80,7 @@ export interface PaperProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
 }
 
-/**
- * A panel with the theme's paper texture behind its content (the same mask and strength
- * as the page texture). Plain when the theme has no pattern.
- */
+/** A panel with the theme's paper texture; plain when the theme has none. */
 export function Paper({ children, className, ...props }: PaperProps) {
   return (
     <div className={cn("relative isolate overflow-hidden", className)} {...props}>

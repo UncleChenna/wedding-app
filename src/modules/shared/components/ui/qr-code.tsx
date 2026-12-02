@@ -5,7 +5,7 @@ export interface QrCodeProps {
   label: string;
   className?: string;
 }
-/** Server encoder; client forms can receive only the serializable geometry for QrMark. */
+/** Server encoder; clients receive only geometry for QrMark. */
 export function QrCode({ value, label, className }: QrCodeProps) {
   const matrix = qrMatrix(value);
   return (

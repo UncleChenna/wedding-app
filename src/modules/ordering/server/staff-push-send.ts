@@ -14,7 +14,7 @@ export type StaffPushSender = (
   station: Station,
 ) => Promise<PushResult>;
 
-/** Encrypt with the maintained Web Push library; bound the entire network request, not only inactivity. */
+/** Bound the whole request, not just inactivity. */
 export const sendStaffPush: StaffPushSender = async (subscription, station) => {
   const parsed = pushSubscriptionSchema.safeParse(subscription);
   const config = staffPushConfig();
@@ -38,7 +38,7 @@ export const sendStaffPush: StaffPushSender = async (subscription, station) => {
     if (response.status === 404 || response.status === 410) return "expired";
     return response.ok ? "sent" : "failed";
   } catch {
-    // Endpoint URLs, encryption keys, request headers and response bodies must not be logged.
+    // Never log endpoints, keys, headers or bodies.
     return "failed";
   }
 };
