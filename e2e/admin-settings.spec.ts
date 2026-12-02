@@ -77,7 +77,6 @@ test.describe("admin event settings", () => {
       .click();
     await expect(page.getByRole("heading", { name: "Event settings", level: 1 })).toBeVisible();
 
-    // A cutoff after the wedding is refused, and what was typed stays.
     await page.getByLabel("Venue time zone").fill("Africa/Lagos");
     await page.getByLabel("Wedding date").fill("2026-12-19");
     await page.getByLabel("RSVP cutoff").fill("2026-12-19T10:00");
@@ -103,7 +102,6 @@ test.describe("admin event settings", () => {
     expect(stored?.venue).toBe(venue);
     expect(stored?.lock.toISOString()).toBe("2026-12-12T17:00:00.000Z");
 
-    // The invitation page shows the new venue on its next load.
     const [invitation] = await db<
       { token: string }[]
     >`select token from invitations where status <> 'draft' and status <> 'revoked' limit 1`;
@@ -116,12 +114,11 @@ test.describe("admin event settings", () => {
       await guest.close();
     }
 
-    // With no cooldown, a table can order twice in a row; a long cooldown refuses the next one.
     expect((await order(request)).status()).toBe(201);
     expect((await order(request)).status()).toBe(201);
     await page.getByLabel("Wait between orders (seconds)").fill("3600");
     await page.getByRole("button", { name: "Save settings" }).click();
-    // The message reads the same as the first save, so wait for the stored value itself.
+    // Same message as the first save, so wait for the stored value.
     await expect
       .poll(
         async () =>
@@ -132,7 +129,7 @@ test.describe("admin event settings", () => {
     expect(refused.status()).toBe(422);
     expect(await refused.json()).toMatchObject({ status: "rejected", reason: "cooldown" });
 
-    // Edit forms rerender after the save; disable transitions so theme settling can finish.
+    // Disable transitions so theme settling can finish after the rerender.
     await page.addStyleTag({
       content:
         "*, *::before, *::after { transition: none !important; animation: none !important; }",

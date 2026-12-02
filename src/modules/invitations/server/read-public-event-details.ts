@@ -2,7 +2,7 @@ import "server-only";
 import { defaultEventSettings } from "@/modules/shared/lib/event-settings";
 import type { PublicEventDetails } from "../lib/event-summary";
 
-/** Public display fallback only. Never use for invitation authorization, RSVP or staff settings. */
+/** Public display fallback only; never for authorization, RSVP or staff settings. */
 export async function readPublicEventDetails(
   load: () => Promise<PublicEventDetails>,
   warn: (message: string) => void,

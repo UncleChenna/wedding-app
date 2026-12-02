@@ -14,7 +14,7 @@ import {
 } from "../lib/settings-form";
 import { withCurrentAdminAccess } from "./current-admin-access";
 
-/** Saves the event settings form. Checks admin access itself, like every admin action. */
+/** Saves the settings form. Checks admin access itself. */
 export async function saveSettingsAction(
   _previous: SettingsFormState,
   form: FormData,
@@ -45,7 +45,7 @@ export async function saveSettingsAction(
       return { status: "saved", message: settingsCopy.saved };
     });
     if (!result.ok) return { status: "error", message: result.message };
-    // Guest pages cache event details briefly; refresh every page so invitations show this now.
+    // Guest pages cache event details; refresh them all.
     if (result.value.status === "saved") revalidatePath("/", "layout");
     return result.value;
   } catch (error) {

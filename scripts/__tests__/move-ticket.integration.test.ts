@@ -7,7 +7,7 @@ import * as schema from "../../src/modules/shared/server/db/schema";
 import type { Db } from "../../src/modules/shared/server/db/client";
 import type { moveTicket as Move } from "../../src/modules/ordering/server/move-ticket";
 
-/** TICKET-078: RUN_TICKET_MOVE_DB_TESTS=1 vitest run scripts/__tests__/move-ticket.integration.test.ts */
+/** RUN_TICKET_MOVE_DB_TESTS=1 vitest run scripts/__tests__/move-ticket.integration.test.ts */
 let sql: Sql;
 let database: Db;
 let moveTicket: typeof Move;
@@ -157,7 +157,6 @@ describe.runIf(process.env.RUN_TICKET_MOVE_DB_TESTS === "1")("ticket moves", () 
     >`select reason from station_order_events where station_order_id = ${food}`;
     expect(event?.reason).toBe("Guest left");
     expect(await statusOf(orderId)).toBe("received");
-    // The kitchen can't touch the bar's ticket.
     expect(
       await moveTicket(database, kitchen, {
         stationOrderId: drink ?? "",
@@ -165,7 +164,6 @@ describe.runIf(process.env.RUN_TICKET_MOVE_DB_TESTS === "1")("ticket moves", () 
         to: "served",
       }),
     ).toEqual({ status: "not_found" });
-    // The database refuses a cancel with no reason even if code tried one.
     await expect(
       sql`insert into station_order_events(station_order_id, from_status, to_status) values (${food}, 'received', 'cancelled')`,
     ).rejects.toMatchObject({ code: "23514" });

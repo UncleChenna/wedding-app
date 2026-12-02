@@ -9,10 +9,11 @@ test("admin sign-in rejects unlisted addresses accessibly @smoke", async ({ page
   await page.goto("/admin/sign-in");
   await page.getByLabel("Email address").fill("not-invited@example.test");
   await page.getByRole("button", { name: "Send code", exact: true }).click();
-  await expect(page.getByRole("status", { name: "Account status" })).toContainText(
-    "isn’t on the wedding admin list",
-  );
-  await expect(page.getByRole("status", { name: "Account status" })).toBeFocused();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "isn’t on the wedding admin list" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeFocused();
+  await expect(page.getByLabel("Email address")).toHaveValue("not-invited@example.test");
   await expect(page.getByLabel("Sign-in code")).toHaveCount(0);
   for (const theme of listThemes()) {
     await applyTheme(page, theme);
@@ -32,7 +33,7 @@ for (const route of ["/admin/sign-in", "/admin/sign-out"]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
-        for (const control of await page.locator("button, input:not([type=hidden])").all()) {
+        for (const control of await page.locator("button:visible, input:visible").all()) {
           const box = await control.boundingBox();
           expect(box?.height).toBeGreaterThanOrEqual(44);
         }
@@ -95,14 +96,10 @@ test("local email OTP creates only httpOnly session cookies and signs out", asyn
   const invalid = String((Number(code[0]) + 1) % 10) + code.slice(1);
   await page.getByLabel("Sign-in code").fill(invalid);
   await page.getByRole("button", { name: "Verify code" }).click();
-  await expect(page.getByRole("status", { name: "Account status" })).toContainText(
-    "couldn’t be verified",
-  );
+  await expect(page.getByRole("dialog").getByText("couldn’t be verified")).toBeVisible();
   await page.getByLabel("Sign-in code").fill(code);
   await page.getByRole("button", { name: "Verify code" }).click();
-  await expect(page.getByRole("status", { name: "Account status" })).toHaveText(
-    "You’re signed in.",
-  );
+  await expect(page.getByRole("heading", { name: "You’re signed in", exact: true })).toBeVisible();
   const cookies = (await context.cookies()).filter(
     (cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("auth-token"),
   );
@@ -119,9 +116,7 @@ test("local email OTP creates only httpOnly session cookies and signs out", asyn
   expect(replay.ok()).toBe(false);
   await page.getByRole("link", { name: "Sign out", exact: true }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page.getByRole("status", { name: "Account status" })).toHaveText(
-    "You’re signed out on this device.",
-  );
+  await expect(page.getByRole("heading", { name: "You’re signed out", exact: true })).toBeVisible();
   expect((await context.cookies()).filter((cookie) => cookie.name.includes("auth-token"))).toEqual(
     [],
   );
@@ -131,7 +126,6 @@ for (const fontDelay of [0, 500]) {
   test(`admin sign-in loads without layout shifts with ${fontDelay}ms font delay @smoke`, async ({
     page,
   }) => {
-    // Preserve normal loading as well as explicitly exercising a cold font swap.
     if (fontDelay) {
       await page.route("**/*.woff2", async (route) => {
         await new Promise((resolve) => setTimeout(resolve, fontDelay));
@@ -175,7 +169,7 @@ for (const fontDelay of [0, 500]) {
       );
     });
     expect(fallbackFaces).toEqual([["loaded"], ["loaded"], ["loaded"], ["loaded"]]);
-    // Let the observer receive the final paint before user input can exclude a shift.
+    // Let the observer see the final paint before input can exclude a shift.
     await page.evaluate(
       () =>
         new Promise<void>((resolve) =>

@@ -4,7 +4,7 @@ import { inArray } from "drizzle-orm";
 import { loadTheme } from "../lib/load-theme";
 import { getStoredActiveThemes } from "./active-themes";
 
-/** Internal read; the admin page must authorize before invoking it. */
+/** The admin page authorizes first. */
 export async function loadThemeEditorData() {
   const active = await getStoredActiveThemes();
   const rows = await db

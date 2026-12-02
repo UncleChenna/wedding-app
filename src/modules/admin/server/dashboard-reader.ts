@@ -11,10 +11,8 @@ import {
 import { dashboardSnapshotSchema } from "../lib/dashboard";
 
 /**
- * One statement gives all totals the same PostgreSQL snapshot. Count guest orders
- * once even when split between kitchen and bar. Historical childless orders fall
- * back to their parent status; current station states override stale parent state.
- * Authorization belongs to the caller. No personal columns leave this query.
+ * One statement so all totals share a snapshot. Split orders count once; station state
+ * overrides stale parent state. Caller authorizes; no personal columns leave this query.
  */
 export async function readDashboard(database: Pick<Db, "execute"> = db) {
   const rows = await database.execute(sql`

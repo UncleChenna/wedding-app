@@ -19,10 +19,7 @@ const text = () =>
       .trim(),
   );
 
-/**
- * A menu item as the admin form submits it. Every order is routed by station, so an item without
- * one is refused here rather than failing at the database (TICKET-095).
- */
+/** A menu item as submitted. Items without a station are refused here, not at the database. */
 export const menuItemInputSchema = z.strictObject({
   name: text().pipe(
     z.string().min(1, "Give the item a name.").max(80, "Keep the name to 80 characters."),
@@ -68,7 +65,7 @@ export type MenuFormState =
       values?: Partial<Record<keyof MenuItemInput, string>>;
     };
 
-/** Reads the admin form into the schema; unknown fields are ignored, missing ones fail validation. */
+/** Reads the form; unknown fields are ignored, missing ones fail. */
 export function parseMenuItemForm(form: FormData) {
   const field = (name: string) => {
     const value = form.get(name);
@@ -125,7 +122,7 @@ const FORM_FIELDS = [
   "dietaryTags",
 ] as const;
 
-/** The raw strings a rejected form submitted, bounded so a response can't echo a huge payload. */
+/** Raw strings from a rejected form, bounded. */
 export function submittedValues(form: FormData): Partial<Record<keyof MenuItemInput, string>> {
   const values: Partial<Record<keyof MenuItemInput, string>> = {};
   for (const field of FORM_FIELDS) {

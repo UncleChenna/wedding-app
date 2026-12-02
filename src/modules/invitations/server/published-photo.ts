@@ -5,7 +5,7 @@ import { db } from "@/modules/shared/server/db/client";
 import { readPublishedInvitationPhoto } from "@/modules/shared/server/invitation-design";
 import { createLogger } from "@/modules/shared/lib/logger";
 
-/** Explicitly published couple artwork is public; arbitrary uploads remain admin-only. */
+/** Published couple artwork is public; other uploads stay admin-only. */
 export async function publishedPhotoResponse(id: string) {
   const headers = {
     "Cache-Control": "public, max-age=300, must-revalidate",

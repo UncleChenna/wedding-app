@@ -7,8 +7,7 @@ import { applyTheme } from "./support/theme";
 import { scanA11y } from "./support/axe";
 import { localBudgetIdentity } from "./support/local-budget-identity";
 
-// This suite deliberately fills this isolated app's local network bucket. Run serially,
-// alone, with RUN_RATE_LIMIT_BROWSER_TESTS=1; preserve any pre-existing counter exactly.
+// Fills the local rate-limit bucket: run serially and alone with RUN_RATE_LIMIT_BROWSER_TESTS=1.
 const identity = localBudgetIdentity();
 type Counter = { scope: string; used: number; expires_at: Date };
 let db: Sql;

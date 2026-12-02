@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Sample rules only. Production allowances and menus must come from the invitation. */
+/** Sample rules only. */
 export const SAMPLE_COMPANION_LIMIT = 2;
 export const SAMPLE_MEALS = [
   { value: "chicken", label: "Roast chicken" },

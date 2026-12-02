@@ -3,11 +3,8 @@ import type { OrderResult } from "./order";
 type Usage = { open: number; sinceLast: number | null };
 type TableLimits = { orderCooldownSeconds: number; maxOpenOrdersPerTable: number };
 
-/** Pure policy only. The server must read database time and usage after locking the table. */
-/**
- * A table's limits for one new order. Staff entering an order for a table (TICKET-079) skip the
- * cooldown, which only slows repeat taps from a guest's phone, but not the open-order limit.
- */
+/** Pure policy. The server reads DB time and usage after locking the table. */
+/** Staff-entered orders skip the cooldown but not the open-order limit. */
 export function rejectTableUsage(
   usage: Usage | undefined,
   limits: TableLimits,

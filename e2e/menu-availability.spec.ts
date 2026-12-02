@@ -24,14 +24,13 @@ test.describe("live menu availability", () => {
     expect(meta.path).toBe(process.cwd());
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2 });
-    // Ordering is closed by default (TICKET-080); these tests need it open.
+    // Ordering is closed by default.
     restoreOrdering = await setOrderingOpen(db, true);
     table = randomInt(100000, 900000);
     const [row] = await db<
       { id: string }[]
     >`insert into tables(number,name,capacity) values(${table},${tag},4) returning id`;
     tableId = row?.id;
-    // Sort first so the fixtures are visible without scrolling past the seeded menu.
     for (const [name, category, station] of [
       [meal, "meal", "kitchen"],
       [drink, "soft_drink", "bar"],

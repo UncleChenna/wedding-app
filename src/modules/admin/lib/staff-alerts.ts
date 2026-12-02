@@ -1,12 +1,9 @@
 import { z } from "zod";
 
-/** The venue is in Nigeria (Africa/Lagos), so a local number like 0803 123 4567 means +234. */
+/** The venue is in Nigeria, so 0803 123 4567 means +234. */
 export const DEFAULT_COUNTRY_CODE = "234";
 
-/**
- * Normalises a typed WhatsApp number to E.164, or returns null when it can't be one. Spaces,
- * dashes, dots and brackets are ignored; `00` is read as `+`; a leading `0` is a local number.
- */
+/** Normalises a WhatsApp number to E.164, or null. Ignores spaces and punctuation; `00` means `+`. */
 export function normalizeWhatsAppNumber(
   input: string,
   countryCode: string = DEFAULT_COUNTRY_CODE,

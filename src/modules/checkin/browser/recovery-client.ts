@@ -68,8 +68,7 @@ export async function applyRecoveryReceipt(token: string): Promise<number> {
       groups.set(key, group);
       count++;
     }
-    // Validate every identity before any journal write. Each actor transaction is
-    // durable; interruption leaves the remaining actors available for safe retry.
+    // Validate every identity before writing; each actor commits separately, so retry is safe.
     for (const group of groups.values()) {
       if (!(await store.acknowledge(group.actor, group.acks, crypto.randomUUID())))
         throw new Error("Acknowledgement could not be stored");

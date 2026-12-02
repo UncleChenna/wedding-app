@@ -5,9 +5,8 @@ import { staff } from "@/modules/shared/server/db/schema";
 import type { Station } from "../lib/stations";
 
 /**
- * Who receives a station's order alerts (PRD ORD-9, TICKET-086): staff working that station who
- * opted in, have a WhatsApp number, and still have access. The sender (TICKET-085) calls this
- * per batch, so an opt-out or removed access applies to the next message.
+ * Opted-in staff of the station with a WhatsApp number and current access. Queried per batch,
+ * so changes apply to the next message.
  */
 export function alertRecipients(database: Pick<Db, "select">, station: Station) {
   return database

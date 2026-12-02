@@ -5,7 +5,7 @@ import { readPublicEventDetails } from "./read-public-event-details";
 
 const log = logger.child({ module: "invitations" });
 
-/** Bounded public display lookup; private actions retain their strict settings reader. */
+/** Bounded public lookup; private actions use the strict reader. */
 export async function getPublicEventDetails() {
   return readPublicEventDetails(
     async () => {

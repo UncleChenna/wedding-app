@@ -27,12 +27,11 @@ test.describe("order submission on a flaky network", () => {
       const meta = JSON.parse(readFileSync(".harness/worktree.json", "utf8")) as { path: string };
       expect(meta.path).toBe(process.cwd());
     } else {
-      // Hosted CI uses its disposable loopback PostgreSQL service, not a managed worktree.
       expect(process.env.CI).toBeTruthy();
     }
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2 });
-    // Ordering is closed by default (TICKET-080); these tests need it open.
+    // Ordering is closed by default.
     restoreOrdering = await setOrderingOpen(db, true);
     for (const [name, category, station] of [
       [meal, "meal", "kitchen"],
@@ -46,7 +45,7 @@ test.describe("order submission on a flaky network", () => {
       itemIds.push(item.id);
     }
   });
-  // A fresh table per test: the table cooldown (TICKET-073) would otherwise refuse the next test's order.
+  // A fresh table per test avoids the cooldown.
   test.beforeEach(async () => {
     table = randomInt(100000, 900000);
     const [row] = await db<
@@ -146,7 +145,6 @@ test.describe("order submission on a flaky network", () => {
 
   test("three lost responses still create exactly one order", async ({ page }) => {
     let calls = 0;
-    // The server receives and commits each attempt, then the network drops its answer.
     await page.route("**/api/orders", async (route) => {
       calls++;
       if (calls <= 3) {
@@ -175,10 +173,8 @@ test.describe("order submission on a flaky network", () => {
       { notes: string | null; items: number; stations: number }[]
     >`select o.notes, (select count(*)::int from order_items i where i.order_id = o.id) as items, (select count(*)::int from station_orders s where s.order_id = o.id) as stations from orders o where o.table_id = ${tableId ?? ""} order by o.created_at desc limit 1`;
     expect(stored).toEqual({ notes: "No pepper, <b>please</b>", items: 2, stations: 2 });
-    // One confirmation, grouped the way the kitchen and bar will each receive it.
     await expect(page.getByRole("list", { name: "From the kitchen" })).toContainText(meal);
     await expect(page.getByRole("list", { name: "From the bar" })).toContainText(drink);
-    // Plain text: the note renders as typed, never as markup.
     await expect(page.getByText("Your note: No pepper, <b>please</b>")).toBeVisible();
 
     for (const theme of themes)
@@ -264,7 +260,6 @@ test.describe("order submission on a flaky network", () => {
     await openMenu(page);
     await page.getByRole("button", { name: "Increase " + meal + " quantity" }).click();
     await page.getByRole("button", { name: "Increase " + drink + " quantity" }).click();
-    // Stop live updates so the page still thinks the meal is available when it sends.
     await page.route("**/api/menu/availability", (route) => route.abort());
     await db`update menu_items set is_available = false where name = ${meal}`;
     try {
@@ -309,7 +304,6 @@ test.describe("order submission on a flaky network", () => {
     expect(seconds).toBeGreaterThan(0);
     expect(seconds).toBeLessThanOrEqual(30);
     expect(await orderCount()).toBe(before);
-    // The guest's choice is kept so they can simply send again once the wait is over.
     await expect(page.getByLabel(drink + " quantity", { exact: true })).toHaveValue("1");
 
     for (const theme of themes)

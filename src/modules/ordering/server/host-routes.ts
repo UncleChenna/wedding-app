@@ -28,7 +28,7 @@ async function liveHost(): Promise<HostActor | null> {
   return current ? { staffId: current.identity.staffId, deviceId: current.device.id } : null;
 }
 
-/** GET /api/host/board: the signed-in host's tables and their open orders. */
+/** GET /api/host/board */
 export async function hostBoardResponse(deps: {
   authorize: Authorize;
   load: (staffId: string) => Promise<HostBoard>;
@@ -50,7 +50,7 @@ const refused = {
   not_found: { code: 404, error: "That order isn't on your tables." },
 } as const;
 
-/** POST /api/host/tickets: mark one of the host's tickets served. */
+/** POST /api/host/tickets: mark a ticket served. */
 export async function hostServeResponse(
   request: Request,
   deps: {

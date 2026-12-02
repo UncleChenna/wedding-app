@@ -38,7 +38,7 @@ test("positive table selection, menu and order receipt have no guest quality err
     ).toBeVisible();
     await expect(page.getByText("Received", { exact: true })).toBeVisible();
   } finally {
-    // Keep synthetic order evidence and its FK targets; only remove this fixture's settings.
+    // Keep order evidence; only remove this fixture's settings.
     await db`delete from event_settings where id=1 and venue=${venue}`;
     await db.end();
   }

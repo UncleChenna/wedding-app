@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import "server-only";
 
 import { and, asc, eq } from "drizzle-orm";
@@ -10,7 +11,7 @@ import type { StoredPass } from "../lib/pass-eligibility";
 
 type PassDb = Pick<Db, "select">;
 
-/** Current state for one signed pass; reads no contact details, notes or dietary data. */
+/** No contact, note or dietary data. */
 export async function findStoredPass(
   db: PassDb,
   invitationId: unknown,
@@ -21,7 +22,7 @@ export async function findStoredPass(
     .select({
       status: invitations.status,
       tokenVersion: invitations.tokenVersion,
-      householdName: invitations.householdName,
+      householdName: sql<null>`null`,
       tableNumber: tables.number,
       attending: rsvps.attending,
       countAttending: rsvps.countAttending,

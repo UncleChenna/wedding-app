@@ -10,7 +10,7 @@ export type ScannerMessage =
   | "RECORD_OFFLINE_ATTEMPT"
   | "SYNC_OFFLINE_QUEUE";
 
-/** Bounded, request-local channel; the worker independently validates every request and its active authority. */
+/** Bounded request-local channel; the worker validates every request. */
 export function scannerWorkerMessage(
   type: ScannerMessage,
   session?: string,

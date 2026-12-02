@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Resolve the approved 06:00 venue-local cutoff; unknown settings fail closed. */
+/** 06:00 venue-local cutoff; unknown settings fail closed. */
 export function staffEventExpiry(eventDate: string, timeZone: string | null): Date | null {
   if (!timeZone || !z.iso.date().safeParse(eventDate).success) return null;
   try {

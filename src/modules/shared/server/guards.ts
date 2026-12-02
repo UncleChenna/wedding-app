@@ -7,7 +7,7 @@ import type { StaffSessionIdentity } from "./staff-session";
 
 export type AuthorizedResult<T> = { ok: true; value: T } | { ok: false; message: string };
 
-/** Call inside every privileged staff action/handler, before reading or changing station data. */
+/** Call in every privileged staff action before touching station data. */
 export async function withStaffAccess<T>(
   role: StaffRole,
   operation: (identity: StaffSessionIdentity) => Promise<T>,

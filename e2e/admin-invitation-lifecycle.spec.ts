@@ -39,7 +39,7 @@ test.describe("authenticated invitation lifecycle", () => {
     if (!db) return;
     try {
       if (invitationId) {
-        // Keep audit evidence; deactivate only this test's synthetic invitation.
+        // Keep audit evidence; deactivate only this test's invitation.
         await db`update invitations set status='revoked' where id=${invitationId}`;
       }
     } finally {

@@ -3,7 +3,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
-// Accept earlier 128-bit tokens; new invitations use 256 random bits.
+// Accept older 128-bit tokens; new ones are 256-bit.
 export const invitationTokenSchema = z
   .string()
   .min(22)

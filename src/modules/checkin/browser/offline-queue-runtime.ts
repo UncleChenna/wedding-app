@@ -19,7 +19,7 @@ interface Options {
   origin: string;
 }
 
-/** Worker-only. Caller holds the scanner's origin lock for the entire operation. */
+/** Worker-only. Caller holds the scanner's origin lock. */
 export function createOfflineQueueRuntime(options: Options) {
   const { policy, store } = options;
   const object = (value: unknown): Record<string, unknown> | null =>
@@ -97,7 +97,7 @@ export function createOfflineQueueRuntime(options: Options) {
       const selected = snapshot.invitations.find((row) => row.invitationId === input.invitationId);
       if (selected) identity = { inv: selected.invitationId, ver: selected.tokenVersion };
     }
-    // Signature verification is asynchronous; expiry/replacement must still fail closed.
+    // Verification is async; expiry/replacement must still fail closed.
     const after = await current(input.session);
     if (!after?.actor || !policy.sameActor(after.actor, actor)) return unavailable();
     const invitationId = identity ? identity.inv.toLowerCase() : null;
@@ -108,7 +108,7 @@ export function createOfflineQueueRuntime(options: Options) {
       state.attempts.find((item) => item.event.clientEventId === input.clientEventId) ??
       state.receipts.find((item) => item.attempt.event.clientEventId === input.clientEventId)
         ?.attempt;
-    // A retry keeps the original event time/result, but cannot change its identity/count/method.
+    // A retry keeps the original time/result and can't change identity, count or method.
     if (existing) {
       if (
         existing.rejected ||

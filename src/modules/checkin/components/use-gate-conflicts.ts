@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gateConflictsSchema, type GateConflictsState } from "../lib/gate-conflicts";
-/** Online memory only. A response from a replaced/expired session can never publish. */
+/** In-memory only; a replaced/expired session's response never publishes. */
 export function useGateConflicts(session: string, expiresAt: number) {
   const [view, setView] = useState<{ session: string; value: GateConflictsState }>({
     session,
@@ -10,7 +10,7 @@ export function useGateConflicts(session: string, expiresAt: number) {
   const active = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const refresh = useCallback(async () => {
-    // Supersede older reads rather than publishing an out-of-order conflict list.
+    // Supersede older reads to avoid out-of-order lists.
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;

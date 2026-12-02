@@ -9,7 +9,7 @@ import { Button } from "@/modules/shared/components/ui";
 import { menuAdminCopy, type MenuFormState } from "../lib/menu-item";
 import { deleteMenuItemAction, setAvailabilityAction } from "../server/menu-actions";
 
-/** Sold-out toggle and removal for one item; each gives immediate feedback in its own status line. */
+/** Sold-out toggle and removal for one item. */
 export function MenuItemActions({
   id,
   name,

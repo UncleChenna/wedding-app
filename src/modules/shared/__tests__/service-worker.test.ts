@@ -85,7 +85,7 @@ describe("cachePolicy: the documented strategy table (docs/pwa.md)", () => {
   });
 });
 
-/** Run the exact script /sw.js serves inside a fake worker global. */
+/** Run the real /sw.js script in a fake worker global. */
 interface WorkerOptions {
   /** Status of the network response (206 = partial range response). */
   status?: number;
@@ -118,7 +118,7 @@ function loadWorker(options: WorkerOptions = {}) {
     keys: async () => [...store.keys()],
     delete: vi.fn(async (name: string) => store.delete(name)),
   };
-  // A same-origin browser response has type "basic" (Node's constructed Response is "default").
+  // Browser same-origin responses are "basic"; Node's are "default".
   let online = true;
   const fetchMock = vi.fn(async (input: Request | string) => {
     if (!online) throw new TypeError("Failed to fetch");
@@ -145,7 +145,7 @@ function loadWorker(options: WorkerOptions = {}) {
     URL,
     console,
     structuredClone,
-    // Empty compatible journal; real IDB upgrade behavior lives in queue-upgrade.spec.ts.
+    // Empty journal; real IDB upgrades are tested in queue-upgrade.spec.ts.
     indexedDB: {
       open: () => {
         const request: { result?: unknown; onsuccess?: () => void } = {};
@@ -197,7 +197,7 @@ function fetchEvent(
     method: init.method ?? "GET",
     headers: init.headers,
   });
-  // Node's Request cannot be constructed with mode "navigate"; a browser navigation has it.
+  // Node can't construct a "navigate" Request.
   if (init.mode) Object.defineProperty(request, "mode", { value: init.mode });
   return {
     event: { request, respondWith, waitUntil },
@@ -359,7 +359,6 @@ describe("served worker script", () => {
       const offline = fetchEvent("/i/never-visited", { mode: "navigate" });
       onFetch?.(offline.event);
       expect(await (await offline.settle()).text()).toBe(offlineHtml);
-      // Nothing about the visited pages is stored.
       expect([...(store.get(SW_OFFLINE_CACHE)?.keys() ?? [])]).toEqual([
         `${ORIGIN}${SW_OFFLINE_URL}`,
       ]);

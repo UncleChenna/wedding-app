@@ -4,7 +4,7 @@ import type { Db } from "./db/client";
 import { invitationDesign, invitationPhotos } from "./db/schema";
 import type { InvitationDesignInput } from "../lib/invitation-design";
 
-/** Public wording and selected-photo metadata only; never exposes uploader or unpublished assets. */
+/** Public wording and selected-photo metadata only. */
 export async function readInvitationDesign(database: Pick<Db, "select">) {
   const [row] = await database
     .select({
@@ -24,7 +24,7 @@ export async function readInvitationDesign(database: Pick<Db, "select">) {
   return row ?? null;
 }
 
-/** Admin caller authorizes first. Version checks prevent one editor overwriting another. */
+/** Admin caller authorizes first. Version checks prevent overwrites. */
 export async function saveInvitationDesign(
   database: Pick<Db, "transaction">,
   input: InvitationDesignInput,
@@ -75,7 +75,7 @@ export async function saveInvitationDesign(
   });
 }
 
-/** Serves the selected public asset. Previously published copies may remain in caches. */
+/** Previously published copies may remain cached. */
 export async function readPublishedInvitationPhoto(database: Pick<Db, "select">, id: string) {
   const [row] = await database
     .select({ bytes: invitationPhotos.bytes })

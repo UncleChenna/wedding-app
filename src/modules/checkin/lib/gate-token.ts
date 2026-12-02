@@ -13,14 +13,13 @@ import {
 import { ed25519 } from "@noble/curves/ed25519.js";
 
 /**
- * Gate pass format 1 (ADR 0020): `base64url(JSON payload).base64url(Ed25519 signature)`.
- * The signature covers the ASCII payload segment. This file is shared with scanner devices
- * (TICKET-057), so it uses WebCrypto and never imports Node or server code.
+ * Gate pass format 1 (ADR 0020): `base64url(payload).base64url(Ed25519 signature)`.
+ * Shared with scanners, so WebCrypto only and no Node/server imports.
  */
 
 export const GATE_PASS_VERSION = 1;
 export const GATE_PASS_MAX_LENGTH = 512;
-/** ADR 0020 row 11: reject passes issued more than 10 minutes ahead of the device clock. */
+/** Reject passes issued over 10 minutes ahead of the device clock. */
 export const GATE_PASS_MAX_FUTURE_SKEW_SECONDS = 600;
 
 export const gateKeyIdSchema = string().check(regex(/^[a-z0-9-]{1,32}$/));
@@ -35,7 +34,7 @@ export const gatePassPayloadSchema = strictObject({
 
 export type GatePassPayload = Infer<typeof gatePassPayloadSchema>;
 
-/** A published verification key: raw SPKI DER, base64url-encoded. */
+/** Raw SPKI DER, base64url-encoded. */
 export type GatePublicKey = { kid: string; alg: "Ed25519"; spki: string };
 
 export type GatePassFailure = "malformed" | "unknown-key" | "bad-signature" | "issued-in-future";
@@ -51,7 +50,7 @@ export function encodeBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** Decodes canonical, unpadded base64url only; any other spelling of the same bytes is rejected. */
+/** Canonical unpadded base64url only. */
 export function decodeBase64Url(segment: string): Uint8Array<ArrayBuffer> | null {
   if (!SEGMENT.test(segment) || segment.length % 4 === 1) return null;
   let binary: string;
@@ -111,7 +110,7 @@ export async function verifyGatePass(
 
   const published = keys.find((key) => key.kid === payload.kid);
   const spki = published ? decodeBase64Url(published.spki) : null;
-  // RFC 8410: Ed25519 SPKI contains this fixed algorithm identifier and a 32-byte key.
+  // RFC 8410: fixed Ed25519 SPKI prefix plus a 32-byte key.
   const prefix = [0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00];
   if (
     published?.alg !== "Ed25519" ||
@@ -122,9 +121,7 @@ export async function verifyGatePass(
     return { ok: false, reason: "unknown-key" };
   }
 
-  // RFC 8032 requires 0 <= S < L. Some WebCrypto backends accept noncanonical
-  // S (observed in Linux WebKit), allowing malleable
-  // signatures. Enforce the wire-format bound before either crypto backend.
+  // RFC 8032 requires S < L; some WebCrypto backends don't check, allowing malleable signatures.
   const scalar = signature
     .subarray(32)
     .reduceRight((value, byte) => (value << 8n) | BigInt(byte), 0n);
@@ -140,8 +137,7 @@ export async function verifyGatePass(
       new TextEncoder().encode(signedSegment),
     );
   } catch {
-    // A browser may expose WebCrypto but not Ed25519. Never fall back after a false
-    // verification result; only unavailable/throwing crypto takes this path.
+    // Fall back only when Ed25519 is unavailable, never after a false result.
     try {
       valid = ed25519.verify(
         signature,

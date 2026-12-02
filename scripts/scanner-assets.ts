@@ -43,7 +43,7 @@ const faces = [
   { key: "jost", file: "jost.woff2", weight: "100 900", style: "normal", fallback: "Jost" },
 ] as const;
 
-/** Finalize immutable assets BEFORE Next traces or deployment adapters copy them. */
+/** Finalize assets before Next traces or adapters copy them. */
 export async function generateScannerAssets(root: string): Promise<ScannerAssetManifest> {
   const result = await build({
     absWorkingDir: root,
@@ -95,8 +95,7 @@ export async function generateScannerAssets(root: string): Promise<ScannerAssetM
   const candidates = new Set<string>();
   for (const path of inputs.filter((path) => path.startsWith("src/") && /\.[jt]sx?$/.test(path))) {
     const source = await readFile(join(root, path), "utf8");
-    // Conservative literal candidates: the same static utility strings used by shared components.
-    // Dynamic class assembly is not supported; browser styling checks prove the shipped surface.
+    // Literal class candidates only; dynamic class assembly isn't supported.
     for (const candidate of source.match(/[^\s"'`<>]+/g) ?? []) candidates.add(candidate);
   }
   const globals = join(root, "src/app/globals.css");
@@ -145,7 +144,7 @@ export async function generateScannerAssets(root: string): Promise<ScannerAssetM
   const output = join(root, "public/scanner-assets");
   await mkdir(output, { recursive: true });
   for (const [path, bytes] of files) await writeFile(join(root, "public", path), bytes);
-  // No incomplete manifest is visible if compilation, font reads or asset writes fail.
+  // Never leave an incomplete manifest on failure.
   const temporary = join(output, "manifest.json.tmp");
   await writeFile(temporary, JSON.stringify(manifest, null, 2) + "\n");
   await rename(temporary, join(output, "manifest.json"));

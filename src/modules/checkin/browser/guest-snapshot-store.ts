@@ -7,9 +7,8 @@ export interface SnapshotAuthority {
 type SnapshotState = { generation: string; snapshot: GuestSnapshot | null };
 
 /**
- * Worker-owned private data, separate from admission queues. Callers must first
- * validate the live shell authority under its origin-wide publication lock.
- * Self-contained for embedding the exact implementation in the service worker.
+ * Worker-owned private data, separate from admission queues. Validate shell authority under its
+ * lock first. Self-contained so the worker can embed it.
  */
 export function createGuestSnapshotStore(
   parse: (value: unknown) => GuestSnapshot | null,

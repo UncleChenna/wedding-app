@@ -18,8 +18,7 @@ import { db } from "@/modules/shared/server/db/client";
 import { findGuestInvitation } from "@/modules/invitations/server/repository";
 import { PersonalInvitation } from "@/modules/invitations/components/personal-invitation";
 
-// Personal replies must render as usable HTML even when JavaScript is disabled.
-// This private route intentionally waits for authorization and data rather than streaming a JS-revealed shell.
+// Must work without JavaScript, so wait for data rather than streaming.
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {

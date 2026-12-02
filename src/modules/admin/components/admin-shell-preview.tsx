@@ -1,7 +1,7 @@
 import { appRoutes } from "@/modules/shared/lib/routes";
 import { AdminShell } from "./admin-shell";
 
-/** Sample-data preview of the admin shell for `/dev/admin`; no sign-in, no guest data. */
+/** Sample-data admin shell for `/dev/admin`. */
 export function AdminShellPreview() {
   return (
     <AdminShell eventName="Uchenna & Adaora" currentPath={appRoutes.admin.path}>

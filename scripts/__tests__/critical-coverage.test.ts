@@ -59,8 +59,7 @@ it("the real coverage gate rejects a missed branch and an entirely unimported cr
       join(directory, "critical", "decision.ts"),
       "export function decision(yes: boolean) { if (yes) return 'yes'; return 'no'; }\n",
     );
-    // A heavily covered neighbor keeps aggregate metrics above 95% in both failing cases.
-    // Only per-file enforcement can catch the weak decision/unimported module below.
+    // A well-covered neighbour keeps aggregate metrics high; only per-file checks catch this.
     await writeFile(
       join(directory, "critical", "neighbor.ts"),
       `export function neighbor(n: number) { switch(n) {\n${Array.from({ length: 100 }, (_, n) => `case ${n}: return ${n};`).join("\n")}\ndefault: return -1;\n} }\n`,

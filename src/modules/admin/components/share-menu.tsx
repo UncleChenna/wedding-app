@@ -11,14 +11,16 @@ import { Button, Input, Sheet, useToast } from "@/modules/shared/components/ui";
 const linkStyle =
   "flex min-h-13 min-w-11 items-center rounded-md px-5 py-3 text-lg font-medium text-primary hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/** Preview callers omit tracking; real admin callers provide the authorized row identity. */
+/** Previews omit tracking; admin callers pass the row identity. */
 export function ShareMenu({
   invitation,
   tracking,
   onRecorded,
   purpose = "invitation",
+  triggerLabel,
 }: {
   invitation: ShareInput;
+  triggerLabel?: string;
   tracking?: { invitationId: string; expectedVersion: number };
   onRecorded?: (eventId: string) => void;
   purpose?: "invitation" | "reminder";
@@ -115,7 +117,7 @@ export function ShareMenu({
         copied = true;
       }
     } catch {
-      // Older browsers or denied permissions still get a local selection fallback.
+      // Fall back to selecting the text when the clipboard is unavailable.
     }
     if (!copied && content.current) {
       const previous = document.activeElement;
@@ -155,7 +157,7 @@ export function ShareMenu({
     setBusy(true);
     setError("");
     try {
-      // Keep this call directly in the click handler to preserve user activation.
+      // Call directly in the click handler to keep user activation.
       await navigator.share({
         title: result.links.subject,
         text: invitation.message,
@@ -175,7 +177,7 @@ export function ShareMenu({
   return (
     <>
       <Button size="lg" onClick={begin} disabled={recording} aria-haspopup="dialog">
-        {purpose === "reminder" ? "Share reminder" : "Share invitation"}
+        {triggerLabel ?? (purpose === "reminder" ? "Share reminder" : "Share invitation")}
       </Button>
       {tracking && (
         <div className="space-y-3">

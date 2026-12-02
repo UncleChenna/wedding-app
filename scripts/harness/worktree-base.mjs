@@ -6,9 +6,7 @@ export function worktreeBase(cwd, branch) {
   try {
     git(["show-ref", "--verify", `refs/heads/${branch}`], cwd);
     existingBranch = true;
-  } catch {
-    // A missing branch is expected for a new ticket.
-  }
+  } catch {}
   if (existingBranch) return { existingBranch, baseCommit: git(["rev-parse", branch], cwd) };
   git(["fetch", "origin", "develop"], cwd);
   return { existingBranch, baseCommit: git(["rev-parse", "refs/remotes/origin/develop"], cwd) };

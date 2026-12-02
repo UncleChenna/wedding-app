@@ -19,10 +19,7 @@ export interface RadioGroupProps extends FieldMessageProps {
   disabled?: boolean;
 }
 
-/**
- * Native radios in a fieldset. The invalid state and description sit on the radiogroup:
- * ARIA allows aria-invalid there, not on individual radios.
- */
+/** Native radios in a fieldset. aria-invalid sits on the radiogroup, where ARIA allows it. */
 export function RadioGroup({
   name,
   legend,
@@ -64,8 +61,7 @@ export function RadioGroup({
             {...(value !== undefined
               ? { checked: value === option.value }
               : { defaultChecked: defaultValue === option.value })}
-            // Only attach a handler when one is given, so an uncontrolled group can render from
-            // a Server Component (event handlers cannot cross the server boundary).
+            // Attach a handler only when given, so uncontrolled groups render from Server Components.
             onChange={
               onValueChange ? (event) => onValueChange(event.currentTarget.value) : undefined
             }

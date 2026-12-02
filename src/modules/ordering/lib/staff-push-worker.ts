@@ -1,4 +1,4 @@
-/** Kept as standalone source so the worker never imports server transport dependencies. */
+/** Standalone so the worker never imports server transport code. */
 export const staffPushWorkerSource = String.raw`
 self.addEventListener("push", (event) => {
   let message;

@@ -31,7 +31,7 @@ export type OfflineQueueState = {
   barriers: { actor: OfflineActor; generation: string }[];
 };
 
-/** Self-contained policy embedded verbatim in the worker. No names, tokens or credentials. */
+/** Embedded in the worker. No names, tokens or credentials. */
 export function createOfflineQueuePolicy() {
   const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
   const HEX = /^[a-f0-9]{64}$/;
@@ -154,7 +154,7 @@ export function createOfflineQueuePolicy() {
       if (actors.has(key)) return null;
       actors.add(key);
     }
-    // Every field has been validated; cloning prevents callers aliasing durable input.
+    // Clone so callers can't alias durable input.
     return structuredClone(row) as OfflineQueueState;
   }
   function pendingPeople(state: OfflineQueueState, invitationId: string): number {

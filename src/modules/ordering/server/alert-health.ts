@@ -6,7 +6,7 @@ import type { Station } from "../lib/stations";
 import type { AlertHealth } from "../lib/alert-health";
 import { whatsAppConfig } from "./whatsapp-config";
 
-/** Aggregate only: never exposes message text, staff numbers or guest instructions. */
+/** Aggregate only; no message text, numbers or instructions. */
 export async function readAlertHealth(
   database: Pick<Db, "select">,
   station: Station,
@@ -27,7 +27,7 @@ export async function readAlertHealth(
       lastAcceptedAt: row?.lastAcceptedAt ? new Date(row.lastAcceptedAt).toISOString() : null,
     };
   } catch {
-    // An alert-provider/status failure must never take the working order board down.
+    // Alert failures must never take down the board.
     return { state: "unavailable", lastAcceptedAt: null, failures: 0 };
   }
 }

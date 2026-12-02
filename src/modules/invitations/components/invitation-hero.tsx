@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { stockHeroBlur, type InvitationHeroPhoto } from "../lib/hero-photo";
 
-/** The editor can supply its saved photo metadata without changing the reserved layout. */
+/** Optional saved photo metadata; the layout stays reserved. */
 export function InvitationHero({ photo }: { photo?: InvitationHeroPhoto }) {
   const display = photo ?? {
     src: "/share/couple-placeholder.jpg",

@@ -386,8 +386,7 @@ test("expiry clears private lookups and acknowledged receipts but retains unsync
   expect(await message(page, "RECORD_OFFLINE_ATTEMPT", { input: input() })).toEqual({
     state: "unavailable",
   });
-  // The server fixture grants a renewed valid session, mirroring a fresh authorized sign-in.
-  // Real expired/revoked device recovery is an admin escalation, never automatic credential extension.
+  // Fixture grants a renewed session, like a fresh sign-in.
   expiresAt = Date.now() + 120_000;
   await setup(page);
   expect(await message(page, "SYNC_OFFLINE_QUEUE")).toMatchObject({

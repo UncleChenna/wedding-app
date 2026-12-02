@@ -6,7 +6,7 @@ import { listThemes } from "../src/modules/theming";
 
 const rgb = (hex: string) => `rgb(${hexToRgb(hex).join(", ")})`;
 
-/** The themed QR code (TICKET-170): dark on light in every theme, and it scans as rendered. */
+/** Themed QR: dark on light in every theme, and it scans. */
 test.describe("QR code on /dev/theme @smoke", () => {
   for (const theme of listThemes()) {
     test(`${theme.id}: the rendered QR uses the theme's ink and paper and decodes`, async ({
@@ -26,13 +26,11 @@ test.describe("QR code on /dev/theme @smoke", () => {
       }));
       expect(fills.paper).toBe(rgb(theme.colors["qr-paper"]));
       expect(fills.ink).toBe(rgb(theme.colors["qr-ink"]));
-      // Four quiet-zone modules on each side.
       expect(fills.viewBox).toBe(`0 0 ${fills.modules + 8} ${fills.modules + 8}`);
 
-      // Decode the pixels the browser actually painted, as a phone camera would see them.
       const png = (await qr.screenshot()).toString("base64");
       const image = await page.evaluate(async (data) => {
-        // atob, not fetch: the site's CSP blocks data: URLs in connect-src.
+        // atob, not fetch: CSP blocks data: URLs.
         const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
         const blob = new Blob([bytes], { type: "image/png" });
         const bitmap = await createImageBitmap(blob);

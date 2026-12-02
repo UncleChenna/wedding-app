@@ -2,7 +2,7 @@ import "server-only";
 
 export type BoundedJson = { status: "valid"; value: unknown } | { status: "invalid" | "too-large" };
 
-/** Bound bytes while consuming the stream; Content-Length is only an early rejection hint. */
+/** Bound bytes while reading; Content-Length is only a hint. */
 export async function readBoundedJson(
   request: Request,
   maximumBytes: number,

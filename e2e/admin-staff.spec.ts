@@ -1,3 +1,4 @@
+import { selectDropdown } from "./support/select-dropdown";
 import { randomInt } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import postgres, { type Sql } from "postgres";
@@ -27,7 +28,6 @@ test.describe("admin staff PINs", () => {
     [saved] = await db<
       { event_date: string; time_zone: string | null }[]
     >`select event_date::text, time_zone from event_settings where id = 1`;
-    // A PIN needs a venue time zone and a wedding still ahead.
     await db`insert into event_settings (id, event_date, time_zone) values (1, '2026-12-19', 'Africa/Lagos')
       on conflict (id) do update set event_date = '2026-12-19', time_zone = 'Africa/Lagos'`;
   });
@@ -61,7 +61,7 @@ test.describe("admin staff PINs", () => {
       add.getByText("Choose the gate, the kitchen, the bar or table host."),
     ).toBeVisible();
     await expect(add.getByLabel("Name")).toHaveValue(name);
-    await add.getByLabel("Works at").selectOption("kitchen");
+    await selectDropdown(add.getByLabel("Works at"), "kitchen");
     await add.getByRole("button", { name: "Add a person" }).click();
     await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
     await expect(page.getByText("No PIN yet").first()).toBeVisible();
@@ -92,7 +92,6 @@ test.describe("admin staff PINs", () => {
         await page.screenshot({ path: dir + "/" + width + "-pin.png" });
       }
 
-    // Shown once: a fresh load of the page never brings the PIN back.
     await page.reload();
     await expect(page.getByText(pin, { exact: true })).toHaveCount(0);
     await expect(page.getByText("PIN works until Sun 20 Dec, 06:00")).toBeVisible();
@@ -106,7 +105,7 @@ test.describe("admin staff PINs", () => {
       await expect(device.getByText("You’re signed in.", { exact: true })).toBeVisible();
       await expect(device.getByText("This device is kitchen device.")).toBeVisible();
 
-      // TICKET-064: the device keeps one id across reloads and a fresh sign-in.
+      // The device keeps one id across reloads and sign-ins.
       const devicesFor = () =>
         db<
           { id: string; name: string }[]
@@ -122,7 +121,6 @@ test.describe("admin staff PINs", () => {
       await expect(device.getByText("You’re signed in.", { exact: true })).toBeVisible();
       expect((await devicesFor()).map((row) => row.id)).toEqual([registered?.id]);
 
-      // Renaming shows on the device's next screen.
       const deviceName = "Kitchen tablet " + randomInt(10, 99);
       await page.reload({ timeout: 15_000 });
       const devices = page.getByRole("region", { name: "Devices" });
@@ -178,13 +176,12 @@ test.describe("admin staff PINs", () => {
     const name = tag + " Bisi";
     const add = page.getByRole("region", { name: "Add a person" });
     await add.getByLabel("Name").fill(name);
-    await add.getByLabel("Works at").selectOption("bar");
+    await selectDropdown(add.getByLabel("Works at"), "bar");
     await add.getByRole("button", { name: "Add a person" }).click();
     await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
 
     const save = page.getByRole("button", { name: `Save: ${name}'s alerts` });
     const form = page.locator("form").filter({ has: save });
-    // Opting in with no number is refused, and what was ticked survives.
     await form.getByLabel("Send them order alerts").check();
     await save.click();
     await expect(form.getByText("Please check the number.").first()).toBeVisible();

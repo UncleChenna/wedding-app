@@ -4,10 +4,9 @@ import { readScannerAssets } from "@/modules/checkin/server/scanner-assets";
 
 import { serviceWorkerResponse } from "@/modules/shared/server/service-worker-response";
 
-/** The service worker, served from the root so its scope covers the whole site. */
+/** Served from the root so its scope covers the whole site. */
 export async function GET(request: Request) {
-  // Render per request: a prerendered copy would carry framework cache headers, and the
-  // worker script itself must never be cached (ADR 0014).
+  // Per request: the worker script must never be cached (ADR 0014).
   await connection();
   if (process.env.NODE_ENV === "development") return developmentWorkerResponse();
   const scanner = await readScannerAssets();

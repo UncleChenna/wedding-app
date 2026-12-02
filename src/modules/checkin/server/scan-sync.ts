@@ -4,7 +4,7 @@ import { currentStaffDevice } from "@/modules/shared/server/staff-cookies";
 import { reconcileScanBatch } from "./reconcile-scans";
 import { scanSyncResponse } from "./scan-sync-response";
 
-/** Live staff, device, credential and event-expiry checks run before any scan is stored. */
+/** Staff, device, credential and expiry checks run before storing. */
 export function postScanSync(request: Request) {
   return scanSyncResponse(request, {
     authorize: async () => {

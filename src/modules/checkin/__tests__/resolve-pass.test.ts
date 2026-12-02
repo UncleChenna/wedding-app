@@ -167,8 +167,7 @@ describe("gate pass URLs", () => {
     );
     const url = gatePassUrl("https://uchenna-and-adaora.example.com", token);
     expect(url.length).toBeGreaterThan(250);
-    // A worst-case pass is QR version 12 (65 modules) at level M. Shared qr.test.ts decodes
-    // this exact length in every theme; this guards against the payload silently growing.
+    // Worst case is QR version 12 at level M; guards against the payload growing.
     expect(qrMatrix(url).size).toBeLessThanOrEqual(65);
   });
 });

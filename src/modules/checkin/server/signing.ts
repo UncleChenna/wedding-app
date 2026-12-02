@@ -10,7 +10,7 @@ import {
   type GatePublicKey,
 } from "../lib/gate-token";
 
-/** Key handling and rotation: ADR 0021. Generate a pair with `pnpm gate:keygen`. */
+/** Key handling: ADR 0021. Generate with `pnpm gate:keygen`. */
 
 export type GateSigningKeys = {
   kid: string;
@@ -87,7 +87,7 @@ export function loadGateSigningKeys(
   return { ok: true, value: { kid, privateKey, publicKeys } };
 }
 
-/** Signs a format-1 gate pass. The pass holds identifiers only, never guest details. */
+/** Signs a format-1 pass; identifiers only, no guest details. */
 export function signGatePass(
   pass: { invitationId: string; tokenVersion: number },
   keys: GateSigningKeys,
@@ -104,7 +104,7 @@ export function signGatePass(
   return `${segment}.${signature.toString("base64url")}`;
 }
 
-/** Current signing key first, then retired keys still accepted for verification. */
+/** Current key first, then retired keys still accepted. */
 export function gatePublicKeys(keys: GateSigningKeys): GatePublicKey[] {
   return keys.publicKeys.map(({ kid, alg, spki }) => ({ kid, alg, spki }));
 }

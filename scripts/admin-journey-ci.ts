@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 import { isolatedConfig } from "./harness/core.mjs";
 import { copySupabaseTemplates } from "./harness/supabase-templates.mjs";
 
-/** Only a fresh GitHub-hosted checkout may manufacture an isolated test identity. */
+/** Only a fresh GitHub-hosted checkout may create a test identity. */
 export function prepareAdminJourneyCi(cwd: string, env: Partial<NodeJS.ProcessEnv>) {
   const root = realpathSync(cwd);
   if (
@@ -59,7 +59,7 @@ export function prepareAdminJourneyCi(cwd: string, env: Partial<NodeJS.ProcessEn
   });
 }
 
-/** process.loadEnvFile deliberately preserves existing values; CI needs explicit override. */
+/** loadEnvFile keeps existing values; CI needs an override. */
 export function journeyEnvironment(
   inherited: NodeJS.ProcessEnv,
   generated: Record<string, string | undefined>,
@@ -67,7 +67,7 @@ export function journeyEnvironment(
   return { ...inherited, ...generated };
 }
 
-/** Check both database and Auth targets before any fixture write, even for direct test runs. */
+/** Check database and Auth targets before any fixture write. */
 export function assertAdminJourneyTarget(cwd: string, env: Partial<NodeJS.ProcessEnv>) {
   const root = realpathSync(cwd);
   const identity = z

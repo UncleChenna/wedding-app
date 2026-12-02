@@ -8,7 +8,7 @@ import { getEventSettings } from "@/modules/shared/server/settings";
 import { invitationTokenSchema } from "../lib/token";
 import type { SaveRsvpResult } from "./submit-rsvp";
 
-/** Token capability is checked again inside the transaction; a rendered form is not authorization. */
+/** The token is rechecked inside the transaction. */
 export async function saveRsvp(
   database: Pick<Db, "transaction">,
   token: string,

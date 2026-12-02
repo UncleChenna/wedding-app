@@ -6,7 +6,7 @@ import {
   type Station,
 } from "./realtime-channels";
 
-/** The slice of the Supabase Realtime client this helper uses, so tests can drive it. */
+/** The Realtime client slice this helper uses, so tests can drive it. */
 export type RealtimeClientLike = {
   realtime: { setAuth: (token: string) => Promise<void> | void };
   channel: (topic: string, options: { config: { private: true } }) => RealtimeChannelLike;
@@ -21,7 +21,7 @@ export type RealtimeChannelLike = {
   subscribe: (callback: (status: string) => void) => RealtimeChannelLike;
 };
 
-/** `live`: receiving. `reconnecting`: refetch on a timer until live. `signed-out`: stopped. */
+/** `live`: receiving. `reconnecting`: refetching on a timer. `signed-out`: stopped. */
 export type StationChannelStatus = "connecting" | "live" | "reconnecting" | "signed-out";
 export type TokenResult = { token: RealtimeToken } | { signedOut: true } | { unavailable: true };
 
@@ -45,12 +45,8 @@ export async function fetchStationToken(station: Station): Promise<TokenResult> 
 type Options = {
   station: Station;
   client: RealtimeClientLike;
-  /** Called with each validated notification. */
   onEvent: (event: string, payload: unknown) => void;
-  /**
-   * Refetch the board from its REST endpoint. Called on every (re)subscribe, and on a timer while
-   * live updates are unavailable, so a dropped connection never leaves a gap.
-   */
+  /** Refetch the board. Called on every (re)subscribe and on a timer while live updates are down. */
   onResync: () => void;
   onStatus?: (status: StationChannelStatus) => void;
   fetchToken?: (station: Station) => Promise<TokenResult>;
@@ -59,7 +55,6 @@ type Options = {
 };
 
 const BACKOFF_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
-/** Refresh a token this long before it expires. */
 const REFRESH_EARLY_MS = 60_000;
 
 /** Subscribes a staff screen to its station topic (ADR 0024). Returns `stop`. */
@@ -93,7 +88,7 @@ export function subscribeStation({
     retry = refresh = null;
   };
   const dropChannel = () => {
-    // Clear first: removing a channel fires its CLOSED callback, which must not retry again.
+    // Clear first: removing a channel fires CLOSED, which must not retry.
     const current = channel;
     channel = null;
     if (current) client.removeChannel(current);
@@ -140,18 +135,18 @@ export function subscribeStation({
       .on("broadcast", { event: "*" }, ({ event, payload }) => {
         const schema = events[event];
         if (!schema || typeof payload !== "object" || payload === null) return;
-        // realtime.send adds a message id; the contract covers only our own fields.
+        // realtime.send adds a message id; validate only our fields.
         const fields: Record<string, unknown> = { ...payload };
         delete fields.id;
         if (schema.safeParse(fields).success) onEvent(event, fields);
       })
       .subscribe((status) => {
-        // Ignore a replaced or removed channel's late callbacks.
+        // Ignore late callbacks from a replaced channel.
         if (stopped || channel !== current) return;
         if (status === "SUBSCRIBED") {
           attempt = 0;
           setStatus("live");
-          // Anything written while disconnected (or before this join) arrives through the refetch.
+          // Anything missed arrives through the refetch.
           onResync();
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
           if (refresh !== null) timers.clear(refresh);

@@ -28,7 +28,7 @@ export async function admissionResponse(request: Request, deps: Dependencies): P
     const actor = await deps.authorize();
     if (!actor) return Response.json({ state: "session_expired" }, { status: 403, headers });
     const origin = new URL(request.url).origin;
-    // Cookie authentication alone is insufficient against a same-site hostile origin.
+    // Cookies alone don't stop a hostile same-site origin.
     if (request.headers.get("origin") !== origin)
       return Response.json({ state: "invalid" }, { status: 400, headers });
     const input = await readBoundedJson(request, 8192);

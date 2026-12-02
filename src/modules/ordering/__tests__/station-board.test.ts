@@ -90,7 +90,6 @@ describe("kitchenBoardResponse", () => {
   it("never sends a field outside the contract, and hides errors", async () => {
     const leaky = await kitchenBoardResponse({
       authorize: async () => true,
-      // A buggy query returning an extra column: the contract must stop it.
       load: async () => {
         const extra: unknown = { ...board, tickets: [{ ...ticket(), phone: "+2348031234567" }] };
         return extra as KitchenBoard;

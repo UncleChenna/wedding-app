@@ -24,3 +24,7 @@ tickets
 public/scanner-assets
 
 public/order-assets
+
+# Local caches and browser diagnostics
+.pnpm-store
+.playwright-mcp

@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Follow rendered same-origin links; do not visit every registry item and call that a crawl. */
+/** Follow rendered same-origin links. */
 export async function crawlRoutes(
   page: Page,
   entries: readonly string[],

@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 /**
- * Commit and PR text rules shared by the commit-msg hook and CI.
- * - No AI attribution: no Co-Authored-By trailers for AI agents or bots, no
- *   "Generated with…" lines, no robot emoji signatures.
- * - On a ticket branch (name contains TICKET-NNN) every commit subject starts "TICKET-NNN: ".
+ * Commit and PR text rules for the commit-msg hook and CI: no AI attribution, and on a
+ * ticket branch every subject starts "TICKET-NNN: ".
  */
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -60,7 +58,7 @@ function main() {
     const message = cleanMessage(readFileSync(file, "utf8"));
     problems = [...attributionProblems(message), ...ticketProblems(message, branchName())];
   } else if (mode === "pr") {
-    // CI passes untrusted PR text through environment variables, never through shell interpolation.
+    // Untrusted PR text arrives via env vars, never shell interpolation.
     const title = process.env.PR_TITLE ?? "";
     const body = process.env.PR_BODY ?? "";
     problems = attributionProblems(`${title}\n${body}`);

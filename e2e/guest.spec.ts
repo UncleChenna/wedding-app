@@ -1,3 +1,4 @@
+import { selectDropdown } from "./support/select-dropdown";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import postgres, { type Sql } from "postgres";
@@ -59,10 +60,10 @@ test.describe("real invitation journey", () => {
     await page.getByRole("button", { name: "Count me in", exact: true }).click();
     const party = page.locator('section[aria-labelledby="party-heading"]');
     await expect(party).toBeVisible();
-    await party.getByLabel("Meal choice").selectOption(mealId);
+    await selectDropdown(party.getByLabel("Meal choice"), mealId);
     await party.getByRole("button", { name: "Add tag-along", exact: true }).click();
     await party.getByLabel("Full name").last().fill("Obi Journey");
-    await party.getByLabel("Meal choice").last().selectOption(mealId);
+    await selectDropdown(party.getByLabel("Meal choice").last(), mealId);
     await party.getByRole("button", { name: "Save guest details", exact: true }).click();
     await expect(party.getByRole("status")).toContainText("Your guest details are saved");
     await expect(page.locator("#pass")).toContainText("2 guests");
@@ -98,7 +99,7 @@ test.describe("real invitation journey", () => {
     await page.goto("/");
     await page.goto(path);
     await expect(party.getByLabel("Full name").last()).toHaveValue("Obi Journey");
-    await expect(party.getByLabel("Meal choice").last()).toHaveValue(mealId);
+    await expect(party.getByLabel("Meal choice").last()).toHaveJSProperty("value", mealId);
     await party.getByLabel("Full name").last().fill("Obi Updated");
     await party.getByRole("button", { name: "Save guest details", exact: true }).click();
     await expect(party.getByRole("status")).toContainText("Your guest details are saved");
@@ -108,7 +109,7 @@ test.describe("real invitation journey", () => {
       await db`select to_jsonb(r) as row from rsvps r where invitation_id=${invitationId}`;
     const historyBefore = await db`select id from rsvp_changes where invitation_id=${invitationId}`;
     expect(historyBefore.length).toBeGreaterThanOrEqual(3);
-    // Lock while the browser still holds an editable form, testing the server-side race guard.
+    // Lock while the form is still editable to test the server-side guard.
     await db`update event_settings set rsvp_lock_at=${new Date(Date.now() - 1000)} where id=1 and venue=${venue}`;
     await page.getByRole("button", { name: "I'll be there in spirit", exact: true }).click();
     await expect(page.getByRole("status", { name: "Your reply" })).toHaveText(

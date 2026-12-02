@@ -14,7 +14,7 @@ export type WhatsAppDrainStore = {
   accepted: (ids: readonly string[]) => Promise<void>;
 };
 
-/** A committed claim precedes every external effect. Ambiguous/partial batches never replay. */
+/** Claim before any external effect; ambiguous batches never replay. */
 export async function dispatchWhatsAppAlerts(
   store: WhatsAppDrainStore,
   send: (
@@ -37,7 +37,7 @@ export async function dispatchWhatsAppAlerts(
       }
     }
     if (complete) {
-      // Failure to record acceptance leaves the committed failure marker, never a replayable row.
+      // A failed acceptance record leaves the failure marker, never a replayable row.
       await store.accepted(batch.ids);
       result.sent += batch.ids.length;
     } else result.failed += batch.ids.length;
@@ -63,8 +63,7 @@ export function drainWhatsAppAlerts(database: Db, config: WhatsAppConfig, now = 
             .orderBy(asc(orderAlerts.createdAt), asc(orderAlerts.id))
             .limit(500)
             .for("update", { skipLocked: true });
-          // Claim one message just-in-time, leaving later batches pending. An individual
-          // oversized order is recorded failed without HTTP, never truncated.
+          // Claim one message at a time. Oversized orders are marked failed, never truncated.
           for (const batch of dueBatches(pending, now)) {
             const optedIn = await alertRecipients(tx, batch.station);
             const recipients = [

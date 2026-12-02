@@ -28,7 +28,6 @@ for (const theme of listThemes())
           (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze())
             .violations,
         ).toEqual([]);
-        // Polled: the heading can be replaced while the station's client view settles.
         await expect
           .poll(() =>
             page
@@ -50,7 +49,6 @@ for (const theme of listThemes())
         if (capture)
           await page.screenshot({ path: `${dir}/${route.path.slice(1)}.png`, fullPage: true });
         if (route.path === appRoutes.staff.path) continue;
-        // Single-panel station pages carry their way back in the panel footer.
         await page.getByRole("link", { name: "Staff home" }).focus();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(/\/staff$/);

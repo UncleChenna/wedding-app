@@ -3,29 +3,22 @@ import { logger } from "@/modules/shared/lib/logger";
 import { ALERT_MAX_ATTEMPTS, dueBatches, type PendingAlert } from "../lib/alerts";
 import type { Station } from "../lib/stations";
 
-/**
- * Storage for queued alerts. The durable implementation is a database outbox written in the same
- * transaction as the order (pending migration approval, ADR 0022); tests use `memoryAlertOutbox`.
- */
+/** Queued alert storage: a DB outbox written with the order (ADR 0022); tests use `memoryAlertOutbox`. */
 export interface AlertOutbox {
-  /** Pending alerts, claimed so that two drains running at once never send the same alert. */
+  /** Claimed so concurrent drains never double-send. */
   claimPending(now: Date): Promise<PendingAlert[]>;
   markSent(ids: readonly string[], now: Date): Promise<void>;
-  /** Returns alerts to pending for a later drain, or gives up after `ALERT_MAX_ATTEMPTS`. */
+  /** Back to pending, or give up after `ALERT_MAX_ATTEMPTS`. */
   markFailed(ids: readonly string[], now: Date): Promise<void>;
   release(ids: readonly string[]): Promise<void>;
 }
 
-/** Sends one message to a station's opted-in recipients. TICKET-085 adds the WhatsApp provider. */
+/** Sends one message to a station's opted-in recipients. */
 export type AlertSender = (message: { station: Station; text: string }) => Promise<void>;
 
 export type DrainResult = { sent: number; failed: number; waiting: number };
 
-/**
- * One drain tick: send every batch that is due, leave the rest for the next tick. A failed send
- * is retried later and never reaches the order path; the kitchen and bar boards stay the source
- * of truth.
- */
+/** One drain tick: send due batches, leave the rest. Failed sends retry later; boards stay the source of truth. */
 export async function drainAlerts(
   outbox: AlertOutbox,
   send: AlertSender,
@@ -54,17 +47,14 @@ export async function drainAlerts(
   return result;
 }
 
-/**
- * Used until the WhatsApp provider exists (TICKET-085): records that a batch was due without
- * contacting anyone. It logs counts only, never the message.
- */
+/** Placeholder sender: logs counts only, contacts no one. */
 export const loggingSender: AlertSender = async ({ station, text }) => {
   logger
     .child({ module: "order-alerts" })
     .info("Order alert ready (no provider yet)", { station, lines: text.split("\n").length });
 };
 
-/** Development and test sender: records messages instead of contacting anyone. */
+/** Records messages instead of sending. */
 export function dryRunSender(): AlertSender & { sent: { station: Station; text: string }[] } {
   const sent: { station: Station; text: string }[] = [];
   const send = (async (message: { station: Station; text: string }) => {
@@ -79,7 +69,7 @@ type MemoryRow = PendingAlert & {
   attempts: number;
 };
 
-/** In-memory outbox with the same claim/retry semantics the database outbox must provide. */
+/** Same claim/retry semantics as the database outbox. */
 export function memoryAlertOutbox() {
   const rows: MemoryRow[] = [];
   const find = (ids: readonly string[]) => rows.filter((row) => ids.includes(row.id));

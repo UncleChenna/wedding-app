@@ -18,7 +18,7 @@ const result = spawnSync(
       ...process.env,
       RUN_OFFLINE_SCANNER: "1",
       STAFF_SESSION_SECRET: randomBytes(32).toString("hex"),
-      // Ephemeral verification material; never persisted or printed.
+      // Ephemeral keys; never written or printed.
       GATE_SIGNING_KEY_ID: "offline-scanner-test",
       GATE_SIGNING_PRIVATE_KEY: keys.privateKey
         .export({ type: "pkcs8", format: "der" })

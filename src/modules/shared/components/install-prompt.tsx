@@ -16,7 +16,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Root-mounted capture retains eligibility across client-side navigation. */
+/** Mounted at the root so eligibility survives client navigation. */
 export function InstallPromptRegistration() {
   useEffect(() => {
     if (window.matchMedia("(display-mode: standalone)").matches) return;
@@ -39,7 +39,7 @@ export function InstallPromptRegistration() {
 export function InstallPrompt() {
   const state = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   return (
-    // Reserve the small control row so late browser eligibility cannot shift the pass.
+    // Reserve the row so late eligibility can't shift the pass.
     <div className="mx-auto flex min-h-28 w-full max-w-xl flex-wrap items-center justify-center gap-3 px-6 py-6">
       {state !== "hidden" && (
         <>

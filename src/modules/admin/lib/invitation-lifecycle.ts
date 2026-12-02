@@ -21,7 +21,7 @@ export type LifecyclePlan =
   | { ok: true; status: LifecycleStatus; tokenVersion: number; rotateToken: boolean }
   | { ok: false; code: "conflict" | "already_revoked" | "version_exhausted" };
 
-/** Evaluate against the locked current row, never against the form's claimed state. */
+/** Evaluate against the locked row, never the form's claimed state. */
 export function planInvitationLifecycle(
   current: LifecycleCurrent,
   command: InvitationLifecycleCommand,

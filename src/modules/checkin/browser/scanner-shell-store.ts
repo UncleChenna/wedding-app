@@ -1,4 +1,4 @@
-/** The minimal document is issued by the authorized server, never supplied by a window message. */
+/** The document comes from the authorized server, never a window message. */
 export interface ScannerShellGrant {
   version: 1;
   session: string;
@@ -12,9 +12,8 @@ export interface ScannerShellGrant {
 type ShellState = { generation: string; grant: ScannerShellGrant | null };
 
 /**
- * Separate from guest snapshots and unsynced events. All read/compare/write operations
- * use one IndexedDB transaction, including across simultaneously active workers.
- * Keep the implementation self-contained so the worker can embed this exact code.
+ * Separate from snapshots and unsynced events. Every read/compare/write uses one IDB transaction.
+ * Self-contained so the worker can embed it.
  */
 export function createScannerShellStore(factory: Pick<IDBFactory, "open"> = indexedDB) {
   const fresh = (): ShellState => ({ generation: crypto.randomUUID(), grant: null });
@@ -141,15 +140,14 @@ export function createScannerShellStore(factory: Pick<IDBFactory, "open"> = inde
   }
   return {
     accepts: validGrant,
-    // A newer preparation invalidates older in-flight writes but keeps a usable old copy.
+    // A newer preparation invalidates older writes but keeps a usable copy.
     begin: () =>
       update((state) => {
         state.generation = crypto.randomUUID();
         return state.generation;
       }),
-    // Call only with the fingerprint returned by the independent authorized server request.
-    // Clear a replaced session before downloading assets, but never let an older response
-    // invalidate a newer preparation. A failed same-session refresh can retain its old copy.
+    // Pass only the fingerprint from the authorized server request. Clear a replaced session first;
+    // an older response never invalidates a newer preparation.
     authorize: (generation: string, session: string, expiresAt: number) =>
       update((state) => {
         if (
@@ -164,7 +162,7 @@ export function createScannerShellStore(factory: Pick<IDBFactory, "open"> = inde
           state.grant = null;
           return false;
         }
-        // Discard rather than merely clamp metadata: the old HTML may embed its later deadline.
+        // Discard rather than clamp: the old HTML may embed a later deadline.
         if (state.grant && (state.grant.session !== session || state.grant.expiresAt > expiresAt))
           state.grant = null;
         return true;
@@ -195,7 +193,7 @@ export function createScannerShellStore(factory: Pick<IDBFactory, "open"> = inde
       const saved = await update((state) => {
         if (state.generation !== generation || grant.expiresAt <= Date.now()) return false;
         state.grant = grant;
-        // A preparation token can publish once; retries must authorize a fresh preparation.
+        // A preparation token publishes once.
         state.generation = crypto.randomUUID();
         return true;
       });

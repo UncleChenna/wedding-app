@@ -25,7 +25,6 @@ test.describe("staff PIN journey", () => {
     if (existsSync(".env.local")) process.loadEnvFile(".env.local");
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2 });
-    // Never overwrite another test or a real event's settings.
     await db`insert into event_settings(id,venue,event_date,time_zone) values(1,${venue},'2099-12-19','Etc/UTC')`;
     await db`insert into staff(id,name,role,pin_hash,pin_issued_at,pin_expires_at) values
       (${gateId},'Synthetic gate','gate',${credential("012345")},now() - interval '1 minute','2099-12-20T06:00:00Z'),
@@ -104,7 +103,6 @@ test.describe("staff PIN journey", () => {
     await expect(
       page.getByRole("form", { name: "Staff sign-in" }).getByRole("status"),
     ).toContainText("didn’t match");
-    // A separate browser represents the kitchen device, not the revoked gate phone.
     await context.clearCookies();
     await page.goto("/kitchen");
     await page.getByLabel("Your six-digit PIN").fill("654321");
@@ -133,7 +131,7 @@ test.describe("staff PIN journey", () => {
     devices.add(barDevice);
     expect((await context.request.post("/api/checkin/private")).status()).toBe(403);
     expect((await context.request.post("/api/kitchen/private")).status()).toBe(403);
-    // A valid signed session is not enough after live credentials are revoked.
+    // A valid signed session isn't enough once credentials are revoked.
     await db`update staff set credential_version=credential_version+1 where id=${barId}`;
     await page.reload();
     await expect(page.getByLabel("Your six-digit PIN")).toBeVisible();

@@ -15,7 +15,7 @@ function derive(pin: string, salt: Buffer): Promise<Buffer> {
   });
 }
 
-/** Server-side credential creation; callers must never log the PIN or envelope. */
+/** Never log the PIN or envelope. */
 export async function hashStaffPin(pin: string): Promise<string> {
   if (!PIN.test(pin)) throw new Error("Staff PIN must contain exactly six digits");
   const salt = randomBytes(32);
@@ -23,7 +23,7 @@ export async function hashStaffPin(pin: string): Promise<string> {
   return `${PREFIX}$${salt.toString("hex")}$${digest.toString("hex")}`;
 }
 
-/** Only the supported cost is accepted; stored parameters cannot request unbounded work. */
+/** Only the supported cost; stored parameters can't request unbounded work. */
 export async function verifyStaffPin(pin: string, encoded: string): Promise<boolean> {
   if (!PIN.test(pin)) return false;
   const match = ENVELOPE.exec(encoded);

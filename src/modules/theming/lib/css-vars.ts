@@ -5,11 +5,7 @@ import { COLOR_TOKENS, RADIUS_TOKENS, SHADOW_TOKENS } from "./tokens";
 
 export type CssVars = Record<`--${string}`, string>;
 
-/**
- * Turn a theme into CSS custom properties. Tailwind utilities read these via
- * the mapping in src/app/globals.css, so applying them to any element restyles
- * everything inside it.
- */
+/** Theme as CSS custom properties; applying them to an element restyles everything inside. */
 export function themeToCssVars(theme: Theme): CssVars {
   const vars: CssVars = {};
   for (const token of COLOR_TOKENS) vars[`--t-color-${token}`] = theme.colors[token];
@@ -17,21 +13,21 @@ export function themeToCssVars(theme: Theme): CssVars {
   for (const token of SHADOW_TOKENS) vars[`--t-shadow-${token}`] = theme.shadows[token];
   vars["--t-font-display"] = `var(--font-${theme.fonts.display})`;
   vars["--t-font-body"] = `var(--font-${theme.fonts.body})`;
-  // Reset the optional role too: a nested theme must not inherit a parent script font.
+  // Reset the optional script font so nested themes don't inherit it.
   vars["--t-font-script"] = `var(--font-${theme.fonts.script ?? theme.fonts.display})`;
   if (theme.pattern) {
     vars["--t-pattern-image"] = `url(${JSON.stringify(theme.pattern.src)})`;
     vars["--t-pattern-opacity"] = String(theme.pattern.strength);
     vars["--t-pattern-size"] = theme.pattern.size;
   } else {
-    // Reset rather than omit: a plain theme scoped inside a patterned one must not inherit it.
+    // Reset rather than omit, so nested plain themes don't inherit a pattern.
     vars["--t-pattern-image"] = "none";
     vars["--t-pattern-opacity"] = "0";
   }
   return vars;
 }
 
-/** Inline style for an element that should render in `theme`. */
+/** Inline style for rendering an element in `theme`. */
 export function themeStyle(theme: Theme): CSSProperties {
   return {
     ...themeToCssVars(theme),
@@ -39,7 +35,7 @@ export function themeStyle(theme: Theme): CSSProperties {
   } as CSSProperties;
 }
 
-/** The same variables as a CSS rule body, e.g. for injecting into a test page. */
+/** Variables as a rule body, e.g. for test pages. */
 export function themeToCssText(theme: Theme, selector = ":root"): string {
   const body = Object.entries(themeToCssVars(theme))
     .map(([key, value]) => `${key}: ${value};`)
@@ -47,16 +43,13 @@ export function themeToCssText(theme: Theme, selector = ":root"): string {
   return `${selector} { ${body} color-scheme: ${theme.colorScheme}; }`;
 }
 
-/**
- * The page-root stylesheet: the light theme by default, the dark theme when the device
- * prefers dark. Rendered on the server, so the right theme paints first with no client JS.
- */
+/** Root stylesheet: light by default, dark when preferred. Server-rendered, so no flash. */
 export function activeThemesToCssText(themes: ActiveThemes): string {
   const css = [
     themeToCssText(themes.light, ":root"),
     `@media (prefers-color-scheme: dark) { ${themeToCssText(themes.dark, ":root")} }`,
   ].join("\n");
-  // The text goes inside a <style> element; no theme value may be able to close it.
+  // No theme value may close the <style> element.
   if (css.includes("<")) throw new Error('Theme values must not contain "<".');
   return css;
 }

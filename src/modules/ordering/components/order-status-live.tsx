@@ -11,19 +11,17 @@ import {
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
-// Stable across renders, so the polling effect doesn't restart on every render.
+// Stable so the polling effect doesn't restart.
 const browserFetch: Fetcher = (input, init) => fetch(input, init);
 
 /**
- * Keeps one station's status current on the guest's page (ORD-3). Guests poll their own receipt
- * (ADR 0024: no browser Realtime for guests), every 1.5s while in progress, backing off after a
- * failure or when told to wait, and stopping once everything is served or cancelled.
+ * Keeps one station's status current. Guests poll their receipt (ADR 0024) every 1.5s, backing off
+ * on failure, and stop once everything is served or cancelled.
  */
 export function useOrderStatus(orderId: string, fetcher: Fetcher = browserFetch) {
   const [view, setView] = useState<OrderStatusView | null>(null);
   const [slow, setSlow] = useState(false);
-  // A ref, not an effect dependency: a production build doesn't keep the default fetcher
-  // identical between renders, and a changing dependency restarted polling on every render.
+  // A ref: the default fetcher isn't stable in production builds, which restarted polling every render.
   const fetchRef = useRef(fetcher);
   useEffect(() => {
     fetchRef.current = fetcher;
@@ -67,7 +65,6 @@ export function useOrderStatus(orderId: string, fetcher: Fetcher = browserFetch)
   return { view, slow };
 }
 
-/** The status line under one station's items. */
 export function OrderStatusLine({
   view,
   station,
@@ -94,7 +91,7 @@ export function OrderStatusLine({
   );
 }
 
-/** Polls once per order and hands the result to every station group on the sent screen. */
+/** Polls once per order for every station group. */
 export function LiveOrderStatus({
   orderId,
   fetcher,

@@ -121,7 +121,7 @@ describe("decideAdmission: allowance boundaries", () => {
 });
 
 describe("decideAdmission: property", () => {
-  // Small deterministic PRNG (mulberry32) so failures reproduce from the seed.
+  // Deterministic PRNG (mulberry32) so failures reproduce.
   function random(seed: number) {
     let state = seed >>> 0;
     return () => {

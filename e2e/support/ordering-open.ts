@@ -1,9 +1,6 @@
 import type { Sql } from "postgres";
 
-/**
- * Guest ordering is closed by default (ORD-7, TICKET-080). Tests that show the menu or place
- * orders set it explicitly and put the previous value back afterwards.
- */
+/** Guest ordering is closed by default; set it for the test and restore it afterwards. */
 export async function setOrderingOpen(db: Sql, open: boolean): Promise<() => Promise<void>> {
   const [row] = await db<
     { open: boolean }[]

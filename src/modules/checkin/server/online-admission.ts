@@ -56,7 +56,7 @@ async function replay(
     : { state: "conflict" };
 }
 
-/** Commit one online admission, never a provisional success or a second counter increment. */
+/** Commit one admission; never a provisional success or double increment. */
 export function admitVerifiedPass(
   database: Pick<Db, "transaction">,
   actor: AdmissionActor,
@@ -88,7 +88,7 @@ export function admitVerifiedPass(
       )
       .for("share");
     if (!member || !device) return { state: "session_expired" };
-    // Match existing admission/reconciliation lock order. RSVP and reissue serialize here.
+    // Same lock order as admission/reconciliation; RSVP and reissue serialize here.
     const [invitation] = await tx
       .select({ id: invitations.id })
       .from(invitations)
@@ -113,7 +113,7 @@ export function admitVerifiedPass(
     if (decision.result === "too_many") return { state: "too_many", remaining: decision.remaining };
     if (decision.result === "bad_count") return { state: "invalid" };
     if (decision.result !== "valid") return { state: decision.result };
-    // Recheck after all reads too: a session deadline can pass while waiting on I/O.
+    // Recheck: the session deadline can pass while waiting on I/O.
     if (!(await reauthorize())) return { state: "session_expired" };
     const [inserted] = await tx
       .insert(scanEvents)

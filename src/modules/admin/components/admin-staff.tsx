@@ -12,7 +12,7 @@ import { StaffAlertForm } from "./staff-alert-form";
 import { HostTablesForm } from "./host-tables-form";
 import { alertCopy } from "../lib/staff-alerts";
 
-/** ADM-4: staff PINs for the gate, kitchen, bar and table hosts (TICKET-096, TICKET-082). */
+/** Staff PINs for the gate, kitchen, bar and table hosts. */
 export async function AdminStaff() {
   await requireAdminPageAccess();
   const [members, settings, devices] = await Promise.all([

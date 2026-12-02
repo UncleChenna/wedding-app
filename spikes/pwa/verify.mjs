@@ -54,9 +54,7 @@ try {
         ready = true;
         break;
       }
-    } catch {
-      /* server starting */
-    }
+    } catch {}
     await setTimeout(200);
   }
   assert(ready, "Production server did not start");

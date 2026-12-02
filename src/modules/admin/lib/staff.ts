@@ -33,7 +33,7 @@ export type StaffFormState =
       fieldMessage?: string;
     };
 
-/** A freshly issued PIN lives only in this state, in the admin's browser, until they leave the page. */
+/** A new PIN lives only in this browser state until the admin leaves. */
 export type PinState =
   | { status: "idle" }
   | { status: "issued"; pin: string; name: string; until: string }
@@ -64,7 +64,7 @@ export const staffCopy = {
   empty: "No staff yet. Add the first person below.",
 } as const;
 
-/** Table numbers typed as "3, 4, 7" or "3 4 7" (TICKET-082). Blank clears the host's tables. */
+/** Table numbers as "3, 4, 7" or "3 4 7"; blank clears them. */
 export const hostTablesSchema = z.strictObject({
   id: z.uuid(),
   tables: z

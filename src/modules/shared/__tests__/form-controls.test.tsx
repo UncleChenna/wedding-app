@@ -12,7 +12,7 @@ import {
   Textarea,
 } from "../components/ui";
 
-/** Shared contract: labelled, invalid state flagged, hint and error linked, error announced. */
+/** Labelled, invalid state flagged, hint and error linked and announced. */
 function expectErrorContract(control: HTMLElement, hint: string, error: string) {
   expect(control).toHaveAttribute("aria-invalid", "true");
   expect(control).toHaveAccessibleDescription(`${hint} ${error}`);

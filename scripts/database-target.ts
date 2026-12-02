@@ -9,11 +9,7 @@ const managedIdentity = z.object({
   portBase: z.number().int().min(1024).max(65515),
 });
 
-/**
- * Check the effective URL before creating a database client. This is accidental-target
- * protection, not an authorization boundary: the local metadata is developer-controlled.
- * Primary checkouts and deployment archives may use their configured remote database.
- */
+/** Check the effective URL before creating a client. Guards against accidents, not an auth boundary. */
 export function assertDatabaseTarget(
   databaseUrl: string,
   options: { cwd?: string; localOnly?: boolean } = {},
@@ -35,7 +31,7 @@ export function assertDatabaseTarget(
 
     const identity = managedIdentity.parse(JSON.parse(readFileSync(metadataPath, "utf8")));
     if (realpathSync(identity.path) !== cwd) throw new Error();
-    // Read the exact generated format owned by isolatedConfig, not arbitrary TOML input.
+    // Read only isolatedConfig's generated format.
     const config = readFileSync(
       join(cwd, ".harness/supabase-project/supabase/config.toml"),
       "utf8",
@@ -53,7 +49,7 @@ export function assertDatabaseTarget(
     )
       throw new Error();
   } catch {
-    // Neither URL values nor parse errors may expose credentials.
+    // Never expose credentials in values or errors.
     throw new Error(
       "Database target refused. Managed worktrees require their own local database. " +
         "Check .harness/worktree.json and effective DATABASE_URL; complete pnpm db:start " +

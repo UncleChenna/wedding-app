@@ -3,11 +3,7 @@ import { appRoutes } from "../lib/routes";
 import { RetryButton } from "./retry-button";
 import { Divider } from "./ui";
 
-/**
- * Body of the precached offline page (TICKET-106). It is shown at whatever URL failed to
- * load, so it must stay generic: no guest data, nothing request-specific. The "Try again"
- * action sits at the bottom on phones, within thumb reach.
- */
+/** Precached offline page body, shown at any failed URL, so it stays generic. */
 export function OfflineNotice() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 pt-16 pb-[max(2rem,env(safe-area-inset-bottom))] text-center sm:justify-center sm:pb-16">

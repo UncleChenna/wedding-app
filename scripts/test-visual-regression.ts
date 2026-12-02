@@ -2,11 +2,8 @@ import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
 /**
- * Guest-page visual regression (TICKET-135). Baselines live next to the spec as
- * `*-regression-linux.png` and are only ever made on CI's Linux runner:
- * - A run that had to write a missing baseline fails and lists it; CI uploads the new images as
- *   the `visual-baselines` artifact for review and commit.
- * - Any other run compares against the committed baselines and fails on a difference.
+ * Guest-page visual regression. Baselines (`*-regression-linux.png`) are only made on CI's Linux runner:
+ * a run that writes a missing baseline fails and uploads it as `visual-baselines`; others compare.
  */
 const pair = generateKeyPairSync("ed25519");
 const run = spawnSync(

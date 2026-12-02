@@ -3,10 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { getActiveThemes } from "../src/modules/theming";
 
-/**
- * Optional theme paper texture (TICKET-011): guest pages only, and only in a device colour
- * scheme whose theme has one (TICKET-204).
- */
+/** Optional paper texture: guest pages only, in a colour scheme whose theme has one. */
 test.describe("theme pattern @smoke", () => {
   const themes = getActiveThemes();
 

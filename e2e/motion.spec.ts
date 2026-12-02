@@ -38,7 +38,6 @@ test("motion @smoke uses only opacity/transform with the agreed timings", async 
       for (const property of evidence[0]?.properties ?? [])
         expect(["opacity", "transform"]).toContain(property);
     }
-    // Replay remains immediately operable while signature motion is running.
     await button.press("Enter");
     await expect(showcase).toHaveAttribute("data-replay", "2");
     await expect(button).toBeFocused();

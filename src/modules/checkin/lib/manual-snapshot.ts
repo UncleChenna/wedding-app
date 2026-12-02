@@ -3,7 +3,7 @@ import type { ManualLookupRequest, ManualResponse } from "./manual-checkin";
 import { searchGuestNames } from "./manual-search";
 import { resolveGuestRead } from "./resolve-scan-read";
 
-/** Read-only projection of an authorized worker response; never an admission receipt. */
+/** Read-only projection; never an admission receipt. */
 export function resolveManualSnapshot(
   input: ManualLookupRequest,
   value: unknown,

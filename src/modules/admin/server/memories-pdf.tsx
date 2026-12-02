@@ -4,7 +4,7 @@ import { Document, Font, Page, Text, View, renderToBuffer } from "@react-pdf/ren
 import { FONT_KEYS, type Theme } from "@/modules/theming/lib/schema";
 import { parseMemories } from "../lib/memories";
 
-// Use the same pinned local static font instances as the invitation PDF.
+// Same pinned fonts as the invitation PDF.
 for (const key of FONT_KEYS) {
   Font.register({
     family: key,
@@ -12,11 +12,11 @@ for (const key of FONT_KEYS) {
   });
 }
 
-/** Internal renderer; the download boundary must authorize the admin before querying aggregates. */
+/** The download boundary authorizes first. */
 export async function renderMemoriesPdf(input: unknown, theme: Theme) {
   const data = parseMemories(input);
   const totals = [
-    ["Invited households", data.invitations],
+    ["Invitations", data.invitations],
     ["Accepted invitations", data.repliedYes],
     ["Declined invitations", data.repliedNo],
     ["Expected guests", data.attending],
@@ -80,7 +80,7 @@ export async function renderMemoriesPdf(input: unknown, theme: Theme) {
             height: 16,
           }}
           render={(page) => {
-            // The layout supplies the total only on its final pagination pass.
+            // The total is only known on the final pagination pass.
             const total = "totalPages" in page ? page.totalPages : undefined;
             return (
               <Text style={{ fontSize: 10, lineHeight: 1.2, textAlign: "center" }}>

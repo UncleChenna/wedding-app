@@ -5,7 +5,7 @@ import { db } from "@/modules/shared/server/db/client";
 import { requestRateLimit } from "@/modules/shared/server/request-rate-limit";
 import { requestBudgetResponse } from "@/modules/shared/server/request-budget-gate";
 
-/** A guest's own order status, by its unguessable receipt (TICKET-075). */
+/** A guest's order status, by its unguessable receipt. */
 export async function GET(
   request: Request,
   { params }: RouteContext<"/api/orders/[orderId]/status">,

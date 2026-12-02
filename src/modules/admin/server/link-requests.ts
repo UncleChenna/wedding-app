@@ -7,7 +7,7 @@ import { lostLinkRequestSchema, matchLostLinkRequest } from "@/modules/invitatio
 import { requireAdminPageAccess } from "./current-admin-access";
 import { getSharingInvitations } from "./sharing-invitations";
 
-/** Contact data and bearer links must never be loaded before live admin authorization. */
+/** Authorize before loading contacts or links. */
 export async function getLinkRequests(rawPage: unknown = "1") {
   await requireAdminPageAccess();
   const parsed = z.coerce.number().int().min(1).max(100000).safeParse(rawPage);

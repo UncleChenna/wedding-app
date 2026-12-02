@@ -12,8 +12,7 @@ type Font = {
   unitsPerEm: number;
   layout(text: string): { glyphs: Glyph[]; positions: Position[] };
 };
-// Next already ships this parser for next/font. Keep its version-sensitive API isolated here:
-// actual-font raster tests must pass when upgrading Next. No remote font fallback is allowed.
+// Uses Next's bundled font parser. Its API is version-sensitive: re-run the raster tests on upgrades.
 const bundledFontkit = createRequire(import.meta.url)(
   "next/dist/compiled/@next/font/dist/fontkit",
 ) as { default: (bytes: Buffer) => Font };
@@ -28,7 +27,7 @@ function width(font: Font, text: string, size: number) {
 function lines(font: Font, text: string, size: number): string[] {
   const result: string[] = [];
   let line = "";
-  // Wrap by grapheme as well as whitespace, including a single very long guest name.
+  // Wrap by grapheme too, for one very long name.
   for (const { segment } of new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text)) {
     if (line && width(font, line + segment, size) > 936) {
       const space = line.lastIndexOf(" ");
@@ -132,7 +131,7 @@ export async function renderPassImage(data: PassImageData, theme: Theme) {
     content +
     "</svg>";
   const rendered = new ImageResponse(
-    // Rasterization of local vector paths only: no guest text reaches dynamic font lookup.
+    // Local vector paths only: no guest text reaches font lookup.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={"data:image/svg+xml;base64," + Buffer.from(svg).toString("base64")}
@@ -142,7 +141,7 @@ export async function renderPassImage(data: PassImageData, theme: Theme) {
     />,
     { width: 1080, height },
   );
-  // Materialize the stream here so rendering errors can become a friendly, private response.
+  // Materialize here so render errors become a friendly response.
   const bytes = await rendered.arrayBuffer();
   return new Response(bytes, {
     headers: {

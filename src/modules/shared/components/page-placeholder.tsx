@@ -9,14 +9,14 @@ export interface PagePlaceholderProps {
   title: ReactNode;
   description: ReactNode;
   children?: ReactNode;
-  /** `null` hides the back link when the page supplies its own way out. */
+  /** `null` hides the back link. */
   backTo?: { path: Route; label: string } | null;
   className?: string;
-  /** `staff` for staff screens: a plain divider instead of the guest ornament. */
+  /** `staff`: plain divider instead of the ornament. */
   variant?: "guest" | "staff";
 }
 
-/** A centred single-message page (staff station sign-in, not found), built on CenteredPanel. */
+/** A centred single-message page built on CenteredPanel. */
 export function PagePlaceholder({
   eyebrow,
   title,

@@ -3,16 +3,12 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export interface ActionBarProps extends HTMLAttributes<HTMLDivElement> {
-  /** One short sentence about the current state, e.g. "2 menu items selected." Announced politely. */
+  /** One short status sentence, announced politely. */
   status?: ReactNode;
-  /**
-   * Keep the actions in thumb reach at the bottom of a phone screen while a long step scrolls
-   * beneath (design principles §6). From `md` up it is an ordinary row. Bleeds into a `px-6` gutter.
-   */
+  /** Sticky at the bottom on phones, a plain row from `md`. Bleeds into a `px-6` gutter. */
   sticky?: boolean;
 }
 
-/** A step's main actions, with an optional status line above them. */
 export function ActionBar({
   status,
   sticky = true,

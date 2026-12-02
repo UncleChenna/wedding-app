@@ -41,7 +41,7 @@ export async function invitationPdfResponse(
       },
     });
   } catch {
-    // Neither the credential nor private guest data is logged.
+    // Never log the credential or guest data.
     logger.child({ module: "invitations" }).error("Invitation PDF could not be rendered");
     return new Response("We couldn't prepare your PDF. Please try again shortly.", {
       status: 503,

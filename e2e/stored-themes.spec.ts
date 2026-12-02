@@ -33,7 +33,6 @@ test("stored theme pairs reach initial HTML and all device sizes", async ({
     ]) {
       await sql`update event_settings set active_theme_id = ${ids.light}, active_dark_theme_id = ${ids.dark} where id = 1`;
       const themes = resolveActiveThemes(ids);
-      // Direct SQL intentionally uses the documented 30-second revalidation path.
       await expect
         .poll(
           async () =>

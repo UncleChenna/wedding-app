@@ -13,8 +13,7 @@ const menuName = `Ọgbọnọ · Crème brûlée ${menuId.slice(0, 8)}`;
 let db: Sql;
 let restoreOrdering: (() => Promise<void>) | undefined;
 
-// A fresh context retains normal HTTP caching within the visit and enables the
-// worker. Include worker installation traffic rather than hiding it with mocks.
+// Fresh context with normal caching; worker install traffic is included.
 test.describe("order first-visit transfer budget", () => {
   test.skip(process.env.RUN_ORDER_PERFORMANCE !== "1", "Needs an isolated migrated database");
   test.beforeAll(async () => {
@@ -72,7 +71,7 @@ test.describe("order first-visit transfer budget", () => {
                 (async () => {
                   const response = await request.response();
                   const sizes = await request.sizes();
-                  // Cached body size can be -headers; the sum correctly records zero.
+                  // Cached body size can be negative; summing records zero.
                   return {
                     bytes: sizes.responseBodySize + sizes.responseHeadersSize,
                     status: response?.status(),
@@ -170,7 +169,6 @@ test.describe("order first-visit transfer budget", () => {
           expect(total).toBeGreaterThanOrEqual(browserReported);
           expect(total).toBeLessThanOrEqual(200_000);
         } finally {
-          // Release proxy sockets even if Chromium context cleanup fails.
           try {
             await context.close();
           } finally {

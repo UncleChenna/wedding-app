@@ -40,7 +40,7 @@ for (const fallback of [false, true]) {
       "BEGIN PRIVATE KEY",
     ])
       expect(output.text).not.toContain(forbidden);
-    // A secure loopback origin permits native WebCrypto and CacheStorage, without an app/database.
+    // Secure loopback origin enables WebCrypto and CacheStorage.
     await page.route("http://localhost:32919/**", async (route) =>
       route.fulfill({
         contentType: "text/html",
@@ -97,7 +97,6 @@ for (const fallback of [false, true]) {
       ),
       contentType: "application/json",
     });
-    // Verify the exact cacheable artifact, not just a source-code import rule.
     const cached = await page.evaluate(async (code) => {
       const cache = await caches.open("public-verifier-test");
       await cache.put("/verifier.js", new Response(code));

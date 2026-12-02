@@ -21,7 +21,7 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 export type GateActor = { staffId: string; deviceId: string };
 
-/** The staff member or device lost gate access part-way through a batch. */
+/** Gate access was lost mid-batch. */
 class ActorRevoked extends Error {}
 
 type StoredEvent = {
@@ -40,11 +40,8 @@ type StoredEvent = {
 };
 
 /**
- * Merges a device's offline scans into canonical admissions (TICKET-173).
- *
- * Each event commits in its own transaction, so an acknowledgement always means the scan is
- * stored, and one failing event never discards the others. Events are applied in upload order.
- * A failed or unauthorized event is answered `retry`, never acknowledged, so the device keeps it.
+ * Merges a device's offline scans into admissions, in upload order. Each event commits separately,
+ * so an ack means stored; failed or unauthorized events get `retry`.
  */
 export async function reconcileScanBatch(
   database: Pick<Db, "transaction">,
@@ -77,7 +74,7 @@ async function reconcileOne(
   reauthorize: () => Promise<boolean>,
   recovery = false,
 ): Promise<ScanEventAck> {
-  // Access is rechecked per event, so a revocation stops the rest of an in-flight batch.
+  // Rechecked per event so a revocation stops the batch.
   const [member] = await tx
     .select({ id: staff.id })
     .from(staff)
@@ -105,8 +102,7 @@ async function reconcileOne(
   const replay = await findReplay(tx, actor, event);
   if (replay) return replay;
 
-  // Lock the invitation first, the same order the admission triggers use, so concurrent
-  // uploads for one party are applied one at a time against the current count.
+  // Lock the invitation first (trigger lock order) so a party's uploads apply one at a time.
   const [invitation] = event.invitationId
     ? await tx
         .select({
@@ -143,13 +139,13 @@ async function reconcileOne(
     admittedSoFar: counter?.admitted ?? 0,
   });
 
-  // A lock wait can cross session/PIN expiry; recheck immediately before the append.
+  // A lock wait can cross expiry; recheck before appending.
   if (!(await reauthorize())) throw new ActorRevoked();
   const inserted = await tx
     .insert(scanEvents)
     .values({
       clientEventId: event.clientEventId,
-      // An unknown invitation is stored as unmatched evidence rather than refused.
+      // Unknown invitations are stored as unmatched evidence.
       invitationId: invitation?.id ?? null,
       staffId: actor.staffId,
       deviceId: actor.deviceId,
@@ -166,7 +162,7 @@ async function reconcileOne(
     .onConflictDoNothing({ target: scanEvents.clientEventId })
     .returning({ id: scanEvents.id });
   if (inserted.length === 0) {
-    // A concurrent upload of the same id committed first.
+    // A concurrent upload with the same id won.
     return (
       (await findReplay(tx, actor, event)) ?? {
         clientEventId: event.clientEventId,
@@ -188,7 +184,7 @@ async function reconcileOne(
   };
 }
 
-/** An id seen before is a no-op when it is the same scan from the same device, else refused. */
+/** Same scan from the same device is a no-op; otherwise refused. */
 async function findReplay(
   tx: Tx,
   actor: GateActor,
@@ -240,7 +236,7 @@ function sameScan(stored: StoredEvent, actor: GateActor, event: ScanEventReport)
   );
 }
 
-/** An unknown invitation is stored as null, so a retry naming it still matches. */
+/** Stored as null, so a retry still matches. */
 async function sameInvitation(tx: Tx, stored: StoredEvent, event: ScanEventReport) {
   if (stored.invitationId === event.invitationId) return true;
   if (stored.invitationId !== null || event.invitationId === null) return false;
@@ -251,7 +247,7 @@ async function sameInvitation(tx: Tx, stored: StoredEvent, event: ScanEventRepor
   return !known;
 }
 
-/** Canonical non-secret intent identity. Old rows stay immutable and use legacy comparison. */
+/** Non-secret intent identity; old rows use legacy comparison. */
 function intentDigest(actor: GateActor, event: ScanEventReport): string {
   return createHash("sha256")
     .update(
@@ -271,9 +267,9 @@ function intentDigest(actor: GateActor, event: ScanEventReport): string {
     .digest("hex");
 }
 
-/** Explicit administrator recovery; never called by ordinary device synchronization.
- * A current admin must reauthorize before every append. Historical actor rows are
- * retained as provenance, even when their current gate credentials are revoked.
+/**
+ * Admin recovery only, never device sync. Reauthorizes before every append; historical actor
+ * rows are kept as provenance.
  */
 export async function reconcileRecoveredScans(
   database: Pick<Db, "transaction">,
@@ -325,7 +321,7 @@ export async function reconcileRecoveredScans(
                 eq(scanRecoveryAudits.clientEventId, record.event.clientEventId),
               ),
             );
-          // A conflicting concurrent import must roll back this transaction's event too.
+          // A conflicting import must roll back this event too.
           if (winner?.digest !== digest) throw new Error("Recovery request changed");
         }
         if (audit) {

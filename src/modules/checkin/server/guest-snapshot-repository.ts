@@ -10,7 +10,7 @@ import {
 } from "@/modules/shared/server/db/schema";
 import type { GuestSnapshotRow } from "../lib/guest-snapshot";
 
-/** Caller supplies a repeatable-read transaction. Explicit columns exclude all contacts and tokens. */
+/** Caller supplies a repeatable-read transaction. No contacts or tokens. */
 export async function readGuestSnapshotRows(
   database: Pick<Db, "select">,
 ): Promise<GuestSnapshotRow[]> {
@@ -19,7 +19,7 @@ export async function readGuestSnapshotRows(
       invitationId: invitations.id,
       tokenVersion: invitations.tokenVersion,
       status: invitations.status,
-      householdName: sql<string | null>`left(${invitations.householdName}, 513)`,
+      householdName: sql<null>`null`,
       attending: rsvps.attending,
       countAttending: rsvps.countAttending,
       allowance: admissionCounters.allowance,
@@ -59,9 +59,8 @@ export async function readGuestSnapshotRows(
   return rows.map((row) => {
     const group = grouped.get(row.invitationId) ?? [];
     const primary = group.filter((member) => member.isPrimary).map((member) => member.name);
-    // Keep the arm's-length display label bounded even for many named invitees;
-    // every member name remains available in the separate search projection.
-    const label = primary.slice(0, 2).join(" & ") + (primary.length > 2 ? " & household" : "");
+    // Bound the display label; full names stay in the search projection.
+    const label = primary.slice(0, 2).join(" & ") + (primary.length > 2 ? " & guests" : "");
     return {
       invitationId: row.invitationId,
       tokenVersion: row.tokenVersion,
@@ -70,7 +69,7 @@ export async function readGuestSnapshotRows(
       partySize: row.allowance ?? row.countAttending ?? 0,
       admittedSoFar: row.admittedSoFar ?? 0,
       tableNumber: row.tableNumber,
-      name: label || row.householdName || "Guest household",
+      name: label || row.householdName || "Guest",
       names: group.map((member) => member.name),
     };
   });

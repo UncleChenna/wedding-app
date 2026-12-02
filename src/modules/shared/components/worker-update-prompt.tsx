@@ -56,7 +56,7 @@ export function WorkerUpdatePrompt({
   );
 }
 
-/** Inert theme examples: preview controls never activate a service worker. */
+/** Inert examples; never activate a worker. */
 export function WorkerUpdateExamples() {
   return (
     <div data-update-examples>

@@ -27,7 +27,7 @@ export type ShareLinksResult =
 
 const encode = (value: string) => encodeURIComponent(value.toWellFormed());
 
-/** Caller supplies approved wording. No sending or sent-status writes happen here. */
+/** Caller supplies the wording. Nothing is sent or recorded here. */
 export function buildShareLinks(input: unknown): ShareLinksResult {
   const parsed = shareInputSchema.safeParse(input);
   if (!parsed.success) {

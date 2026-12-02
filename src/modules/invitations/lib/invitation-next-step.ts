@@ -1,4 +1,4 @@
-/** Navigation only: ordering still enforces its own availability at the destination. */
+/** Navigation only; ordering enforces its own availability. */
 export function invitationNextStep(
   attendance: "yes" | "no" | null,
   eventDate: string,
@@ -6,7 +6,7 @@ export function invitationNextStep(
   now: Date,
 ) {
   const step = attendance === "yes" ? "pass" : attendance === "no" ? "closing" : "reply";
-  // An undecided venue zone cannot safely establish the wedding-day boundary.
+  // Without a venue zone the wedding-day boundary is unknown.
   if (!timeZone) return { step, showOrdering: false };
   const parts = new Intl.DateTimeFormat("en", {
     timeZone,

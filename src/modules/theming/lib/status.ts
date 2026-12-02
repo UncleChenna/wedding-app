@@ -2,10 +2,8 @@ import { hexToRgb } from "./contrast";
 import type { ColorToken, Theme } from "./schema";
 
 /**
- * Semantic statuses with a fixed meaning in every theme (PRD THM-4, design
- * principles §9): success = valid/done, warning = already used/waiting,
- * danger = invalid/problem. Themes may tune lightness for contrast, but the hue
- * family must stay recognisable, so a theme can never make "valid" look red.
+ * Statuses with fixed meanings in every theme: success = valid/done, warning = already used/waiting,
+ * danger = invalid/problem. Themes may tune lightness, never hue family.
  */
 export const STATUS_KINDS = ["success", "warning", "danger"] as const;
 export type StatusKind = (typeof STATUS_KINDS)[number];
@@ -17,7 +15,7 @@ export const STATUS_TOKENS = STATUS_KINDS.flatMap((kind) => [
   `${kind}-subtle-foreground`,
 ]) as ColorToken[];
 
-/** Allowed HSL hue ranges in degrees, [from, to], inclusive. Red wraps around 0°. */
+/** HSL hue ranges [from, to], inclusive; red wraps at 0°. */
 export const STATUS_HUE_RANGES: Record<StatusKind, readonly [number, number]> = {
   success: [90, 170],
   warning: [25, 60],
@@ -30,10 +28,10 @@ export const STATUS_HUE_NAMES: Record<StatusKind, string> = {
   danger: "red",
 };
 
-/** Below this HSL saturation a colour reads as grey and its hue carries no meaning. */
+/** Below this saturation a colour reads as grey. */
 export const MIN_STATUS_SATURATION = 0.3;
 
-/** The tokens whose colour carries the meaning: the solid fill and text on the tinted panel. */
+/** Tokens whose colour carries the meaning. */
 const HUE_CHECKED = (kind: StatusKind): ColorToken[] => [
   kind,
   `${kind}-subtle-foreground` as ColorToken,

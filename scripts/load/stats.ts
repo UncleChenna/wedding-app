@@ -1,6 +1,6 @@
-/** Pure timing maths and the Markdown report for the load test (TICKET-137). */
+/** Timing maths and the Markdown report for the load test. */
 
-/** `at` is when the request started, in ms from the start of the run. */
+/** Start time in ms from the beginning of the run. */
 export type Sample = { ms: number; ok: boolean; outcome: string; at?: number };
 
 export type Summary = {
@@ -128,7 +128,7 @@ export function report(input: {
   return { markdown: lines.join("\n"), passed };
 }
 
-/** Evenly spaced start offsets across a window, with a little jitter so requests don't align. */
+/** Evenly spaced start offsets with a little jitter. */
 export function schedule(count: number, windowMs: number, random: () => number = Math.random) {
   if (count <= 0) return [];
   const gap = windowMs / count;

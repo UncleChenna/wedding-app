@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { listThemes } from "../src/modules/theming";
 
-/** Typography scale (TICKET-015): computed sizes at 375 and 1280, and no layout shift. */
+/** Computed type sizes at 375 and 1280, and no layout shift. */
 async function measure(page: Page, themeId: string, className: string) {
   return page
     .getByTestId(`theme-${themeId}`)

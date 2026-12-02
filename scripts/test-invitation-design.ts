@@ -13,7 +13,7 @@ Object.assign(env, {
   ADMIN_EMAIL_ALLOWLIST: email,
   NEXT_PUBLIC_SITE_URL: `http://localhost:${meta.pwPort}`,
 });
-// One fresh identity per run; select one project to avoid re-enrolling the same account.
+// Fresh identity per run; one project avoids re-enrolling.
 const project = process.argv.includes("--desktop") ? "desktop" : "mobile";
 for (const args of [
   ["db:migrate"],

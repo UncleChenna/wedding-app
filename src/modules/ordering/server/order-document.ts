@@ -21,7 +21,7 @@ const escape = (value: string | number) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
-/** Server-rendered public menu; no framework bootstrap or private state is serialized. */
+/** Server-rendered public menu; no framework or private state. */
 export function orderDocument({
   themes,
   script,

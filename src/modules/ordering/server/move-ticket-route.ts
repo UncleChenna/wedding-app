@@ -5,7 +5,7 @@ import type { BoardStation } from "../lib/station-board";
 import { moveTicket } from "./move-ticket";
 import { moveTicketResponse } from "./move-ticket-response";
 
-/** Live staff, device, credential and event-expiry checks run before every move. */
+/** Staff, device, credential and expiry checks before every move. */
 export function postTicketMove(station: BoardStation, request: Request) {
   return moveTicketResponse(station, request, {
     authorize: async () => {

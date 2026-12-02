@@ -1,17 +1,11 @@
 /**
- * Wedding-day load test (TICKET-137): every attending invitation scanned at the gate across three
- * scanner devices, and 30 tables ordering inside one window, against a running production build.
- * It measures what the PRD promises (scan to result < 1 s, order to board < 2 s, p95), then checks
- * in the database that no admission or order was lost, and writes a Markdown report.
- *
- *   pnpm db:seed --profile load          # 350 guests, 30 tables (local; never real guest data)
- *   pnpm build && pnpm start             # in another terminal, with the same env as below
- *   pnpm load:test                       # compressed: gate 3 min, orders 1 min
- *   pnpm load:test --gate-minutes 45 --order-minutes 5   # the PRD protocol
- *
- * Needs DATABASE_URL, STAFF_SESSION_SECRET and GATE_SIGNING_KEY_ID/GATE_SIGNING_PRIVATE_KEY, the
- * same values the server uses. Staging: add --staging and --base-url https://…; DATABASE_URL must
- * then point at isolated staging data seeded with the load profile.
+ * Wedding-day load test: every attending invitation scanned across three devices and 30 tables
+ * ordering, checked against the PRD targets (p95). Writes a Markdown report.
+ *   pnpm db:seed --profile load
+ *   pnpm build && pnpm start
+ *   pnpm load:test                                       # gate 3 min, orders 1 min
+ *   pnpm load:test --gate-minutes 45 --order-minutes 5   # PRD protocol
+ * Needs DATABASE_URL, STAFF_SESSION_SECRET and the gate signing key. Staging: --staging --base-url.
  */
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -68,7 +62,6 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.
 
 type Device = { staffId: string; cookie: string };
 
-/** A real staff member and registered device with a live PIN, signed in the way sign-in does. */
 async function device(role: "gate" | "kitchen" | "bar", index: number): Promise<Device> {
   const staffId = randomUUID();
   const pinHash = await hashStaffPin(String(100000 + Math.floor(Math.random() * 900000)));
@@ -170,7 +163,6 @@ async function runOrders(
   const seen = new Map<string, Set<"kitchen" | "bar">>();
   let polling = true;
 
-  // One poller per board, as fast as a refetch after each Realtime notice would be.
   const poll = async (station: "kitchen" | "bar") => {
     while (polling) {
       try {
@@ -194,7 +186,7 @@ async function runOrders(
           });
         }
       } catch {
-        // A failed poll is retried; a ticket that never appears is counted as missing below.
+        // Failed polls retry; tickets that never appear count as missing.
       }
       await sleep(100);
     }
@@ -232,7 +224,6 @@ async function runOrders(
       }
     }),
   );
-  // Give the last orders up to 10 s to reach both boards before calling them missing.
   const deadline = performance.now() + 10_000;
   while (performance.now() < deadline) {
     if ([...created].every((id) => seen.get(id)?.size === 2)) break;
@@ -255,7 +246,6 @@ async function main() {
   if (!settings) throw new Error("No event settings: seed the database first.");
   const staffIds: string[] = [];
   try {
-    // Staff sessions end after the event day, and orders need ordering open.
     await sql`update event_settings set event_date = (now() + interval '1 day')::date,
       time_zone = coalesce(time_zone, 'Africa/Lagos'), ordering_open = true where id = 1`;
 
@@ -303,7 +293,7 @@ async function main() {
         `${args["gate-minutes"]} min on ${scannerCount} scanners. Orders: ${tables.length} tables ` +
         `over ${args["order-minutes"]} min. Target ${baseUrl}`,
     );
-    // The PRD has both happen on the day; run them together so the server carries both loads.
+    // Run gate and orders together so the server carries both loads.
     const [gate, orders] = await Promise.all([
       runGate(passes, scanners),
       runOrders(tables, { kitchen: kitchenItem.id, bar: barItem.id }, boards),
@@ -370,7 +360,7 @@ async function main() {
     console.log(`Report: ${path}`);
     process.exitCode = result.passed ? 0 : 1;
   } finally {
-    // Scan events keep their staff for the record, so revoke the load staff rather than delete them.
+    // Scan events reference staff, so revoke rather than delete.
     if (staffIds.length)
       await sql`update staff set pin_hash = null, pin_issued_at = null, pin_expires_at = null,
         revoked_at = now(), credential_version = credential_version + 1 where id in ${sql(staffIds)}`;

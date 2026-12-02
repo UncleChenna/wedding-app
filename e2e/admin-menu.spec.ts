@@ -1,3 +1,4 @@
+import { selectDropdown } from "./support/select-dropdown";
 import { randomInt } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import postgres, { type Sql } from "postgres";
@@ -28,7 +29,7 @@ test.describe("admin menu editor", () => {
     expect(meta.path).toBe(process.cwd());
     assertDatabaseTarget(process.env.DATABASE_URL ?? "", { localOnly: true });
     db = postgres(process.env.DATABASE_URL ?? "", { max: 2 });
-    // Ordering is closed by default (TICKET-080); these tests need it open.
+    // Ordering is closed by default.
     restoreOrdering = await setOrderingOpen(db, true);
     table = randomInt(100000, 900000);
     const [row] = await db<
@@ -55,7 +56,6 @@ test.describe("admin menu editor", () => {
   }, info) => {
     // Each run needs an address that has not enrolled TOTP yet; pass one with ADMIN_MENU_TEST_EMAIL.
     await signInAdmin(page, request, adminTestEmail(info.project.name, "menu"));
-    // TICKET-080: the control room switch closes and reopens guest ordering.
     const ordering = page.getByRole("region", { name: "Table ordering" });
     await expect(ordering.getByText("Ordering is open.", { exact: false })).toBeVisible();
     await ordering.getByRole("button", { name: "Close ordering" }).click();
@@ -76,29 +76,27 @@ test.describe("admin menu editor", () => {
       .click();
     await expect(page.getByRole("heading", { name: "Menu", level: 1 })).toBeVisible();
 
-    // Validation: no station, no item.
     const add = page.getByRole("region", { name: "Add an item" });
     const name = tag + " rice";
     await add.getByLabel("Name").fill(name);
-    await add.getByLabel("Category").selectOption("meal");
+    await selectDropdown(add.getByLabel("Category"), "meal");
     await add.getByLabel("Position").fill("-1000");
     await add.getByRole("button", { name: "Add an item" }).click();
     await expect(add.getByText("Choose the kitchen or the bar.")).toBeVisible();
     await expect(add.getByLabel("Prepared by")).toBeFocused();
     // A refused form keeps what the admin typed.
     await expect(add.getByLabel("Name")).toHaveValue(name);
-    await expect(add.getByLabel("Category")).toHaveValue("meal");
+    await expect(add.getByLabel("Category")).toHaveJSProperty("value", "meal");
     await expect(add.getByLabel("Position")).toHaveValue("-1000");
     expect((await db`select 1 from menu_items where name = ${name}`).length).toBe(0);
 
-    await add.getByLabel("Prepared by").selectOption("kitchen");
+    await selectDropdown(add.getByLabel("Prepared by"), "kitchen");
     await add.getByLabel("Most per order").fill("3");
     await add.getByRole("button", { name: "Add an item" }).click();
     await expect(add.getByRole("status")).toHaveText("Added to the menu.");
     await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
     created.push(name);
 
-    // A guest has the order page open for a table.
     const guestContext = await browser.newContext({ baseURL });
     try {
       const guest = await guestContext.newPage();
@@ -121,8 +119,7 @@ test.describe("admin menu editor", () => {
       await guestContext.close();
     }
 
-    // Edit forms sit in closed <details>, where colour transitions never run or finish; switch
-    // transitions off so the animation settling in applyTheme and scanA11y can complete.
+    // Edit forms sit in closed <details> where transitions never finish; disable them so settling completes.
     await page.addStyleTag({
       content:
         "*, *::before, *::after { transition: none !important; animation: none !important; }",
@@ -132,7 +129,7 @@ test.describe("admin menu editor", () => {
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ reducedMotion: "reduce" });
         await applyTheme(page, theme);
-        // One full scan per theme (contrast is per theme); the editor page is large and axe is slow.
+        // One scan per theme: the editor page is large and axe is slow.
         if (width === 375) expect(await scanA11y(page)).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,

@@ -65,8 +65,7 @@ button:focus-visible{outline:3px solid var(--t-color-ring);outline-offset:4px}
 </main><script>
 function refreshPass(){document.getElementById("connection").textContent="Checking for your latest pass…";location.reload();}
 document.getElementById("refresh").addEventListener("click",refreshPass);
-// Connectivity events may reach a document after navigation has departed it.
-// Only the active document may refresh; history restoration makes it active again.
+// Connectivity events can arrive after navigation; only the active document refreshes.
 let departed=false;
 window.addEventListener("pagehide",function(){departed=true;});
 window.addEventListener("pageshow",function(){departed=false;});

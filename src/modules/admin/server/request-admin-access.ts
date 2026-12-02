@@ -7,7 +7,7 @@ import { serverEnv } from "@/modules/shared/server/env";
 import { deniedRequest, privateResponse } from "@/modules/shared/server/request-access";
 import { isAdminEmail, parseAdminEmails } from "../lib/admin-emails";
 
-/** Verified claims prefilter; live identity and factor checks remain in currentAdminAccess. */
+/** Claims prefilter; live checks stay in currentAdminAccess. */
 export async function authorizeAdminRequest(request: NextRequest): Promise<NextResponse> {
   let refreshed = NextResponse.next({ request });
   let destination: "/admin/sign-in" | null = "/admin/sign-in";

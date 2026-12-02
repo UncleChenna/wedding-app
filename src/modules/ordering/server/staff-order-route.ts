@@ -8,9 +8,8 @@ import { orderResponse } from "./order-response";
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 
 /**
- * POST /api/<station>/orders: a waiter enters a guest's order from the board (TICKET-079). The
- * live station session is checked first; the order is recorded as staff-entered, skips the table
- * cooldown, and keeps the open-order limit and item caps.
+ * POST /api/<station>/orders: a waiter enters an order. Checks the station session; skips the
+ * cooldown but keeps limits and caps.
  */
 export async function postStaffOrder(station: BoardStation, request: Request) {
   const current = await currentStaffDevice(station).catch(() => null);

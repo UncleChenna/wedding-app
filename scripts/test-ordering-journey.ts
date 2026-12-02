@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
-/** PRD Journey 3 in browsers (TICKET-133), with a throwaway staff session secret. */
+/** Ordering journey in browsers, with a throwaway staff session secret. */
 const result = spawnSync(
   "pnpm",
   ["exec", "playwright", "test", "e2e/ordering-journey.spec.ts", "--project=mobile", "--workers=1"],

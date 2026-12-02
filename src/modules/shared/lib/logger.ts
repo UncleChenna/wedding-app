@@ -1,7 +1,5 @@
 /**
- * Structured logger. Emits one JSON object per line in production and a
- * readable line in development. Sensitive keys are redacted.
- *
+ * Structured logger: JSON lines in production, readable in development. Sensitive keys are redacted.
  *   const log = createLogger({ module: "checkin" });
  *   log.info("guest checked in", { guestId });
  */
@@ -47,7 +45,7 @@ function serialize(value: unknown, depth = 0): unknown {
   return out;
 }
 
-// Both go to stderr on the server; console.warn keeps expected fallbacks out of Next's dev error overlay.
+// console.warn keeps expected fallbacks out of Next's dev overlay.
 function defaultWrite(level: LogLevel, line: string) {
   if (level === "error") console.error(line);
   else if (level === "warn") console.warn(line);
@@ -64,7 +62,7 @@ export function createLogger(bindings: LogFields = {}, options: LoggerOptions = 
   const format = options.format ?? (process.env.NODE_ENV === "development" ? "pretty" : "json");
   const write = options.write ?? defaultWrite;
   const now = options.now ?? (() => new Date());
-  // A request child keeps its correlation ID even when later fields reuse the key.
+  // A request child keeps its correlation id even if fields reuse the key.
   const requestBinding =
     typeof bindings.requestId === "string" ? { requestId: bindings.requestId } : {};
 

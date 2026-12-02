@@ -14,7 +14,7 @@ import { OPEN_TICKET_STATUSES } from "../lib/station-board";
 
 type Reader = Pick<Db, "select">;
 
-/** A host's open tickets from both stations, oldest first, for their assigned tables only. */
+/** Open tickets for the host's tables, oldest first. */
 export async function readHostBoard(
   database: Reader,
   staffId: string,

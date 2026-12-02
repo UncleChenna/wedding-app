@@ -18,10 +18,7 @@ const headers = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-/**
- * Live sold-out state for an open order page (ORD-2). Display only: order submission
- * revalidates every item against the database at commit time.
- */
+/** Live sold-out state. Display only: submission revalidates every item. */
 export async function menuAvailabilityResponse(
   list: () => Promise<MenuAvailability["items"]>,
   isOpen: () => Promise<boolean>,

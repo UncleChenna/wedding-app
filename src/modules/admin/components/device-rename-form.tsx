@@ -10,7 +10,7 @@ export function DeviceRenameForm({ id, name: current }: { id: string; name: stri
     status: "idle",
   });
   useActionFeedback(state);
-  // Controlled, so a refused rename keeps what was typed through React's form reset.
+  // Controlled so a refused rename survives React's form reset.
   const [name, setName] = useState(current);
   return (
     <form action={action} noValidate className="space-y-3 [&_label]:text-base">

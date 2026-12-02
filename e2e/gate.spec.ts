@@ -14,8 +14,7 @@ import { auditStaffScreen } from "./support/staff-audit";
 import { assertDatabaseTarget } from "../scripts/database-target";
 import { encodeGatePassPayload } from "../src/modules/checkin/lib/gate-token";
 
-// Only generated synthetic passes enter the camera. Do not publish recordings
-// or traces containing even these temporary credentials.
+// Synthetic passes only; don't publish recordings or traces.
 test.use({ trace: "off", screenshot: "off", video: "off" });
 test("camera pixels show all five gate results without admitting anyone", async ({
   page,
@@ -108,8 +107,7 @@ test("camera pixels show all five gate results without admitting anyone", async 
       await context.route("**/api/checkin/read", async (route) => {
         delayedReadCount++;
         const response = await route.fetch();
-        // The server has already logged the first observation. Keep that response
-        // pending beyond the camera's three-second suppression interval.
+        // Hold the response past the camera's 3s suppression interval.
         if (delayedReadCount === 1) await new Promise((resolve) => setTimeout(resolve, 4_000));
         await route.fulfill({ response }).catch(() => undefined);
       });
@@ -171,19 +169,18 @@ test("camera pixels show all five gate results without admitting anyone", async 
       }
       await page.screenshot({ path: `${folder}/${item.state}.png`, fullPage: true });
     }
-    // Preparation refreshes an early probe without a manual retry or storage reset.
     await expect(page.getByText(/Camera ready for an offline reload/)).toBeVisible();
     const savedRecords = page.getByRole("region", { name: "Saved gate records" });
     await expect(
       savedRecords.getByText("No records are waiting for this operator.", { exact: true }),
     ).toBeVisible();
-    // Reads must never grant admission. Only the pre-existing used-pass fixture has entry evidence.
+    // Reads never grant admission.
     expect(
       await db`select invitation_id,admitted_people from scan_events where staff_id=${staff} and admitted_people>0`,
     ).toEqual([{ invitation_id: ids.get("already_used"), admitted_people: 2 }]);
   } finally {
     await db`delete from event_settings where id=1 and venue=${venue}`;
-    // Audit events are append-only: retain synthetic FK targets and retire credentials.
+    // Audit events are append-only: keep FK targets and retire credentials.
     await db`update registered_devices set revoked_at=now() where registered_by_staff_id=${staff}`;
     await db`update staff set revoked_at=now(),pin_hash=null,pin_issued_at=null,pin_expires_at=null where id=${staff}`;
     await db.end();

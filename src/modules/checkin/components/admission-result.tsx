@@ -26,8 +26,7 @@ async function submitLive(
   const abort = () => transport.abort();
   signal.addEventListener("abort", abort, { once: true });
   if (signal.aborted) abort();
-  // A transport timeout is uncertain, not proof that the transaction rolled back.
-  // Keep the component's intent alive so retry uses exactly the same event ID.
+  // A timeout is uncertain, not a rollback; retry with the same event id.
   const timeout = setTimeout(abort, 8000);
   try {
     const response = await fetch(

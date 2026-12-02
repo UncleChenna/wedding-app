@@ -1,13 +1,8 @@
 /**
- * Schedules the order alert drain inside the database (ADR 0022): pg_cron runs every 10 seconds
- * and pg_net posts to `/api/alerts/drain` with `ALERT_DRAIN_SECRET`. The URL and secret differ
- * per environment, so this is an ops step rather than a migration.
- *
+ * Schedules the order alert drain (ADR 0022): pg_cron every 10s, pg_net posts to /api/alerts/drain.
  *   pnpm alerts:schedule --url https://example.com/api/alerts/drain
  *   pnpm alerts:schedule --remove
- *
- * Reads DATABASE_URL and ALERT_DRAIN_SECRET from the environment (or .env.local). Never prints
- * either. The secret is stored in `cron.job`, readable only by database administrators.
+ * Reads DATABASE_URL and ALERT_DRAIN_SECRET; never prints either.
  */
 import { existsSync } from "node:fs";
 import postgres from "postgres";
@@ -44,7 +39,7 @@ export function parseScheduleArgs(
   });
 }
 
-/** The statement pg_cron runs. Values are quoted by Postgres `format(%L)`, never concatenated. */
+/** Values are quoted by Postgres format(%L). */
 export const DRAIN_COMMAND_SQL = `format(
   'select net.http_post(url := %L, headers := %L::jsonb, body := ''{}''::jsonb, timeout_milliseconds := 8000)',
   $1::text,
@@ -68,7 +63,7 @@ async function main() {
     }
     await sql`create extension if not exists pg_cron with schema pg_catalog`;
     await sql`create extension if not exists pg_net`;
-    // Re-running replaces the job (pg_cron upserts by name), so rotating the secret is one command.
+    // Re-running replaces the job, so rotating the secret is one command.
     await sql.unsafe(`select cron.schedule($3, $4, ${DRAIN_COMMAND_SQL})`, [
       parsed.url,
       parsed.secret,
@@ -85,7 +80,6 @@ async function main() {
 
 if (process.argv[1]?.endsWith("alerts-schedule.ts"))
   main().catch((error: unknown) => {
-    // Never echo connection strings or the secret.
     console.error(
       error instanceof z.ZodError
         ? z.prettifyError(error)

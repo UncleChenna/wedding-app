@@ -6,10 +6,7 @@ export class ThemeValidationError extends Error {
   override name = "ThemeValidationError";
 }
 
-/**
- * Validate raw theme JSON against the schema and WCAG AA contrast rules.
- * Throws a ThemeValidationError describing every problem.
- */
+/** Validate theme JSON against the schema and AA contrast; throws ThemeValidationError listing every problem. */
 export function loadTheme(raw: unknown): Theme {
   const parsed = themeSchema.safeParse(raw);
   if (!parsed.success) {

@@ -30,7 +30,7 @@ import { alertContactSchema, alertCopy, type AlertContactState } from "../lib/st
 const log = createLogger({ module: "admin-staff" });
 const idSchema = z.uuid();
 
-/** Each action checks admin access itself. A PIN is never logged or stored, only returned once. */
+/** Each action checks admin access itself. PINs are returned once, never logged or stored. */
 export async function addStaffAction(
   _previous: StaffFormState,
   form: FormData,
@@ -110,7 +110,7 @@ export async function revokeStaffAction(_previous: PinState, form: FormData): Pr
   }
 }
 
-/** Saves a station person's WhatsApp number and alert opt-in (TICKET-086). Numbers are never logged. */
+/** Saves a station person's WhatsApp number and alert opt-in. Numbers are never logged. */
 export async function saveAlertContactAction(
   _previous: AlertContactState,
   form: FormData,
@@ -137,7 +137,7 @@ export async function saveAlertContactAction(
   }
 }
 
-/** Saves which tables a table host looks after (TICKET-082). */
+/** Saves which tables a host looks after. */
 export async function saveHostTablesAction(
   _previous: HostTablesState,
   form: FormData,

@@ -107,7 +107,6 @@ test("live gate result uses current seating and accepted history without admitti
       await db`select result,input_method from scan_events where invitation_id=${invitation} and reported_people = 0`,
     ).toEqual([{ result: "valid", input_method: "qr" }]);
     expect(await page.content()).not.toMatch(/PRIVATE DIETARY MARKER|PRIVATE RSVP MARKER/);
-    // Moving the household to a different table does not require a new signed QR.
     const reassignedTable = randomUUID();
     await db`insert into tables(id,number,capacity) values(${reassignedTable},${number + 1},8)`;
     await db`update invitations set table_id=${reassignedTable} where id=${invitation}`;
@@ -199,8 +198,7 @@ test("live gate result uses current seating and accepted history without admitti
     for (const observation of observations)
       expect(observation).toMatchObject({ input_method: "qr", admitted_people: 0 });
   } finally {
-    // Append-only synthetic scan evidence remains in this isolated database;
-    // no guard is disabled and no recorded arrival is deleted for test cleanup.
+    // Scan evidence is append-only; it stays in the isolated database.
     await db`delete from event_settings where id=1 and venue=${venue}`;
     await db`update staff set revoked_at=now() where id=${staff}`;
     await db.end();

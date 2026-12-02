@@ -13,7 +13,7 @@ const headers = {
 const refuse = (status: number) =>
   Response.json({ state: status === 401 ? "denied" : "unavailable" }, { status, headers });
 
-/** Recheck the same live credential after the consistent database projection finishes. */
+/** Recheck the credential after the projection finishes. */
 export async function guestSnapshotResponse(deps: {
   authorize: () => Promise<(SnapshotAuthority & { actor: OfflineActor }) | null>;
   load: () => Promise<unknown>;
@@ -34,7 +34,7 @@ export async function guestSnapshotResponse(deps: {
       return refuse(401);
     if (typeof projection !== "object" || projection === null || Array.isArray(projection))
       return refuse(503);
-    // Spreading the explicit projection preserves unknown fields for strict rejection.
+    // Spread so unknown fields still fail strict validation.
     const parsed = guestSnapshotSchema.safeParse({
       ...projection,
       version: 2,

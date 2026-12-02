@@ -8,7 +8,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 export type PinAttemptResult<T> =
   { status: "success"; value: T } | { status: "wrong" | "expired" | "locked" };
 
-/** Hold the device row lock until verification finishes, including across instances. */
+/** Hold the device row lock until verification finishes. */
 export async function withStaffPinAttempt<T>(
   deviceId: string,
   verify: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<PinAttemptResult<T>>,
@@ -25,7 +25,7 @@ export async function withStaffPinAttempt<T>(
       .where(eq(schema.staffPinAttempts.deviceId, deviceId))
       .for("update");
     if (!row) throw new Error("Missing staff attempt row");
-    // Read database time after acquiring the lock: queued requests may have waited.
+    // Read DB time after locking; queued requests may have waited.
     const [clock] = await tx
       .select({ now: sql<Date>`clock_timestamp()` })
       .from(schema.staffPinAttempts)

@@ -20,22 +20,17 @@ import { effectiveItemLimit, overLimitItemIds, rejectTableUsage } from "../lib/o
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/** Orders still in progress count toward the table limit; served and cancelled ones free a slot. */
+/** Served and cancelled orders free a slot. */
 const OPEN_STATUSES = ["received", "preparing", "ready"] as const;
 
 /**
- * Creates one guest submission atomically (ORD-3). The client request id makes retries safe:
- * an identical replay returns the original order, and a reused id with a different order is
- * refused. Availability, caps and the table are checked inside the transaction, with the
- * chosen menu rows locked so a concurrent sold-out change waits for this order or wins first.
+ * Creates one guest submission atomically. The request id makes retries safe: identical replays return
+ * the original, a reused id with a different order is refused. Menu rows are locked during checks.
  */
 export async function createOrder(
   database: Pick<Db, "transaction">,
   order: OrderSubmission,
-  /**
-   * Staff entering an order for a table (TICKET-079) may do so while guest ordering is closed and
-   * skip the table cooldown; the open-order limit and item caps still apply.
-   */
+  /** Staff may order while guest ordering is closed and skip the cooldown; limits and caps still apply. */
   options: { staffEntered?: boolean; staffId?: string } = {},
 ): Promise<OrderResult> {
   const fingerprint = orderFingerprint({
@@ -47,18 +42,15 @@ export async function createOrder(
     const replay = await findReplay(tx, order.clientRequestId, fingerprint);
     if (replay) return replay;
 
-    // ORD-7: guests can only order while the couple has ordering open. A retry of an order made
-    // before it closed is answered above, so closing never turns a sent order into a refusal.
-    // Event closure takes the matching update lock. Accepted submissions finish before
-    // closure returns; later submissions read the closed state, not an earlier snapshot.
+    // Guests can only order while ordering is open (replays were answered above). Event closure takes the
+    // same lock, so later submissions see the closed state.
     await tx
       .select({ id: eventSettings.id })
       .from(eventSettings)
       .where(eq(eventSettings.id, 1))
       .for("share");
     const settings = await getEventSettings(tx);
-    // A staff request authorized before cutoff may have waited behind closure's lock.
-    // Recheck expiry here so its pause-ordering exception cannot reopen the closed event.
+    // Recheck expiry: a staff request may have waited behind closure's lock.
     if (options.staffEntered) {
       const expiresAt = staffEventExpiry(settings.eventDate, settings.timeZone);
       if (!expiresAt || expiresAt <= new Date()) return { status: "rejected", reason: "closed" };
@@ -66,8 +58,7 @@ export async function createOrder(
     if (!settings.orderingOpen && !options.staffEntered)
       return { status: "rejected", reason: "closed" };
 
-    // Locking the table row serializes this table's submissions across every server instance,
-    // so concurrent orders cannot both slip under the open-order limit or the cooldown.
+    // Lock the table row to serialize its submissions across instances.
     const [table] = await tx
       .select({ id: tables.id })
       .from(tables)
@@ -75,15 +66,14 @@ export async function createOrder(
       .limit(1)
       .for("update");
     if (!table) return { status: "rejected", reason: "table-missing" };
-    // A duplicate tap may have committed while this one waited for the lock: answer it as a
-    // replay rather than charging the table's limits twice for one guest action.
+    // A duplicate tap may have committed while we waited: answer it as a replay.
     const raced = await findReplay(tx, order.clientRequestId, fingerprint);
     if (raced) return raced;
 
     const [usage] = await tx
       .select({
         open: sql<number>`count(*) filter (where ${inArray(orders.status, OPEN_STATUSES)})::int`,
-        // Database time after the lock, so the wait is measured the same on every instance.
+        // Database time, consistent across instances.
         sinceLast: sql<
           number | null
         >`extract(epoch from clock_timestamp() - max(${orders.createdAt}))::float8`,
@@ -107,7 +97,7 @@ export async function createOrder(
       .from(menuItems)
       .where(inArray(menuItems.id, ids))
       .for("share");
-    // Each item's own cap, never above the event-wide per-item cap.
+    // Item cap, never above the event-wide cap.
     const byId = new Map(
       menu.map((item) => [
         item.id,
@@ -130,13 +120,13 @@ export async function createOrder(
       })
       .onConflictDoNothing({ target: orders.clientRequestId })
       .returning({ id: orders.id });
-    // A concurrent request with the same id committed first; answer as its replay.
+    // A concurrent request with the same id won; answer as its replay.
     if (!created)
       return (
         (await findReplay(tx, order.clientRequestId, fingerprint)) ?? { status: "unavailable" }
       );
 
-    // One ticket per station sharing this submission's id, so each board sees only its items.
+    // One ticket per station, sharing the submission id.
     const tickets = splitByStation(
       order.items.map((item) => {
         const menuItem = byId.get(item.menuItemId);
@@ -167,8 +157,7 @@ export async function createOrder(
         }));
       }),
     );
-    // ADR 0022: the alert commits or rolls back with the order. Sending happens later in the
-    // drain, so a slow or failing provider can never hold up or refuse an order.
+    // The alert commits with the order and is sent later by the drain (ADR 0022).
     await tx.insert(orderAlerts).values(
       tickets.map(({ station, items }) => {
         const stationOrderId = stationRow.get(station);
@@ -180,7 +169,7 @@ export async function createOrder(
         };
       }),
     );
-    // ADR 0024: each board hears about its own ticket once this transaction commits.
+    // Boards are notified on commit (ADR 0024).
     for (const row of rows) {
       await publishToStation(tx, row.station, "order.changed", {
         stationOrderId: row.id,

@@ -5,7 +5,6 @@ import { applyTheme } from "./support/theme";
 
 for (const route of ["/checkin", "/kitchen", "/bar"]) {
   test(`staff entry ${route} is readable and operable in all themes @smoke`, async ({ page }) => {
-    // This review includes twelve complete accessibility scans and screenshots.
     test.setTimeout(90_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(route);

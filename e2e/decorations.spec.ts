@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { listThemes } from "../src/modules/theming";
 
-/** Theme-driven divider, monogram and paper texture (TICKET-020), checked in every theme. */
+/** Theme divider, monogram and paper texture in every theme. */
 test.describe("decorations on /dev/theme @smoke", () => {
   for (const theme of listThemes()) {
     test(`${theme.id}: decorations follow the theme's tokens`, async ({ page }) => {
@@ -27,7 +27,6 @@ test.describe("decorations on /dev/theme @smoke", () => {
         expect(texture.opacity).toBe(0);
       }
 
-      // Monogram ring and ornament use the theme's primary; the hairline uses its border token.
       const colours = await section.evaluate((root) => {
         const probe = document.createElement("span");
         root.append(probe);

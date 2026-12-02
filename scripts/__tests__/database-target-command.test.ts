@@ -33,7 +33,6 @@ it.each(["migration", "seed", "counts"] as const)(
         join(cwd, ".harness/supabase-project/supabase/config.toml"),
         'project_id = "wedding-fixture"\n[db]\nport = ' + (portBase + 1) + "\n",
       );
-      // A correct copied file must not hide an incorrect effective shell override.
       writeFileSync(
         join(cwd, ".env.local"),
         "DATABASE_URL=postgres://fixture:local-only@127.0.0.1:" + (portBase + 1) + "/postgres\n",

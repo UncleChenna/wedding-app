@@ -40,7 +40,5 @@ export async function localAdminLogin(page: Page, request: APIRequestContext, em
   if (!code) throw new Error("Local OTP mail missing");
   await page.getByLabel("Sign-in code").fill(code);
   await page.getByRole("button", { name: "Verify code" }).click();
-  await expect(page.getByRole("status", { name: "Account status" })).toHaveText(
-    "You’re signed in.",
-  );
+  await expect(page.getByRole("heading", { name: "You’re signed in", exact: true })).toBeVisible();
 }

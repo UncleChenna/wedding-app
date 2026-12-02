@@ -2,15 +2,14 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import type { RealtimeToken, Station } from "../lib/realtime-channels";
 
-/** Short, so a revoked device stops receiving within minutes: each refresh rechecks live access. */
+/** Short so a revoked device stops within minutes. */
 export const REALTIME_TOKEN_SECONDS = 10 * 60;
 
 const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
 /**
- * Mints the Supabase Realtime token for one signed-in station device (ADR 0024). It's an
- * `authenticated` token whose only privilege is the `staff_station` claim that the
- * `staff_station_broadcast_receive` policy reads. It can't read any table: none has a policy.
+ * Mints a station device's Realtime token (ADR 0024). Its only privilege is the `staff_station` claim
+ * read by the broadcast policy; it can't read any table.
  */
 export function mintStationToken(
   { station, deviceId }: { station: Station; deviceId: string },

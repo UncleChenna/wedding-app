@@ -2,13 +2,12 @@ import "server-only";
 import { gzipSync } from "node:zlib";
 import { serviceWorkerSource } from "./service-worker";
 
-/** /sw.js must never be cached itself, so updates are always noticed. */
+/** Never cached, so updates are always noticed. */
 export function serviceWorkerResponse(
   scanner: { build: string; assets: readonly string[]; verifier?: string } | null = null,
   acceptEncoding = "",
 ): Response {
-  // Compress the public worker itself as well as ordinary framework responses.
-  // Identity remains available; an explicit gzip refusal must not be overridden.
+  // Compress the worker too, but respect an explicit gzip refusal.
   const gzip = acceptEncoding.split(",").some((entry) => {
     const [coding, ...parameters] = entry.trim().toLowerCase().split(";");
     if (coding !== "gzip") return false;

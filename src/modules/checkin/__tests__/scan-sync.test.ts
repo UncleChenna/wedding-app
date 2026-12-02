@@ -73,7 +73,6 @@ describe("reconcileScan", () => {
         admitted: 0,
         conflict: true,
       });
-      // Defensive reconciliation must not rewrite the physical report or canonical state.
       expect(event.reportedPeople).toBe(reportedPeople);
       expect(state).toEqual({ invitation, admittedSoFar: 1 });
     },
@@ -93,7 +92,7 @@ describe("reconcileScan", () => {
   );
 
   it("counts nobody, and flags it, for a report that skipped the schema", () => {
-    // Defence in depth: a fractional count never reaches here through the route.
+    // A fractional count can't arrive through the route.
     expect(
       reconcileScan(report({ reportedPeople: 1.5 }), { invitation, admittedSoFar: 0 }),
     ).toEqual({ result: "invalid", admitted: 0, conflict: true });

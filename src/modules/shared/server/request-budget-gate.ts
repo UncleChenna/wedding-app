@@ -3,7 +3,7 @@ import "server-only";
 import type { BudgetResult, RequestBudget } from "./request-budget";
 import { rateLimitIdentity } from "./rate-limit-identity";
 
-// Proposed launch budgets; synthetic shared-network review remains required.
+// Proposed launch budgets.
 export const requestBudgetPolicies = {
   lookup: { limit: 1200, windowSeconds: 60 },
   lost_link: { limit: 10, windowSeconds: 60 },
@@ -39,7 +39,7 @@ export async function checkRequestBudget(
       message: `Please wait ${count} ${unit}${count === 1 ? "" : "s"} before trying again. Thank you for your patience.`,
     };
   } catch {
-    // Database exceptions can contain SQL parameters. Do not log or return them.
+    // DB exceptions can contain SQL parameters; don't log or return them.
     return unavailable;
   }
 }

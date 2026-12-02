@@ -3,12 +3,8 @@ import { expect, test } from "@playwright/test";
 
 import { expectedRouteStatus, PAGE_ROUTES as ROUTES } from "./support/routes";
 
-/**
- * Phone layout on every page in both device colour schemes (TICKET-204): the light and dark
- * themes use different fonts, so text can wrap differently.
- */
+/** Phone layout on every page in both colour schemes (themes use different fonts). */
 test.describe("phone layout at 375px @smoke", () => {
-  // Pixel 7 (the mobile project) is 412px wide; we design at 375px.
   test.use({ viewport: { width: 375, height: 812 } });
 
   test.beforeEach(({}, testInfo) => {
@@ -43,11 +39,10 @@ test.describe("phone layout at 375px @smoke", () => {
           );
           const found: string[] = [];
           for (const control of controls) {
-            // A radio or checkbox is tapped through its whole label row.
             const target = control.closest("label") ?? control;
             const box = target.getBoundingClientRect();
             if (box.width === 0 || box.height === 0) continue;
-            // Links inside a sentence are exempt (WCAG 2.5.8 inline exception).
+            // Inline links are exempt (WCAG 2.5.8).
             const style = getComputedStyle(control);
             const parentText = control.parentElement?.textContent?.trim() ?? "";
             const ownText = control.textContent?.trim() ?? "";

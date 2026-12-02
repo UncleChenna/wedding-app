@@ -14,10 +14,8 @@ import {
 export type BoardActor = { station: BoardStation; staffId: string; deviceId: string };
 
 /**
- * Moves one station ticket (ORD-5, TICKET-078). Only legal moves from the status the board
- * showed are accepted, so two tablets can't both move the same ticket. Each move is recorded
- * with who, which device and when; the order's own status follows its tickets, and the station
- * is told once the transaction commits.
+ * Moves one station ticket. Only legal moves from the status the board showed are accepted,
+ * so two tablets can't both move it. Recorded with who, device and time.
  */
 export async function moveTicket(
   database: Pick<Db, "transaction">,
@@ -36,7 +34,7 @@ export async function moveTicket(
         and(eq(stationOrders.id, move.stationOrderId), eq(stationOrders.station, actor.station)),
       )
       .for("update");
-    // Another station's ticket looks the same as a missing one.
+    // Another station's ticket looks missing.
     if (!ticket) return { status: "not_found" };
     if (ticket.status !== move.from) return { status: "stale", current: ticket.status };
     if (!canMove(move.from, move.to)) return { status: "illegal" };
@@ -52,11 +50,7 @@ export async function moveTicket(
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/**
- * Records one legal move on a ticket the caller has already locked and checked: the event (who,
- * which device, when), the ticket, the order status that follows its tickets, and a notice to the
- * ticket's station once the transaction commits. Returns when the move happened.
- */
+/** Records a legal move on an already-locked ticket: event, ticket, order status and station notice. */
 export async function recordMove(
   tx: Tx,
   ticket: { id: string; orderId: string; station: BoardStation },
@@ -79,7 +73,6 @@ export async function recordMove(
     .set({ status: move.to, updatedAt: event?.createdAt ?? new Date() })
     .where(eq(stationOrders.id, ticket.id));
 
-  // The guest's order follows its tickets, so the table's open-order limit frees up on serve.
   const siblings = await tx
     .select({ status: stationOrders.status })
     .from(stationOrders)

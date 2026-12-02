@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { InvitationDesignForm } from "../components/invitation-design-form";
-// Vitest imports image URLs; Next's production loader supplies this static metadata.
+// Vitest imports image URLs; supply Next's static metadata.
 vi.mock("../../../../public/share/couple-placeholder.jpg", () => ({
   default: {
     src: "/share/couple-placeholder.jpg",

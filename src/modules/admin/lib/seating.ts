@@ -20,7 +20,7 @@ export interface SeatingPlan {
   parties: SeatingParty[];
 }
 
-/** Pending seats are named people, not confirmed replies or the maximum tag-along allowance. */
+/** Pending seats are named people, not tag-along allowance. */
 export function seatingOccupancy(
   parties: Pick<SeatingParty, "status" | "countAttending" | "namedGuests">[],
   capacity: number,
@@ -36,7 +36,7 @@ export function seatingOccupancy(
   return { confirmed, pending, total, overBy: Math.max(0, total - capacity) };
 }
 
-/** Compare meaningful current values, avoiding timestamp precision loss in browser JSON. */
+/** Compare values, avoiding timestamp precision loss in JSON. */
 export function seatingTableVersion(
   table: Pick<SeatingTable, "number" | "name" | "capacity">,
 ): string {

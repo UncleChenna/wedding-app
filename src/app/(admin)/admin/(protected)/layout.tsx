@@ -4,7 +4,11 @@ import { AdminFrame } from "@/modules/admin/components/admin-frame";
 export default function ProtectedAdminLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense
-      fallback={<main className="p-6 text-lg leading-relaxed">Checking your sign-in…</main>}
+      fallback={
+        <p role="status" className="sr-only">
+          Checking your sign-in
+        </p>
+      }
     >
       <AdminAccessGate>
         <AdminFrame>{children}</AdminFrame>

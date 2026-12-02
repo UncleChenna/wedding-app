@@ -8,7 +8,7 @@ import type {
 
 type Policy = ReturnType<typeof createOfflineQueuePolicy>;
 
-/** Self-contained worker store. Call under the shared scanner lock; never erase pending evidence. */
+/** Self-contained worker store. Call under the scanner lock; never erase pending evidence. */
 export function createOfflineQueueStore(
   policy: Policy,
   factory: Pick<IDBFactory, "open"> = indexedDB,
@@ -36,8 +36,7 @@ export function createOfflineQueueStore(
     });
   }
   async function checkedOpen(): Promise<IDBDatabase> {
-    // Independent storage namespaces let us detect partial eviction instead of
-    // treating lost local admissions as a fresh, empty allowance.
+    // Separate namespaces detect partial eviction instead of treating lost admissions as empty.
     if (!navigator.locks) throw new Error("Offline evidence coordination unavailable");
     return navigator.locks.request("wedding-scanner-queue-identity-v1", async () => {
       const db = await open();
@@ -69,8 +68,7 @@ export function createOfflineQueueStore(
           if (saved !== null || (identity.current !== undefined && !policy.parse(identity.current)))
             throw new Error("Offline evidence needs recovery");
           const id = crypto.randomUUID();
-          // Publish the marker first. An interrupted initialization fails closed
-          // rather than claiming an erased journal had no pending admissions.
+          // Write the marker first so an interrupted init fails closed.
           await cache.put(key, new Response(id));
           await new Promise<void>((resolve, reject) => {
             const tx = db.transaction("journal", "readwrite", { durability: "strict" });
@@ -124,7 +122,7 @@ export function createOfflineQueueStore(
         try {
           const raw: unknown = request.result;
           const state = policy.parse(raw);
-          // Corruption must never be "recovered" by replacing unsynced evidence with an empty list.
+          // Never "recover" by replacing unsynced evidence with an empty list.
           if (!state) throw new Error("Offline evidence needs recovery");
           result = operation(state);
           if (write) store.put(state, "current");
@@ -137,8 +135,7 @@ export function createOfflineQueueStore(
   }
   return {
     read: () => transaction(false, (state) => state),
-    // Expiry/logout can remove only receipts already acknowledged by the server.
-    // Pending/rejected attempts and conservative refresh barriers are never discarded here.
+    // Expiry/logout removes only acknowledged receipts; pending attempts are kept.
     purgeAcknowledged: () =>
       transaction(true, (state) => {
         const count = state.receipts.length;

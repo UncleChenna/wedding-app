@@ -11,7 +11,7 @@ import {
 } from "@/modules/shared/server/db/schema";
 import { parseMemories } from "../lib/memories";
 
-/** Internal aggregate query: authorize at the caller; never select contacts or free-form notes. */
+/** Caller authorizes. Never selects contacts or notes. */
 export async function readMemories(database: Pick<Db, "transaction"> = db) {
   return database.transaction(
     async (tx) => {
@@ -23,8 +23,7 @@ export async function readMemories(database: Pick<Db, "transaction"> = db) {
           attending: sql<number>`coalesce(sum(${rsvps.countAttending}), 0)`.mapWith(Number),
         })
         .from(rsvps);
-      // Counters include accepted legacy backfill and current partial arrivals.
-      // check_ins is an archive: counting it misses new scans and counts overflow.
+      // Use admission counters: check_ins is an archive and misses new scans.
       const [admitted] = await tx
         .select({
           total: sql<number>`coalesce(sum(${admissionCounters.admittedPeople}), 0)`.mapWith(Number),
@@ -33,7 +32,6 @@ export async function readMemories(database: Pick<Db, "transaction"> = db) {
       const menu = await tx
         .select({
           name: menuItems.name,
-          // Cancelled station orders never contribute to popularity or served counts.
           ordered:
             sql<number>`coalesce(sum(case when ${stationOrders.status} <> 'cancelled' then ${orderItems.quantity} else 0 end), 0)`.mapWith(
               Number,

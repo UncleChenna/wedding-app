@@ -65,14 +65,13 @@ test.describe("authenticated live dashboard", () => {
     const invitation = randomUUID(),
       staff = randomUUID(),
       device = randomUUID();
-    // Append-only evidence stays in this disposable fixture; no guards are disabled.
     await db.begin(async (tx) => {
       await tx`insert into invitations(id,token,status) values(${invitation},${randomUUID().replaceAll("-", "")},'rsvp_yes')`;
       await tx`insert into rsvps(invitation_id,attending,count_attending) values(${invitation},true,3)`;
       await tx`insert into staff(id,name,role) values(${staff},'Synthetic dashboard gate','gate')`;
       await tx`insert into registered_devices(id,name,role) values(${device},'Synthetic dashboard scanner','gate')`;
     });
-    // Include the database round trip: this is stricter than commit-to-observation alone.
+    // Includes the database round trip.
     const started = performance.now();
     await db`insert into scan_events(client_event_id,invitation_id,staff_id,device_id,reported_at,reported_result,result,reported_people,admitted_people,source)
       values(${randomUUID()},${invitation},${staff},${device},now(),'valid','valid',2,2,'online')`;

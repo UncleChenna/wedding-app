@@ -1,4 +1,4 @@
-// Review the synthetic gate-list print preview with macOS PDFKit; no production data.
+// Review the gate-list print preview with PDFKit.
 import Foundation
 import PDFKit
 import AppKit

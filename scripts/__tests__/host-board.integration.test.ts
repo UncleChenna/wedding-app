@@ -9,7 +9,7 @@ import type { readHostBoard as Read } from "../../src/modules/ordering/server/ho
 import type { serveHostTicket as Serve } from "../../src/modules/ordering/server/host-serve";
 import type { setHostTables as Assign } from "../../src/modules/admin/server/staff-repository";
 
-/** TICKET-082: RUN_HOST_DB_TESTS=1 vitest run scripts/__tests__/host-board.integration.test.ts */
+/** RUN_HOST_DB_TESTS=1 vitest run scripts/__tests__/host-board.integration.test.ts */
 let sql: Sql;
 let database: Db;
 let readHostBoard: typeof Read;

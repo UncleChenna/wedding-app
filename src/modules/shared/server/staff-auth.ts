@@ -48,7 +48,7 @@ export async function signInStaff(
       .from(schema.staff)
       .where(and(isNotNull(schema.staff.pinHash), isNull(schema.staff.revokedAt)));
     let matched: (typeof candidates)[number] | undefined;
-    // Do not return early: matching staff position must not determine response time.
+    // No early return: response time must not reveal the match position.
     let matches = 0;
     for (const candidate of candidates) {
       if (candidate.pinHash && (await verifyStaffPin(pin, candidate.pinHash))) {
@@ -56,7 +56,7 @@ export async function signInStaff(
         matches++;
       }
     }
-    // Ambiguous credentials must be reset by an administrator, never select an identity arbitrarily.
+    // Ambiguous credentials need an admin reset; never pick one.
     if (!matched || matches !== 1 || matched.role !== role) return { status: "wrong" };
     const [current] = await tx
       .select()
@@ -111,9 +111,8 @@ export async function signInStaff(
 }
 
 /**
- * Local development only (TICKET-250): signs this device in as the station's "Local tester",
- * creating that person with a fresh random PIN until the event cutoff if needed. The caller must
- * have checked `usesLocalSignInCode` first. Sessions go through the normal live checks afterwards.
+ * Local development only: signs this device in as the station's "Local tester", creating them
+ * if needed. Caller checks `usesLocalSignInCode` first.
  */
 export async function signInLocalTester(
   role: StaffRole,
@@ -170,7 +169,7 @@ export async function signInLocalTester(
   });
 }
 
-/** Every privileged operation must call this; a valid signature alone grants no access. */
+/** Every privileged operation calls this; a valid signature alone grants nothing. */
 export async function authenticateStaffSession(
   token: string,
   deviceId: string,
@@ -205,7 +204,7 @@ export async function authenticateStaffSession(
   const expiresAt = new Date(
     Math.min(session.exp * 1000, cutoff.getTime(), record.pinExpiresAt.getTime()),
   );
-  // Database reads can span the deadline; never issue a fresh offline grant after it.
+  // Reads can cross the deadline; never grant offline access after it.
   if (expiresAt.getTime() <= Date.now()) return null;
   return {
     identity: { staffId: record.id, role, credentialVersion: record.credentialVersion },
@@ -213,7 +212,7 @@ export async function authenticateStaffSession(
   };
 }
 
-/** Preserve identity-only callers while sharing the same live authorization checks. */
+/** Identity-only callers share the same live checks. */
 export async function authenticateStaff(
   token: string,
   deviceId: string,

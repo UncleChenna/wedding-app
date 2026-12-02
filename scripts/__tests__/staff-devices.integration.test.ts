@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const enabled = process.env.RUN_STAFF_DB_TESTS === "1";
 const rollback = new Error("rollback staff fixtures");
 let db: Sql;
-// Format-only fixture, not a credential for any known PIN.
 const hash = "scrypt$16384$8$1$" + "ab".repeat(16) + "$" + "cd".repeat(64);
 
 async function exercise(run: (tx: TransactionSql) => Promise<void>) {

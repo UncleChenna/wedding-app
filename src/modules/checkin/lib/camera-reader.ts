@@ -1,5 +1,4 @@
-// The mounted online scanner must still decode its first frame after losing
-// connectivity; its lazy Next chunk is not part of the separate offline shell.
+// Static import: the scanner must still decode after going offline (lazy chunks aren't in the offline shell).
 import { BrowserQRCodeReader } from "@zxing/browser";
 import { createScanThrottle } from "./scan-throttle";
 
@@ -52,7 +51,7 @@ async function withinNativeBudget<T>(operation: Promise<T>): Promise<T | null> {
   }
 }
 
-/** Native detection is optional; the fallback reads real video pixels, never QR URLs. */
+/** Native detection is optional; the fallback reads video pixels. */
 export async function createFrameReader(): Promise<FrameReader> {
   let native: NativeDetector | null = null;
   const Detector = (
@@ -63,9 +62,7 @@ export async function createFrameReader(): Promise<FrameReader> {
   try {
     if (Detector && (await withinNativeBudget(Detector.getSupportedFormats()))?.includes("qr_code"))
       native = new Detector({ formats: ["qr_code"] });
-  } catch {
-    // Unsupported or broken native implementations use the same fallback as Safari.
-  }
+  } catch {}
   let fallback: FrameReader | undefined;
   return async (video) => {
     if (native) {
@@ -89,10 +86,8 @@ export async function createFrameReader(): Promise<FrameReader> {
           return [text];
         } catch (error) {
           const name = decodeException(error);
-          // Dense finder patterns can fail at one scale/orientation. Retry this
-          // same frame once: half-size first, then full-size quarter turns.
-          // Reset on success, dimensions change or a new reader; never increase
-          // frame frequency or decode attempts beyond full-size plus one retry.
+          // Dense finder patterns can fail at one scale; retry the frame once (half size, then quarter turns).
+          // Never decode more than full size plus one retry.
           if (
             ["NotFoundException", "ChecksumException", "FormatException"].includes(name) &&
             source.videoWidth >= 320 &&
@@ -150,7 +145,7 @@ export async function createFrameReader(): Promise<FrameReader> {
   };
 }
 
-/** Owns one stream and one serial decoding loop; abort also cleans up late permission grants. */
+/** Owns one stream and one decoding loop; abort also cleans up late permission grants. */
 export async function startQrCamera(options: {
   video: HTMLVideoElement;
   signal: AbortSignal;

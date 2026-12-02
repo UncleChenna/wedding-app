@@ -43,7 +43,7 @@ export type LostLinkCandidate = {
 const normalizedName = (name: string) => name.trim().replace(/\s+/gu, " ").toLowerCase();
 const shareableStatuses = new Set(["draft", "sent", "rsvp_yes", "rsvp_no"]);
 
-/** Admin-only suggestion, never proof of identity or permission to send automatically. */
+/** Admin suggestion only; not proof of identity. */
 export function matchLostLinkRequest(
   request: LostLinkRequest,
   candidates: readonly LostLinkCandidate[],
@@ -56,6 +56,6 @@ export function matchLostLinkRequest(
       request.contactKind === "email" ? candidate.email?.trim().toLowerCase() : candidate.phone;
     if (contact === request.contact) matches.add(candidate.invitationId);
   }
-  // Never guess which household to disclose when the same name/contact occurs twice.
+  // Never guess between guests with the same name/contact.
   return matches.size === 1 ? (matches.values().next().value ?? null) : null;
 }

@@ -1,4 +1,4 @@
-/** Production previews are an explicit loopback-only verification facility. */
+/** Production previews are loopback-only. */
 export function allowDevPreview(
   nodeEnv: string | undefined,
   enabled: string | undefined,

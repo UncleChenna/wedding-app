@@ -65,9 +65,8 @@ export type IssueResult =
   | { status: "no-time-zone" | "event-over" | "missing" | "no-unique-pin" };
 
 /**
- * Issues a fresh PIN and returns it exactly once; only its scrypt hash is stored. Bumping the
- * credential version signs out every device that used an older PIN for this person. The PIN
- * expires at 06:00 venue time after the wedding (ADR 0020), so a venue time zone is required.
+ * Issues a fresh PIN, returned once; only its hash is stored. Bumping the credential version
+ * signs out older devices. Expires 06:00 venue time after the wedding (ADR 0020).
  */
 export async function issueStaffPin(
   database: Pick<Db, "transaction">,
@@ -86,7 +85,7 @@ export async function issueStaffPin(
       .where(and(eq(staff.id, staffId), ne(staff.role, "admin")))
       .for("update");
     if (!member) return { status: "missing" };
-    // Sign-in refuses a PIN that matches two people, so a new one must not match anyone else's.
+    // Sign-in refuses a PIN shared by two people, so it must be unique.
     const others = await tx
       .select({ hash: staff.pinHash })
       .from(staff)
@@ -114,7 +113,7 @@ export async function issueStaffPin(
   });
 }
 
-/** Removes access at once: no PIN, a newer credential version, and a revoked mark. */
+/** Revokes access immediately. */
 export async function revokeStaff(database: Pick<Db, "update">, staffId: string, now = new Date()) {
   const rows = await database
     .update(staff)
@@ -131,10 +130,7 @@ export async function revokeStaff(database: Pick<Db, "update">, staffId: string,
   return rows.length > 0;
 }
 
-/**
- * Saves a kitchen or bar person's WhatsApp number and alert choice (TICKET-086). Returns false
- * when nobody at a station matches, so gate staff and admins can't be opted in.
- */
+/** Saves a kitchen or bar person's alert settings. False when no station person matches. */
 export async function setAlertContact(
   database: Pick<Db, "update">,
   staffId: string,
@@ -154,10 +150,7 @@ export type HostTablesResult =
   | { status: "missing" }
   | { status: "unknown"; numbers: number[] };
 
-/**
- * Replaces a table host's tables (TICKET-082). Every number must be a real table; nothing
- * changes otherwise. Only `host` staff can have tables.
- */
+/** Replaces a host's tables. Every number must be a real table; only `host` staff have tables. */
 export async function setHostTables(
   database: Pick<Db, "transaction">,
   staffId: string,

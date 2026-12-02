@@ -1,7 +1,6 @@
 import { test, expect } from "./fixtures";
 
-// These are deliberate failing invocations, not normal CI scenarios. Run each with
-// RUN_GUEST_QUALITY_PROOF=all|console|pageerror|shift and verify the guard's exact failure.
+// Deliberately failing runs. Use RUN_GUEST_QUALITY_PROOF=all|console|pageerror|shift and check the failure.
 for (const fault of ["console", "pageerror", "shift"] as const)
   test(`quality guard rejects an injected ${fault} after navigation`, async ({ page, context }) => {
     test.skip(
@@ -33,7 +32,7 @@ for (const fault of ["console", "pageerror", "shift"] as const)
         }
       });
       proofObserver.observe({ type: "layout-shift", buffered: true });
-      // Exclude the browser’s recent-input grace period: this must be genuine CLS.
+      // Exclude the recent-input grace period: genuine CLS only.
       await new Promise<void>((resolve) => setTimeout(resolve, 700));
       await new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
@@ -63,6 +62,5 @@ for (const fault of ["console", "pageerror", "shift"] as const)
     await popup.goto("/order");
     await popup.close();
     await page.goto("/order");
-    // The fixture still fails: navigating away and closing a tab must not erase history.
     await expect(page.getByRole("heading", { name: "Clean destination" })).toBeVisible();
   });

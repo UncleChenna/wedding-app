@@ -8,7 +8,7 @@ export type ClosureResult =
   | Exclude<EventClosureDecision, { status: "allowed" }>
   | { status: "closed"; staffRevoked: number; devicesRevoked: number };
 
-/** Internal operation: requires the admin boundary. Never deletes admission or device evidence. */
+/** Requires the admin boundary. Never deletes admission or device evidence. */
 export async function closeEvent(
   database: Pick<Db, "transaction">,
   confirmation: unknown,
@@ -25,7 +25,7 @@ export async function closeEvent(
         status: "settings-required",
         message: "Confirm the wedding details before closing the event.",
       };
-    // Sample time after waiting for the settings lock; never accept a browser-supplied clock.
+    // Use server time after the settings lock, never a browser clock.
     const now = clock();
     const decision = evaluateEventClosure(confirmation, settings, now);
     if (decision.status !== "allowed") return decision;
@@ -33,8 +33,7 @@ export async function closeEvent(
       .update(eventSettings)
       .set({ orderingOpen: false, updatedAt: now })
       .where(and(eq(eventSettings.id, 1), eq(eventSettings.orderingOpen, true)));
-    // Revocation and removal of PIN material invalidate every existing staff session.
-    // No version increment is needed: revokedAt is checked independently on each request.
+    // Revoking and removing PINs invalidates every staff session (revokedAt is checked per request).
     const members = await tx
       .update(staff)
       .set({

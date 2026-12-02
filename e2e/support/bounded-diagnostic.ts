@@ -1,7 +1,7 @@
 export type Diagnostic<T> =
   { available: true; value: T } | { available: false; reason: "timeout" | "rejected" };
 
-/** Browser metadata is supplemental; a stalled protocol call must not block the wire budget. */
+/** A stalled protocol call must not block the wire budget. */
 export async function boundedDiagnostic<T>(
   promise: Promise<T>,
   timeoutMs: number,

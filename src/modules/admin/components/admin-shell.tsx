@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { appRoutes } from "@/modules/shared/lib/routes";
 import { AdminNavLink } from "./admin-nav-link";
 
-/** Sections with a page today. Feature tickets add theirs here as their routes land. */
+/** Sections that have a page. */
 export const adminSections = [
   { href: appRoutes.admin.path, label: "Control room", exact: true },
   { href: appRoutes.adminGuests.path, label: appRoutes.adminGuests.label, exact: false },
@@ -21,9 +21,8 @@ export const adminSections = [
 ] as const;
 
 /**
- * The protected admin frame (TICKET-088): event name, section navigation and sign-out. On phones the
- * navigation is a bar at the bottom, in thumb reach and clear of the safe area; from `md` it is a
- * sidebar. Access is checked by the protected layout before this renders.
+ * Protected admin frame: event name, section nav and sign-out. Bottom bar on phones, sidebar from `md`.
+ * Access is checked by the layout.
  */
 export function AdminShell({
   eventName,
@@ -32,12 +31,12 @@ export function AdminShell({
 }: {
   eventName: string;
   children: ReactNode;
-  /** Preview only: which section to show as current. Real pages use the browser path. */
+  /** Preview only: the section to mark current. */
   currentPath?: string;
 }) {
   return (
     <div className="flex min-h-dvh flex-col md:flex-row [&_.text-base]:text-lg [&_.text-sm]:text-lg [&_.type-label]:text-lg [&_:is(input,select,textarea,button,a)]:scroll-mb-56 md:[&_:is(input,select,textarea,button,a)]:scroll-mb-0 [&_label]:text-lg">
-      {/* Admin controls keep the operational 18px minimum without changing guest defaults. */}
+      {/* Keep the 18px operational minimum. */}
       <header
         data-admin-chrome
         className="flex items-start justify-between gap-4 border-b border-border px-6 py-4 md:hidden"
@@ -46,7 +45,7 @@ export function AdminShell({
           <p className="type-label text-primary">Wedding control room</p>
           <p className="mt-1 font-display text-2xl leading-tight">{eventName}</p>
         </div>
-        {/* On phones the bottom bar holds the sections; sign-out sits up here, away from them. */}
+        {/* On phones sign-out sits here, away from the bottom bar. */}
         <div className="shrink-0">
           <AdminNavLink
             href={appRoutes.adminSignOut.path}
@@ -65,9 +64,9 @@ export function AdminShell({
           <p className="type-label text-primary">Wedding control room</p>
           <p className="mt-2 font-display text-2xl leading-tight">{eventName}</p>
         </div>
-        <ul className="grid grid-cols-3 gap-1 md:mt-10 md:grid-cols-1 md:gap-2">
+        <ul className="flex gap-1 overflow-x-auto md:mt-10 md:grid md:grid-cols-1 md:gap-2 md:overflow-visible">
           {adminSections.map((section) => (
-            <li key={section.href}>
+            <li key={section.href} className="shrink-0 whitespace-nowrap md:whitespace-normal">
               <AdminNavLink
                 href={section.href}
                 label={section.label}
@@ -86,8 +85,8 @@ export function AdminShell({
           </li>
         </ul>
       </nav>
-      {/* Four rows of phone navigation need clearance below the last action. */}
-      <div className="min-w-0 flex-1 pb-[calc(16rem+env(safe-area-inset-bottom))] md:pb-0">
+      {/* Leave room for the compact phone navigation and safe area. */}
+      <div className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
         {children}
       </div>
     </div>

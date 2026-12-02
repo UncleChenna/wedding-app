@@ -52,7 +52,7 @@ function MealChoice({
 }
 
 export function RsvpPreview({ themes }: { themes: readonly Theme[] }) {
-  // "" follows the device light/dark setting, like the real site; a theme id pins the preview.
+  // "" follows the device setting; a theme id pins the preview.
   const [themeId, setThemeId] = useState("");
   const [step, setStep] = useState<Step>("attendance");
   const [attendance, setAttendance] = useState("");

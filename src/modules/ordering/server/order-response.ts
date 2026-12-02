@@ -18,10 +18,7 @@ function respond(result: OrderResult) {
   return Response.json(result, { status, headers });
 }
 
-/**
- * POST /api/orders. Only a JSON body is accepted (a cross-site form cannot send one without a
- * CORS preflight). Expected failures are fixed codes; database errors become a retryable 503.
- */
+/** POST /api/orders. JSON only (cross-site forms can't send it without preflight). DB errors become a retryable 503. */
 export async function orderResponse(
   request: Request,
   create: (order: OrderSubmission) => Promise<OrderResult>,

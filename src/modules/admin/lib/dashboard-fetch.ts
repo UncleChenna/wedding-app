@@ -3,7 +3,7 @@ import { dashboardSnapshotSchema, type DashboardSnapshot } from "./dashboard";
 export type DashboardFetchResult =
   { status: "ready"; snapshot: DashboardSnapshot } | { status: "denied" | "unavailable" };
 
-/** Bound headers and body, including a stalled or non-cooperative transport. */
+/** Bound headers and body, even on a stalled transport. */
 export async function fetchDashboard(signal: AbortSignal): Promise<DashboardFetchResult> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;

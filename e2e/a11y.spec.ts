@@ -3,10 +3,7 @@ import { expect, test } from "@playwright/test";
 import { listThemes } from "../src/modules/theming";
 import { scanA11y } from "./support/axe";
 
-/**
- * Base component accessibility (TICKET-017): keyboard-only Sheet use, 44px tap
- * targets and an axe scan of /dev/theme, which renders every theme at once.
- */
+/** Keyboard-only Sheet use, 44px tap targets and an axe scan of /dev/theme. */
 test.describe("base components @smoke", () => {
   test.use({ viewport: { width: 375, height: 812 } });
   test.skip(({ isMobile }) => !isMobile, "Phone-first checks run in the mobile project");
@@ -21,7 +18,6 @@ test.describe("base components @smoke", () => {
 
       const sheet = page.getByRole("dialog", { name: "Your order" });
       await expect(sheet).toBeVisible();
-      // Bottom sheet on phones: it sits at the bottom edge of the viewport.
       const box = await sheet.boundingBox();
       expect(box && Math.round(box.y + box.height)).toBe(812);
 
@@ -68,8 +64,7 @@ test.describe("base components @smoke", () => {
     for (const theme of listThemes()) {
       const staff = page.getByTestId(`theme-${theme.id}`).getByTestId("staff-status");
       for (const label of ["Valid", "Already used", "Not RSVP'd", "Invalid", "Revoked"]) {
-        // exact: "Valid" must not also match "Invalid".
-        // first(): a second "Valid" panel shows long-name wrapping (theme-review.spec.ts).
+        // exact: "Valid" must not match "Invalid"; first(): a second panel shows long-name wrapping.
         const panel = staff.getByRole("region", { name: label, exact: true }).first();
         await expect(panel).toBeVisible();
         await expect(panel.getByRole("img", { name: `${label} icon`, exact: true })).toBeVisible();

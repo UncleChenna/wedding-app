@@ -4,7 +4,7 @@ import {
   type ManualResponse,
 } from "../lib/manual-checkin";
 
-/** Bounded read transport only. Admission uses its own uncertain-retry contract. */
+/** Bounded reads only; admission has its own retry contract. */
 export async function readLiveManual(
   input: ManualLookupRequest,
   signal: AbortSignal,

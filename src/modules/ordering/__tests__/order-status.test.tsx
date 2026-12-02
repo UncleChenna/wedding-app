@@ -29,7 +29,7 @@ describe("order receipts", () => {
       "12345678-1234-1234-1234-123456789012",
     ])
       expect(receiptSchema.safeParse(guess).success).toBe(false);
-    // A v4 UUID fixes 6 of its 128 bits (version and variant); the other 122 are random.
+    // A v4 UUID fixes 6 of its 128 bits; 122 are random.
     expect(128 - 6).toBeGreaterThanOrEqual(96);
   });
 });

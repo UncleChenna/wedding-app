@@ -8,10 +8,7 @@ import {
 } from "../browser/worker-update-client";
 import { WorkerUpdatePrompt } from "./worker-update-prompt";
 
-/**
- * Registers /sw.js in production builds only (ADR 0014: no worker in development, so
- * hot reload is never served from cache). Failure is silent: the site works without it.
- */
+/** Registers /sw.js in production only (ADR 0014). Fails silently; the site works without it. */
 export function ServiceWorkerRegistration() {
   const [value, setValue] = useState<UpdateView>({ state: "hidden" });
   const watcher = useRef<ReturnType<typeof watchWorkerUpdates> | null>(null);
@@ -42,9 +39,7 @@ export function ServiceWorkerRegistration() {
           },
         );
       })
-      .catch(() => {
-        // Unsupported or blocked (private mode, old browser): pages still load from the network.
-      });
+      .catch(() => {});
     return () => {
       disposed = true;
       watcher.current?.dispose();

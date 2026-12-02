@@ -25,7 +25,7 @@ vi.mock("next/font/google", () => ({
 }));
 import { fontVariables } from "../components/fonts";
 
-// Capture module initialization before the suite clears mocks between tests.
+// Capture module init before mocks are cleared.
 const allConfigurations = mocks.local.mock.calls.map(([options]) => options);
 const configurations = allConfigurations.filter(
   (options) => !options.variable.endsWith("-complete"),

@@ -12,10 +12,7 @@ import type {
 } from "../../src/modules/checkin/server/reconcile-scans";
 import type { scanSyncResponse as Respond } from "../../src/modules/checkin/server/scan-sync-response";
 
-/**
- * TICKET-173 against the real database. scan_events is append-only, so each test commits its own
- * fresh party, staff member and devices on the local stack; `pnpm db:reset` clears them.
- */
+/** scan_events is append-only, so each test commits fresh fixtures; `pnpm db:reset` clears them. */
 let sql: Sql;
 let database: Db;
 let reconcileActual: typeof Reconcile;
@@ -290,7 +287,6 @@ describe.runIf(process.env.RUN_SCAN_SYNC_DB_TESTS === "1")("offline scan reconci
     const invitation = await party(4);
     const events = [scan(invitation, 1), scan(invitation, 1), scan(invitation, 1)];
     let call = 0;
-    // The second event's transaction stores its row, then fails before commit.
     const flaky: Pick<Db, "transaction"> = {
       transaction: ((run: Parameters<Db["transaction"]>[0]) =>
         database.transaction(async (tx) => {
@@ -305,7 +301,6 @@ describe.runIf(process.env.RUN_SCAN_SYNC_DB_TESTS === "1")("offline scan reconci
     const [missing] =
       await sql`select 1 from scan_events where client_event_id = ${events[1]?.clientEventId ?? ""}`;
     expect(missing).toBeUndefined();
-    // The device resends what was not acknowledged.
     expect(statuses((await reconcile(database, actor, events)).acks)).toEqual([
       "duplicate",
       "recorded",

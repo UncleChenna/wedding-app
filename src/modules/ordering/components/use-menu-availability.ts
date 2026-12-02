@@ -10,9 +10,8 @@ import {
 export const MENU_AVAILABILITY_URL = "/api/menu/availability";
 
 /**
- * Live sold-out state for an open order page (TICKET-071). Polls while the tab is visible and
- * once on return; failed or malformed polls keep the last known state. `onSoldOut` lets the
- * page drop those items from the guest's choices.
+ * Live sold-out state for an open order page. Polls while visible and on return; failed polls keep
+ * the last state. `onSoldOut` drops those items from the guest's choices.
  */
 export function useMenuAvailability(
   items: readonly MenuItem[],
@@ -23,7 +22,7 @@ export function useMenuAvailability(
   }: {
     pollIntervalMs?: number;
     onSoldOut: (ids: string[]) => void;
-    /** Whether guest ordering was open when the page rendered (ORD-7); polls keep it current. */
+    /** Whether ordering was open at render; polls keep it current. */
     initialOpen?: boolean;
   },
 ) {
@@ -46,7 +45,7 @@ export function useMenuAvailability(
       const soldOut: string[] = [];
       const restocked: string[] = [];
       for (const { id, available } of changes) {
-        // Items added after the page loaded wait for a reload; only known items change state.
+        // Items added after load wait for a reload.
         if (!(id in next) || next[id] === available) continue;
         next[id] = available;
         (available ? restocked : soldOut).push(id);
@@ -54,7 +53,7 @@ export function useMenuAvailability(
       if (!soldOut.length && !restocked.length) return;
       current.current = next;
       setAvailable(next);
-      // Sold-out items leave the guest's choices; the server still rechecks at submission.
+      // The server still rechecks at submission.
       if (soldOut.length) soldOutHandler.current(soldOut);
       setAnnouncement(
         [
@@ -84,7 +83,6 @@ export function useMenuAvailability(
           setAnnouncement(parsed.data.open ? menuCopy.reopened : menuCopy.paused);
         }
       } catch {
-        // Keep the last known state; the next poll retries.
       } finally {
         inFlight = false;
       }
@@ -101,12 +99,12 @@ export function useMenuAvailability(
     };
   }, [apply, pollIntervalMs]);
 
-  /** Marks items sold out immediately, e.g. when the server refused them at submission. */
+  /** Mark items sold out now, e.g. after a server refusal. */
   const markSoldOut = useCallback(
     (ids: readonly string[]) => apply(ids.map((id) => ({ id, available: false }))),
     [apply],
   );
-  /** The server refused a submission because ordering closed; show it at once. */
+  /** The server refused because ordering closed. */
   const markClosed = useCallback(() => {
     openRef.current = false;
     setOpen(false);

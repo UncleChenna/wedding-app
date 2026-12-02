@@ -1,8 +1,6 @@
-# Shared project config.
-# Keep personal model/account preferences in ~/.codex/config.toml.
+# Shared project config; personal preferences go in ~/.codex/config.toml.
 
-# No AI attribution in commits (AGENTS.md → "No AI attribution"). An empty
-# string disables Codex's Co-authored-by trailer. Must stay above any [table].
+# Empty string disables the Co-authored-by trailer. Must stay above any [table].
 commit_attribution = ""
 
 [features]

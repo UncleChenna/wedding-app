@@ -54,7 +54,7 @@ async function HostScreenContent() {
   );
 }
 
-/** /host: a table host's PIN sign-in, then the open orders for their tables (TICKET-082). */
+/** /host: PIN sign-in, then open orders for the host's tables. */
 export function HostScreen() {
   return (
     <Suspense fallback={<StaffEntry role="host" />}>

@@ -1,7 +1,7 @@
 import type { GuestSnapshot } from "../lib/guest-snapshot";
 import type { createGuestSnapshotStore, SnapshotAuthority } from "./guest-snapshot-store";
 
-/** Caller holds the existing shell publication Web Lock for the entire operation. */
+/** Caller holds the shell publication lock. */
 export function createGuestSnapshotRuntime(options: {
   store: ReturnType<typeof createGuestSnapshotStore>;
   authority: () => Promise<SnapshotAuthority | null>;
@@ -18,7 +18,7 @@ export function createGuestSnapshotRuntime(options: {
   return {
     read: async (expectedSession: string): Promise<GuestSnapshot | null> => {
       const authority = await options.authority();
-      // A stale window cannot read or erase the replacement session's private cache.
+      // A stale window can't touch the replacement session's cache.
       if (!active(authority) || authority.session !== expectedSession) return null;
       return options.store.current(authority);
     },
@@ -54,7 +54,7 @@ export function createGuestSnapshotRuntime(options: {
           !response.headers.get("Content-Type")?.startsWith("application/json")
         )
           return { state: "unavailable" };
-        // A streaming limit bounds both the lock duration and decoded response memory.
+        // Bounds lock time and response memory.
         const readBody = async () => {
           if (!response.body) throw new Error("Snapshot body missing");
           const reader = response.body.getReader();
@@ -85,8 +85,7 @@ export function createGuestSnapshotRuntime(options: {
         if (!active(current) || current.session !== authority.session)
           return { state: "unavailable" };
         if (snapshot.expiresAt < authority.expiresAt) {
-          // The old shell embeds its previous deadline. Never keep its camera
-          // authority after the live endpoint reveals a shorter session policy.
+          // Drop the old shell's camera authority if the live session policy is shorter.
           if (!(await options.store.discard(generation))) return { state: "unavailable" };
           await options.denied();
           return { state: "denied" };

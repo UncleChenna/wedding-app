@@ -1,10 +1,8 @@
 import { z } from "zod";
 
 /**
- * Live updates for staff stations (ADR 0024, TICKET-033). Each station listens on one private
- * Broadcast topic; only the server publishes. Messages are notifications, not data: they carry
- * ids and statuses, never names or dietary notes. The client refetches details from its REST
- * endpoint, which already applies that station's projection (TICKET-128).
+ * Station live updates (ADR 0024): one private Broadcast topic per station, server-published.
+ * Messages carry ids and statuses only; clients refetch details from REST.
  */
 export const STATIONS = ["gate", "kitchen", "bar"] as const;
 export type Station = (typeof STATIONS)[number];
@@ -24,7 +22,7 @@ const checkInRecorded = z.strictObject({
   conflict: z.boolean(),
 });
 
-/** Every event a station can receive, and exactly the fields it may carry. */
+/** Every event a station can receive, with its allowed fields. */
 export const stationEvents = {
   kitchen: { "order.changed": orderChanged },
   bar: { "order.changed": orderChanged },
@@ -35,7 +33,7 @@ export type StationEvent<S extends Station> = keyof (typeof stationEvents)[S] & 
 export type StationPayload<S extends Station, E extends StationEvent<S>> =
   (typeof stationEvents)[S][E] extends z.ZodType<infer T> ? T : never;
 
-/** The token a station browser receives from its `/api/<station>/realtime-token` route. */
+/** From `/api/<station>/realtime-token`. */
 export const realtimeTokenSchema = z.strictObject({
   token: z.string().min(1),
   expiresAt: z.iso.datetime(),

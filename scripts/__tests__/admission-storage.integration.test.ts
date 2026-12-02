@@ -21,7 +21,6 @@ async function installProposal(
 ) {
   await tx.unsafe(`create schema "${namespace}"`);
   await tx.unsafe(`set local search_path to "${namespace}", pg_catalog`);
-  // Exercise the final generated migrations, including populated backfill fixtures.
   const journal = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")) as {
     entries: { tag: string }[];
   };
@@ -35,8 +34,7 @@ async function installProposal(
   await options.beforeBackfill?.(tx);
   await applyProposal(tx, namespace, "drizzle/0017_admission-backfill.sql");
   await applyProposal(tx, namespace, "drizzle/0018_admission-guards.sql");
-  // The current local seed reset also covers later import and scan-note tables.
-  // Install its real generated migrations for the historical reset rehearsal.
+  // The seed reset touches later tables too, so install the real migrations.
   for (const migration of journal.entries.filter(
     (entry) =>
       entry.tag === "0021_guest-import-batches" ||
@@ -263,7 +261,6 @@ describe.runIf(process.env.RUN_ADMISSION_DB_TESTS === "1")("admission storage", 
       );
       const stored = await tx`select result from scan_events where invitation_id=${invitationId}`;
       expect(stored.map((row) => row.result).sort()).toEqual([...results].sort());
-      // Preserve a conflicting offline physical report without increasing canonical admissions.
       await tx`insert into scan_events(client_event_id,invitation_id,staff_id,device_id,reported_at,reported_result,result,reported_people,admitted_people,conflict,source)
         values (${excessId},${invitationId},${staffId},${deviceId},'2026-12-19T12:01:00Z','valid','already_used',1,0,true,'offline')`;
       const [counts] =
@@ -288,7 +285,7 @@ describe.runIf(process.env.RUN_ADMISSION_DB_TESTS === "1")("admission storage", 
   it.runIf(process.env.ADMISSION_SCHEMA_PROPOSAL === "1")(
     "rejects bulk evidence removal and source truncation",
     async () => {
-      // Only exercise TRUNCATE against a private, rolled-back proposal schema, never public data.
+      // TRUNCATE only a private, rolled-back schema.
       await storageTransaction(async (tx) => {
         const invitationId = randomUUID();
         await tx`insert into invitations(id,token,status) values (${invitationId},${randomUUID().replaceAll("-", "")},'rsvp_yes')`;
@@ -297,7 +294,7 @@ describe.runIf(process.env.RUN_ADMISSION_DB_TESTS === "1")("admission storage", 
         for (const table of ["scan_events", "admission_counters", "rsvps", "guests"]) {
           await expect(
             tx.savepoint(async (sp) => {
-              // Fixed allowlist; CASCADE includes only foreign-key targets in this isolated schema.
+              // CASCADE only reaches FK targets in this isolated schema.
               await sp.unsafe(`truncate table "${table}" cascade`);
             }),
           ).rejects.toMatchObject({ code: "42501" });
@@ -316,8 +313,7 @@ describe.runIf(process.env.RUN_ADMISSION_DB_TESTS === "1")("admission storage", 
   it.runIf(process.env.ADMISSION_SCHEMA_PROPOSAL === "1")(
     "serializes two transactions competing for the last admission",
     async () => {
-      // A separate committed synthetic schema is needed for two connections to see the fixture.
-      // Its random name is created here and removed here; public application tables are untouched.
+      // A committed schema so two connections can see the fixture; created and dropped here.
       const namespace = "admission_test_" + randomUUID().replaceAll("-", "");
       const invitationId = randomUUID(),
         staffId = randomUUID(),
@@ -345,7 +341,7 @@ describe.runIf(process.env.RUN_ADMISSION_DB_TESTS === "1")("admission storage", 
           firstReady.resolve();
           await releaseFirst.promise;
         });
-        // Observe rejection immediately so a connection failure cannot strand the synchronization.
+        // Observe rejection immediately so a failure can't strand the sync.
         void first.catch((error: unknown) => firstReady.reject(error));
         transactions = [first];
         await firstReady.promise;

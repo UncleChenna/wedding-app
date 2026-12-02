@@ -15,8 +15,7 @@ export function requestRateLimit(
     {
       headers: requestHeaders,
       platform,
-      // Purpose separation lives in rateLimitIdentity. Never derive identity from cookies.
-      // Non-Vercel hosts share one bucket, ignoring all client-supplied proxy headers.
+      // Never derive identity from cookies. Non-Vercel hosts share one bucket and ignore proxy headers.
       key: platform === "vercel" ? serverEnv.STAFF_SESSION_SECRET : "local-shared-request-budget",
     },
     scope,
@@ -24,7 +23,7 @@ export function requestRateLimit(
   );
 }
 
-/** Actions enforce this themselves, even when invoked through another route. */
+/** Actions enforce this themselves. */
 export async function actionRateLimit(scope: RequestBudget["scope"]) {
   return requestRateLimit(await headers(), scope);
 }

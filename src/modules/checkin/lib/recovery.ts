@@ -23,7 +23,7 @@ export type RecoveryRecord = z.infer<typeof recoveryRecordSchema>;
 export type RecoveryExport = z.infer<typeof recoveryExportSchema>;
 export const RECOVERY_BODY_LIMIT = 128 * 1024;
 
-/** Stable intent identity; session fingerprints and other local metadata never leave the device. */
+/** Stable intent identity; local metadata never leaves the device. */
 export function recoveryRecordIdentity(record: RecoveryRecord): string {
   const { actor, event } = record;
   return JSON.stringify([

@@ -12,7 +12,7 @@ export type PublicEventDetails = Readonly<
     | "rsvpLockAt"
   >
 > & { readonly coupleNames: readonly [string, string] };
-/** Format a date-only value without shifting it into a visitor's previous day. */
+/** Format a date-only value without timezone shifting. */
 export function eventDateLabel(value: string) {
   return new Intl.DateTimeFormat("en-GB", {
     weekday: "long",

@@ -17,9 +17,7 @@ type Dependencies = {
   now: number;
 };
 
-/** Internal service: caller must resolve the personal invitation credential first.
- * Never expose this as an unauthenticated action accepting a database ID.
- */
+/** Caller resolves the invitation credential first; never expose this by database id. */
 export function issueGatePassFrom(
   db: Pick<Db, "select">,
   identity: { id: string; tokenVersion: number },

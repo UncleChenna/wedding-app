@@ -97,14 +97,12 @@ test.describe("own offline pass", () => {
     await page.reload();
     await expect(page.getByRole("heading", { name: "Ada Offline" })).toBeVisible();
     await expect(page.getByText("This is your offline copy.", { exact: false })).toBeVisible();
-    // A queued connectivity event is not proof the browser has reconnected.
     const offlineDocument = await page.evaluate(() => performance.timeOrigin);
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(offlineDocument);
-    // Pointer refresh remains available offline, as does the keyboard refresh below.
     await Promise.all([
       page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame()),
       page.getByRole("button", { name: "Refresh pass" }).click(),
@@ -183,8 +181,7 @@ test.describe("own offline pass", () => {
         mkdirSync(dir, { recursive: true });
         await page.screenshot({ path: dir + "/" + width + ".png", fullPage: true });
       }
-    // The timestamp is unchanged offline and can match the old document before reload.
-    // Await the real refresh navigation before testing a different private URL.
+    // Wait for the refresh navigation before opening another private URL.
     await Promise.all([
       page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame()),
       page.getByRole("button", { name: "Refresh pass" }).press("Enter"),

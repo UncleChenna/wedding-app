@@ -10,7 +10,7 @@ export interface GatePrintInvitation {
   guests: { name: string; isPrimary: boolean }[];
 }
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
-/** Names are currently free text; use the last word as the surname sorting key. */
+/** Names are free text; sort by the last word. */
 const surname = (name: string) => name.trim().split(/\s+/).at(-1) ?? "";
 export function buildGatePrintRows(invitations: readonly GatePrintInvitation[]) {
   return invitations
@@ -36,7 +36,7 @@ export function buildGatePrintRows(invitations: readonly GatePrintInvitation[]) 
         tableNumber: invitation.tableNumber,
         admittedPeople,
         remaining: partySize === null ? null : Math.max(0, partySize - admittedPeople),
-        // Unusually large groups get a write-in total instead of an unbounded box array.
+        // Large groups get a write-in total instead of boxes.
         marks:
           partySize !== null && partySize >= 0 && partySize <= 24
             ? Array.from({ length: partySize }, (_, index) => index < admittedPeople)

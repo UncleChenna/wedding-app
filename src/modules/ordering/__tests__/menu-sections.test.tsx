@@ -85,7 +85,6 @@ it("disables and clears an item that sells out while the page is open, and annou
     { id: WINE, available: true },
   ];
   await tick();
-  // The cleared choice does not come back on restock.
   expect(screen.getByLabelText("Jollof rice quantity")).toHaveValue(0);
 });
 

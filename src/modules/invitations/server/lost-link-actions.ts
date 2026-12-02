@@ -25,8 +25,7 @@ export async function requestInvitationLink(
     },
   );
   if (result.status === "received") return result;
-  // React resets successful action submissions even when they return validation errors.
-  // Supply bounded defaults for this same guest's retry; never return matched guest data.
+  // React resets the form even on validation errors; return bounded defaults, never matched guest data.
   return {
     ...result,
     fields: {

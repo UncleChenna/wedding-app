@@ -48,7 +48,7 @@ export function installationMetadata(id: string): Metadata {
       ],
     },
     appleWebApp: { capable: true, statusBarStyle: "default", startupImage: startupImages(id) },
-    // Next emits the standard mobile-web-app-capable; Apple startup images also need this legacy name.
+    // Apple startup images still need the legacy meta name.
     other: { "apple-mobile-web-app-capable": "yes" },
   };
 }

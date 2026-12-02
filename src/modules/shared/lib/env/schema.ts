@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-/**
- * Environment variable schemas. Every variable is documented in `.env.example`.
- * This file is runtime-agnostic so scripts (seed, drizzle config) can reuse it.
- */
+/** Env schemas, documented in `.env.example`. Runtime-agnostic so scripts can reuse them. */
 
 const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
 
@@ -21,7 +18,7 @@ export const serverEnvSchema = z.object({
       "STAFF_SESSION_SECRET must be 32 random bytes encoded as lowercase hex",
     )
     .default(""),
-  /** Signs short-lived station Realtime tokens (ADR 0024, TICKET-033). Empty turns live updates off. */
+  /** Signs station Realtime tokens (ADR 0024). Empty disables live updates. */
   SUPABASE_JWT_SECRET: z
     .string()
     .refine((value) => value === "" || value.length >= 32, {

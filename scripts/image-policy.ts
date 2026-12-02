@@ -36,8 +36,7 @@ function hasValue(value: ts.JsxAttributeValue | undefined): boolean {
 
 function reservedFillParent(node: ImageNode): boolean {
   let parent = ts.isJsxOpeningElement(node) ? node.parent.parent : node.parent;
-  // Conditional rendering does not introduce a DOM parent. Stop at the first
-  // actual JSX element so an unreserved inner wrapper cannot borrow an ancestor.
+  // Stop at the first real JSX element so an inner wrapper can't borrow an ancestor.
   while (
     ts.isParenthesizedExpression(parent) ||
     ts.isConditionalExpression(parent) ||
@@ -53,7 +52,7 @@ function reservedFillParent(node: ImageNode): boolean {
   );
 }
 
-/** Audit explicit next/image contracts. Dynamic prop values still require browser verification. */
+/** Audit next/image usage; dynamic props still need browser checks. */
 export function imagePolicyProblems(source: string, rasterRenderer = false): string[] {
   const file = ts.createSourceFile(
     "image-policy.tsx",

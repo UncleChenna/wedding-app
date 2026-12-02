@@ -21,7 +21,7 @@ export async function writeSeedData(tx: SeedTransaction, data: SeedData) {
   await tx.insert(schema.rsvps).values(data.rsvps);
   await tx.insert(schema.checkIns).values(data.checkIns);
   await tx.insert(schema.scanEvents).values(data.scanEvents);
-  // Admission triggers use the clock; normalize only this synthetic seed transaction.
+  // Admission triggers use the clock; normalize it for this seed only.
   await tx.update(schema.admissionCounters).set({ updatedAt: SEED_TIME });
   await tx.insert(schema.menuItems).values(data.menuItems);
   await tx.insert(schema.orders).values(data.orders);

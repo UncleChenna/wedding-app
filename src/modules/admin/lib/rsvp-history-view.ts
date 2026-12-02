@@ -14,7 +14,7 @@ const snapshot = z.object({
   ),
 });
 export type HistorySnapshot = z.infer<typeof snapshot>;
-/** Strip everything outside the audit display contract, including unknown legacy fields. */
+/** Strip anything outside the display contract. */
 export function historySnapshot(
   value: unknown,
   meals: ReadonlyMap<string, string> = new Map(),

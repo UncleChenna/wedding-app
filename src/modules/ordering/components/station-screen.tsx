@@ -26,7 +26,6 @@ async function StationScreenContent({ station }: { station: BoardStation }) {
   } catch {
     log.warn("staff session unavailable");
   }
-  // Signed out (or the check failed): the shared PIN sign-in, exactly as before.
   if (!signedIn) return <StaffEntry role={station} />;
 
   let menu: MenuItem[] = [];
@@ -70,7 +69,7 @@ async function StationScreenContent({ station }: { station: BoardStation }) {
   );
 }
 
-/** /kitchen and /bar: the station's PIN sign-in, then its live board (ORD-4, TICKET-076/077). */
+/** /kitchen and /bar: PIN sign-in, then the live board. */
 export function StationScreen({ station }: { station: BoardStation }) {
   return (
     <Suspense fallback={<StaffEntry role={station} />}>

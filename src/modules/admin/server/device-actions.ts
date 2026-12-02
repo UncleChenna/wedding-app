@@ -9,7 +9,7 @@ import { deviceCopy, deviceIdSchema, deviceNameSchema, type DeviceFormState } fr
 import { withCurrentAdminAccess } from "./current-admin-access";
 import { renameDevice } from "./device-repository";
 
-/** Renames a registered device. Checks admin access itself, like every admin action. */
+/** Renames a registered device; checks admin access itself. */
 export async function renameDeviceAction(
   _previous: DeviceFormState,
   form: FormData,

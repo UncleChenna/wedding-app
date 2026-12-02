@@ -4,7 +4,7 @@ export interface ScannerIdentity {
   expiresAt: number;
 }
 
-/** Replacement messages may retain only the matching, no-shorter server-issued session. */
+/** Keep only the matching, no-shorter server-issued session. */
 export function scannerInvalidated(data: unknown, identity?: ScannerIdentity): boolean {
   if (
     typeof data !== "object" ||

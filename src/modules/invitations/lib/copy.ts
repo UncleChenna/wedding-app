@@ -1,9 +1,8 @@
 import { defaultInvitationVoice } from "@/modules/shared/lib/invitation-voice-values";
 
-/** Approved PRD wording; messages.ts fills placeholders without editing the copy. */
+/** Approved PRD wording; messages.ts fills placeholders. */
 export const invitationVoice = defaultInvitationVoice;
 
-/** Other PRD voices remain available for the later settings-driven renderer. */
 export const invitationMessages = {
   whatsapp: {
     warm: "Hi {GuestName}, two hearts, one date, and a seat with your name on it. {Couple} are getting married, and the day won't feel whole without you. Your personal invitation is waiting here: {Link}. Open it to RSVP and add anyone tagging along. Keep this link safe: it becomes your entry pass on the day.",

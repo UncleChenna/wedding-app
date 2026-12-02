@@ -13,7 +13,7 @@ const log = createLogger({ module: "admin-guest-list" });
 export type GuestListResult =
   { ok: true; invitations: GuestListInvitation[] } | { ok: false; message: string };
 
-/** Authorize before any database/settings read, including RSC navigation requests. */
+/** Authorize before any read, including RSC navigation. */
 export async function getGuestList(): Promise<GuestListResult> {
   await requireAdminPageAccess();
   try {
@@ -25,7 +25,6 @@ export async function getGuestList(): Promise<GuestListResult> {
           token: invitations.token,
           tokenVersion: invitations.tokenVersion,
           status: invitations.status,
-          householdName: invitations.householdName,
           side: invitations.side,
           tableId: invitations.tableId,
           tableNumber: tables.number,
@@ -36,7 +35,7 @@ export async function getGuestList(): Promise<GuestListResult> {
         .leftJoin(rsvps, eq(rsvps.invitationId, invitations.id))
         .leftJoin(tables, eq(tables.id, invitations.tableId))
         .orderBy(asc(invitations.createdAt), asc(invitations.id)),
-      // A separate ordered query prevents households being duplicated by members.
+      // Separate query so guests aren't duplicated per member.
       db
         .select({ id: guests.id, invitationId: guests.invitationId, name: guests.name })
         .from(guests)
@@ -52,10 +51,7 @@ export async function getGuestList(): Promise<GuestListResult> {
       ok: true,
       invitations: rows.map((row) => {
         const members = grouped.get(row.id) ?? [];
-        const name =
-          row.householdName ||
-          members.map((member) => member.name).join(" & ") ||
-          "Unnamed invitation";
+        const name = members.map((member) => member.name).join(" & ") || "Unnamed invitation";
         const sharing = prepareSharingInvitation(
           { ...row, name },
           settings,
@@ -78,7 +74,7 @@ export async function getGuestList(): Promise<GuestListResult> {
       }),
     };
   } catch {
-    // No names, contacts, tokens or database messages enter logs or error responses.
+    // No personal data or database messages in logs or errors.
     log.warn("Guest list unavailable");
     return { ok: false, message: "Your guest list couldn't load. Please try again shortly." };
   }

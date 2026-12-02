@@ -25,10 +25,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 const stepButton =
   "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-surface text-foreground hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
 
-/**
- * Number input with − and + buttons. Arrow keys step, Home/End jump to the bounds, and a
- * typed value is clamped to [min, max] when the field loses focus.
- */
+/** Number input with − and +. Arrows step, Home/End jump to bounds, typed values clamp on blur. */
 export function QuantityStepper({
   label,
   id,
@@ -49,7 +46,7 @@ export function QuantityStepper({
   const ids = useFieldIds({ id, hint, error });
   const [internal, setInternal] = useState(clamp(defaultValue ?? min, min, max));
   const current = value ?? internal;
-  // While typing, keep the raw text so the field can be cleared and retyped.
+  // Keep raw text while typing so the field can be cleared.
   const [draft, setDraft] = useState<string | null>(null);
 
   const commit = (next: number) => {
@@ -76,7 +73,7 @@ export function QuantityStepper({
 
   const stepFromButton = (delta: number) => {
     const next = clamp(current + delta, min, max);
-    // A newly disabled button cannot retain keyboard focus reliably across browsers.
+    // A disabled button can't reliably keep focus.
     if (next === min || next === max) inputRef.current?.focus();
     commit(next);
   };

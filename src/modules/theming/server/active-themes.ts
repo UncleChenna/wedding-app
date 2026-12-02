@@ -14,7 +14,7 @@ export async function getStoredActiveThemes() {
   cacheLife({ stale: 300, revalidate: 30, expire: 300 });
   const result = await readStoredThemes(
     async () => {
-      // Keep env/database initialization inside the fallback boundary.
+      // Keep env/database init inside the fallback.
       let timeout: ReturnType<typeof setTimeout> | undefined;
       try {
         return await Promise.race([
@@ -34,7 +34,7 @@ export async function getStoredActiveThemes() {
   return result.themes;
 }
 
-/** Internal only. Admin actions must authorize before calling this service. */
+/** Admin actions authorize first. */
 export async function activateThemeSelection(input: unknown): Promise<void> {
   const { reviewed, ...selection } = selectionSchema
     .extend({

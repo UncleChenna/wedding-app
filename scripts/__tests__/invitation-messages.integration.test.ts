@@ -12,7 +12,7 @@ type Transaction = Parameters<Parameters<typeof database.transaction>[0]>[0];
 async function exercise(run: (tx: Transaction) => Promise<void>) {
   try {
     await database.transaction(async (tx) => {
-      // Isolate the singleton inside this rolled-back transaction; seeded data is restored.
+      // Isolated inside a rolled-back transaction.
       await tx.delete(schema.eventSettings);
       await run(tx);
       throw rollback;

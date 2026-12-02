@@ -18,7 +18,7 @@ const guest = z
   })
   .refine((value) => value.admittedSoFar <= value.partySize);
 
-/** A transient response, not a persistent/offline snapshot or an admission receipt. */
+/** Transient response; not a snapshot or admission receipt. */
 export const scanReadResultSchema = z.discriminatedUnion("state", [
   z
     .strictObject({ state: z.literal("valid"), guest })

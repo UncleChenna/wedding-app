@@ -68,7 +68,6 @@ describe.runIf(process.env.RUN_STAFF_ADMIN_DB_TESTS === "1")("admin staff PIN li
     expect(stored?.pin_hash).toMatch(/^scrypt\$/);
     expect(await pins.verifyStaffPin(result.pin, stored?.pin_hash ?? "")).toBe(true);
     expect(new Date(stored?.pin_expires_at ?? 0).toISOString()).toBe("2026-12-20T05:00:00.000Z");
-    // Nothing that reads the list ever gets the PIN back.
     expect(JSON.stringify(await repo.listStaff(database, now))).not.toContain(result.pin);
   });
 

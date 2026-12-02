@@ -1,4 +1,4 @@
-/** "Sun 20 Dec, 06:00" in venue time; the UTC fallback is labelled so it can't be misread. */
+/** "Sun 20 Dec, 06:00" in venue time; the UTC fallback is labelled. */
 export function formatStaffExpiry(instant: Date, timeZone: string | null): string {
   const options: Intl.DateTimeFormatOptions = {
     weekday: "short",

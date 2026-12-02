@@ -42,16 +42,13 @@ function mix(seed: string, target: string, amount: number): string {
   const to = hexToRgb(target);
   return rgb(
     from.map((channel, index) => {
-      // Both tuples have exactly three channels; map indexes are 0, 1 and 2.
       const targetChannel = to[index] ?? channel;
       return channel + (targetChannel - channel) * amount;
     }),
   );
 }
 
-/** Move towards an achromatic endpoint only as far as required for text contrast.
- * Check rounded output bytes, not an unrounded floating-point colour.
- */
+/** Move toward an achromatic endpoint only as far as text contrast needs, checking rounded bytes. */
 function readable(seed: string, backgrounds: readonly string[], endpoint: string): string {
   for (let step = 0; step <= 255; step++) {
     const candidate = mix(seed, endpoint, step / 255);
@@ -65,9 +62,9 @@ function foreground(background: string): string {
   return contrastRatio(black, background) >= contrastRatio(white, background) ? black : white;
 }
 
-/** Pure draft generation: no persistence, registry mutation or automatic activation.
- * Neutral surfaces and all status tokens come from the approved scheme baseline.
- * Seed colours remain exact decorative fills; text/control versions are adjusted for AA.
+/**
+ * Pure draft generation. Surfaces and statuses come from the scheme baseline; seed colours stay
+ * exact for fills, text versions are adjusted for AA.
  */
 export function generateTheme(input: unknown): GeneratedThemeResult {
   const parsed = inputSchema.safeParse(input);

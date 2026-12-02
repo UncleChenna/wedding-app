@@ -44,8 +44,7 @@ export function OfflineQueueStatus({ session, expiresAt }: { session: string; ex
       void update(false);
     };
     const prepared = () => {
-      // Preparation may finish while an older probe is still reading unavailable
-      // state. Wait for that probe, then perform a fresh read instead of coalescing it.
+      // Wait for an older probe, then read fresh instead of coalescing.
       const prior = flight.current?.promise ?? Promise.resolve();
       void prior.then(async () => {
         if (generation.current !== mountedGeneration) return;

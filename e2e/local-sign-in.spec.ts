@@ -5,8 +5,7 @@ import { assertDatabaseTarget } from "../scripts/database-target";
 import { localBudgetIdentity } from "./support/local-budget-identity";
 
 /**
- * TICKET-250: the local-only shared code 000000 opens admin and every staff station on a local
- * production build. Run with a fresh allowlisted address:
+ * Local-only code 000000 opens admin and every staff station. Run with a fresh allowlisted address:
  *   E=local-$RANDOM@example.test; ADMIN_EMAIL_ALLOWLIST=$E LOCAL_SIGN_IN_TEST_EMAIL=$E \
  *   STAFF_SESSION_SECRET=$(openssl rand -hex 32) RUN_LOCAL_SIGN_IN_E2E=1 \
  *   pnpm exec playwright test e2e/local-sign-in.spec.ts --project=mobile
@@ -54,9 +53,9 @@ test.describe("local sign-in code", () => {
     await expect(page.getByText("That code couldn’t be verified.", { exact: false })).toBeVisible();
     await page.getByLabel("Sign-in code").fill("000000");
     await page.getByRole("button", { name: "Verify code" }).click();
-    await expect(page.getByRole("status", { name: "Account status" })).toHaveText(
-      "You’re signed in.",
-    );
+    await expect(
+      page.getByRole("heading", { name: "You’re signed in", exact: true }),
+    ).toBeVisible();
 
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin$/);

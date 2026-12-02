@@ -10,7 +10,7 @@ import { themes } from "../themes";
 
 const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 
-/** The declarations inside `@utility <name> { ... }` (no nested blocks are used). */
+/** Declarations inside `@utility <name> { ... }`. */
 function utility(name: string): Record<string, string> {
   const match = new RegExp(`@utility ${name} \\{([^}]*)\\}`).exec(css);
   if (!match?.[1]) throw new Error(`@utility ${name} missing from globals.css`);
@@ -26,7 +26,7 @@ function utility(name: string): Record<string, string> {
   );
 }
 
-/** Evaluate a clamp(min, a rem + b vw, max) at a viewport width, in px. */
+/** clamp(min, a rem + b vw, max) at a viewport width, in px. */
 function clampPx(value: string, viewport: number): number {
   const m = /clamp\(([\d.]+)rem,\s*([\d.]+)rem \+ ([\d.]+)vw,\s*([\d.]+)rem\)/.exec(value);
   if (!m) return Number.parseFloat(value) * (value.endsWith("rem") ? 16 : 1);

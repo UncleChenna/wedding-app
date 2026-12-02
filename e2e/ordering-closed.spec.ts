@@ -61,7 +61,6 @@ test.describe("ordering open and closed", () => {
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Send order" })).toHaveCount(0);
 
-    // The server refuses a guest order directly, whatever the page shows.
     const refused = await request.post("/api/orders", {
       data: {
         clientRequestId: randomUUID(),

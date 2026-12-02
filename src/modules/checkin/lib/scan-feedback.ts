@@ -3,18 +3,14 @@ export type ScanFeedback = {
   vibrate?: (duration: number) => boolean;
 };
 
-/** Call after publishing the visual result. Optional feedback never gates that result. */
+/** Call after showing the visual result; feedback is optional. */
 export function requestScanFeedback(feedback: ScanFeedback): void {
   try {
-    void Promise.resolve(feedback.play?.()).catch(() => {
-      // Browser policy may reject audio; the visual result remains authoritative.
-    });
+    void Promise.resolve(feedback.play?.()).catch(() => {});
   } catch {
-    // Some browser audio implementations throw before returning a promise.
+    // Some audio implementations throw synchronously.
   }
   try {
     feedback.vibrate?.(80);
-  } catch {
-    // Unsupported/blocked haptics must not interrupt scanning.
-  }
+  } catch {}
 }

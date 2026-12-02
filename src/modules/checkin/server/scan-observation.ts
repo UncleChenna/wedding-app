@@ -6,9 +6,9 @@ import { registeredDevices, scanEvents, staff } from "@/modules/shared/server/db
 import type { AdmissionActor } from "../lib/online-admission";
 import { observationInputSchema, type ScanObservation } from "../lib/scan-observation";
 
-/** Server-only contract: actor comes from authenticated session, never request JSON.
- * Manual lookup callers supply a server-resolved invitation/verdict, not a raw name/token.
- * A scan observation is zero-person evidence, never an admission receipt.
+/**
+ * Actor comes from the session, never JSON. Manual lookups pass a server-resolved verdict.
+ * An observation is zero-person evidence, never an admission.
  */
 export function recordScanObservation(
   database: Pick<Db, "transaction">,

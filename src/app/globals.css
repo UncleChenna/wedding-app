@@ -1,10 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Tailwind's default palette, fonts, radii and shadows are
- * removed so that every utility resolves to a theme variable (--t-*). The
- * variables are set on :root by the root layout from the light and dark theme JSON
- * (src/modules/theming), switched by prefers-color-scheme. See docs/theming.md.
+ * Design tokens. Tailwind defaults are removed so every utility resolves to a theme variable (--t-*).
+ * Set on :root from the light and dark themes. See docs/theming.md.
  */
 @theme {
   --color-*: initial;
@@ -47,7 +45,7 @@
 
   --font-display: var(--t-font-display), ui-serif, Georgia, serif;
   --font-sans: var(--t-font-body), ui-sans-serif, system-ui, sans-serif;
-  /* The couple's names only; falls back to the display font when a theme has no script font. */
+  /* Couple's names only; falls back to the display font. */
   --font-script: var(--t-font-script, var(--t-font-display)), ui-serif, Georgia, serif;
 
   --radius-sm: var(--t-radius-sm);
@@ -59,7 +57,6 @@
   --shadow-lg: var(--t-shadow-lg);
 }
 
-/* Shared accessibility timing contract: identical across colour themes. */
 :root {
   --motion-duration-control: 180ms;
   --motion-duration-enter: 240ms;
@@ -78,7 +75,7 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* A sticky ActionBar must never hide the field that has focus: scroll it clear of the bar. */
+  /* Scroll focused fields clear of a sticky ActionBar. */
   @media (width < 48rem) {
     html:has([data-action-bar="sticky"]) {
       scroll-padding-bottom: 9rem;
@@ -108,7 +105,6 @@
   }
 }
 
-/* Shared CSS entrances; no client runtime required. */
 .motion-fade-in {
   animation: fade-in var(--motion-duration-enter) var(--motion-easing) both;
 }
@@ -159,11 +155,7 @@
   }
 }
 
-/*
- * Optional theme paper texture (THM-1). The SVG is a mask painted in the theme's
- * foreground colour at the theme's strength, so it adds no colours of its own.
- * Rendered only on guest pages by <ThemePattern>, and only when the theme defines it.
- */
+/* Optional paper texture: an SVG mask in the theme foreground, so it adds no colour. Guest pages only. */
 @layer base {
   .theme-pattern {
     position: fixed;
@@ -198,9 +190,8 @@
 }
 
 /*
- * Typography scale (design principles §2, §9). Named styles instead of ad hoc sizes;
- * the list and its intended uses live in src/modules/theming/lib/typography.ts.
- * Fluid sizes: headings ≥32px at 375px and ≥48px at 1280px.
+ * Typography scale; uses are listed in src/modules/theming/lib/typography.ts.
+ * Headings ≥32px at 375px and ≥48px at 1280px.
  */
 @utility type-script {
   font-family: var(--t-font-script, var(--t-font-display));

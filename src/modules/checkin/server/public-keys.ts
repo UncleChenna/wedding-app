@@ -4,10 +4,7 @@ import { logger } from "@/modules/shared/lib/logger";
 
 import { gatePublicKeys, loadGateSigningKeys } from "./signing";
 
-/**
- * Response for GET /api/gate-keys: the public keys scanners use to verify passes offline.
- * Public keys are safe to publish; a short cache lets rotation reach devices within minutes.
- */
+/** GET /api/gate-keys: public keys for offline verification. Short cache so rotation spreads in minutes. */
 export function gatePublicKeysResponse(
   env: Record<string, string | undefined> = process.env,
 ): Response {

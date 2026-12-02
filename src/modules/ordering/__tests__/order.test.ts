@@ -93,7 +93,7 @@ describe("order submission schema", () => {
   });
 });
 
-/** An idempotent fake server: it commits, then the network can still lose its answer. */
+/** Idempotent fake server that commits, then may lose its answer. */
 function fakeServer(lose: number) {
   const stored = new Map<string, { id: string; body: string }>();
   let calls = 0;

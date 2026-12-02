@@ -195,7 +195,7 @@ button.primary {
   }
 }
 
-/* Match the shared ActionBar's thumb reach and safe-area behavior. */
+/* Match ActionBar's thumb reach and safe area. */
 .action-bar {
   position: sticky;
   bottom: 0;

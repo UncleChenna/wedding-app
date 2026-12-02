@@ -7,7 +7,7 @@ import { themes } from "../src/modules/theming/themes";
 import { applyTheme } from "./support/theme";
 import { scanA11y } from "./support/axe";
 
-// Synthetic database evidence only. This test never invokes /api/alerts/drain or Meta.
+// Database fixtures only; never calls the drain or Meta.
 test.describe("staff WhatsApp health", () => {
   test.skip(process.env.RUN_WHATSAPP_BOARD_E2E !== "1", "Needs isolated staff fixtures");
   test.describe.configure({ mode: "serial" });
@@ -86,7 +86,7 @@ test.describe("staff WhatsApp health", () => {
         fullPage: true,
       });
     }
-    // Status polling is allowed to refresh evidence, but must not replay the failed message.
+    // Polling may refresh evidence but must not resend the failed message.
     await page.reload();
     await expect(warning).toBeVisible();
     const [alert] = await db`select attempts from order_alerts where station_order_id=${ticketId}`;

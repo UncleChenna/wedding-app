@@ -6,7 +6,6 @@ import { QrCode } from "@/modules/shared/components/ui/qr-code";
 
 import type { PassResolution } from "../lib/pass-eligibility";
 
-/** Provisional guest copy (design principles §8); one heading and one sentence per state. */
 export const gatePassCopy = {
   replaced: {
     title: "This pass has been replaced",
@@ -37,7 +36,7 @@ function partySizeLabel(count: number) {
   return count === 1 ? "1 guest" : `${count} guests`;
 }
 
-/** Read-only pass display. It holds no RSVP controls and never links to the personal invitation. */
+/** Read-only pass; no RSVP controls or link to the personal invitation. */
 export function GatePass({ resolution, passUrl }: { resolution: PassResolution; passUrl: string }) {
   if (resolution.state !== "valid") {
     const copy = gatePassCopy[resolution.state];
@@ -56,16 +55,11 @@ export function GatePass({ resolution, passUrl }: { resolution: PassResolution; 
   }
 
   const { pass } = resolution;
-  const heading = pass.names.join(" & ") || pass.householdName || "Our dear guest";
+  const heading = pass.names.join(" & ") || "Our dear guest";
   return (
     <CenteredPanel
       eyebrow="Your gate pass"
       title={<span className="wrap-anywhere">{heading}</span>}
-      description={
-        pass.householdName && pass.names.length > 0 ? (
-          <span className="wrap-anywhere">{pass.householdName}</span>
-        ) : undefined
-      }
       footer={
         <Link href={appRoutes.home.path} prefetch={false} className={linkStyle}>
           Back to our day

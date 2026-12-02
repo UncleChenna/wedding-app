@@ -5,7 +5,7 @@ import { DeviceRenameForm } from "./device-rename-form";
 
 const roleLabel = Object.fromEntries(STAFF_ROLE_OPTIONS.map((o) => [o.value, o.label]));
 
-/** Registered scanner and board devices, each renameable (TICKET-064). Access is checked by the page. */
+/** Registered scanner and board devices, each renameable. The page checks access. */
 export function AdminDevices({ devices }: { devices: AdminDevice[] }) {
   return (
     <section aria-labelledby="staff-devices" className="mt-16">

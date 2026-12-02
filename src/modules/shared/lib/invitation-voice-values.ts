@@ -1,4 +1,4 @@
-/** Plain values, free of Zod, so browser code can import them without shipping the validator. */
+/** Plain values without Zod, for browser code. */
 export const invitationVoices = ["warm", "playful", "formal"] as const;
 export const defaultInvitationVoice = "warm" as const;
 export type InvitationVoice = (typeof invitationVoices)[number];

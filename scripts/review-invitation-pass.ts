@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 import { spawnSync } from "node:child_process";
-// Isolated review only. Keys exist only in this process and its local test server.
+// Review only; keys stay in this process and its test server.
 const missingKeys = process.argv.includes("--missing-keys");
 const pair = generateKeyPairSync("ed25519");
 const result = spawnSync(

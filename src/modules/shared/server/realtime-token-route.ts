@@ -5,7 +5,7 @@ import { mintStationToken } from "./realtime-token";
 import { realtimeTokenResponse } from "./realtime-token-response";
 import { currentStaffDevice } from "./staff-cookies";
 
-/** Live staff, device, credential and event-expiry checks run on every token request. */
+/** Staff, device, credential and expiry checks on every request. */
 export function postRealtimeToken(station: Station) {
   return realtimeTokenResponse(station, {
     authorize: async () => (await currentStaffDevice(station))?.device.id ?? null,

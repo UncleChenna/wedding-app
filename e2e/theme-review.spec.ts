@@ -9,10 +9,7 @@ function toHex(rgb: string): string {
   return `#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/**
- * UI review regressions for /dev/theme in every preset (TICKET-021): keyboard focus is
- * visible at 3:1 on each theme's page, and long guest names wrap at phone width.
- */
+/** /dev/theme in every preset: focus visible at 3:1 and long names wrap on phones. */
 test.describe("theme review on /dev/theme @smoke", () => {
   test.use({ viewport: { width: 375, height: 812 } });
   test.skip(({ isMobile }) => !isMobile, "Phone-width review runs in the mobile project");

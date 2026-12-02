@@ -39,14 +39,14 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
-      // Committed baselines compared on CI's Linux runner (TICKET-135); 1x density keeps them small.
+      // Baselines compared on CI's Linux runner; 1x density keeps them small.
       name: "regression",
       testMatch: /regression\/.*\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], deviceScaleFactor: 1 },
     },
   ],
   webServer: {
-    // Opt in only this loopback test server; deployments and ordinary pnpm start stay closed.
+    // Only this loopback test server opts in.
     env: { ENABLE_LOCAL_PREVIEWS: "1" },
     command: useDevServer ? `pnpm dev --port ${PORT}` : `pnpm start --port ${PORT}`,
     url: baseURL,

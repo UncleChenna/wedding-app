@@ -24,9 +24,8 @@ const log = createLogger({ module: "admin-menu" });
 const idSchema = z.uuid();
 
 /**
- * Every action checks admin access itself: the page layout and request proxy are not enough on
- * their own for a Server Action. Expected problems come back as messages; database errors are
- * logged without details and shown as a retryable failure.
+ * Each action checks admin access itself. Expected problems return messages; DB errors are
+ * logged without details and shown as retryable.
  */
 async function guarded(run: () => Promise<MenuFormState>): Promise<MenuFormState> {
   try {

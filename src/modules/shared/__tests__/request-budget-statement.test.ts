@@ -11,10 +11,7 @@ const budget = {
   windowSeconds: 60,
 };
 
-/**
- * TICKET-258: the decision is one statement, never a transaction held across app round trips.
- * A held transaction made every request queue on the shared row and exhausted the pool.
- */
+/** One statement, never a transaction held across round trips (that queued requests and exhausted the pool). */
 function fakeDatabase(results: unknown[][]) {
   const execute = vi.fn(async () => results.shift() ?? []);
   const transaction = vi.fn(async () => {
@@ -35,7 +32,6 @@ describe("consumeRequestBudget", () => {
       retryAfterSeconds: 0,
     });
     expect(transaction).not.toHaveBeenCalled();
-    // Expired-row cleanup, then the single upsert that decides.
     expect(execute).toHaveBeenCalledTimes(2);
   });
 

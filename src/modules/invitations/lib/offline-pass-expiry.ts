@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Private guest copies expire at venue-local midnight, retentionDays after the event. */
+/** Private copies expire at venue-local midnight, retentionDays after the event. */
 export function offlinePassExpiry(
   eventDate: string,
   timeZone: string | null,
@@ -16,9 +16,7 @@ export function offlinePassExpiry(
   try {
     const target = new Date(`${eventDate}T00:00:00Z`);
     target.setUTCDate(target.getUTCDate() + retentionDays);
-    // Unknown venue zone: expire at the earliest possible local midnight (UTC+14).
-    // This may expire early, never later than the configured calendar retention.
-    // It is not a guessed zone and must not be reused for RSVP or staff authority.
+    // Unknown zone: expire at the earliest local midnight (UTC+14), so never late. Not for RSVP or staff use.
     if (timeZone === null) return new Date(target.getTime() - 14 * 60 * 60 * 1000);
     const format = new Intl.DateTimeFormat("en-US", {
       timeZone,
@@ -46,7 +44,7 @@ export function offlinePassExpiry(
       candidate += correction;
     }
   } catch {
-    /* Unknown zone: online pass remains usable, offline saving is unavailable. */
+    /* Unknown zone: the online pass still works; offline saving doesn't. */
   }
   return null;
 }

@@ -6,7 +6,7 @@ import { invitationTokenSchema } from "../lib/token";
 
 type RecordIdentity = { id: string; status: string; tokenVersion: number };
 
-/** Resolve the private editing credential; never accept a caller-supplied database ID. */
+/** Resolve the private credential; never accept a database id. */
 export async function resolvePassIdentity(
   token: unknown,
   find: (token: string) => Promise<RecordIdentity | null>,

@@ -15,7 +15,7 @@ export interface GuestSnapshotRow {
 }
 export interface GuestSnapshot {
   version: 1 | 2;
-  /** Present only in v2; v1 remains readable but cannot authorize offline queue writes. */
+  /** v2 only; v1 is readable but can't authorize offline writes. */
   actor?: OfflineActor;
   session: string;
   generatedAt: number;
@@ -24,7 +24,7 @@ export interface GuestSnapshot {
   invitations: GuestSnapshotRow[];
 }
 
-/** Self-contained: the worker embeds this exact validator, never a more permissive copy. */
+/** The worker embeds this exact validator. */
 export function parseGuestSnapshot(input: unknown): GuestSnapshot | null {
   const record = (value: unknown): Record<string, unknown> | null =>
     typeof value === "object" && value !== null && !Array.isArray(value)
@@ -148,12 +148,12 @@ export function parseGuestSnapshot(input: unknown): GuestSnapshot | null {
   return input as GuestSnapshot;
 }
 
-/** External server projection validation shares the worker's exact strict contract. */
+/** Server projections use the worker's strict contract. */
 export const guestSnapshotSchema = z.custom<GuestSnapshot>(
   (value) => parseGuestSnapshot(value) !== null,
 );
 
-/** TICKET-169: age is advisory; only the trusted session deadline is a hard expiry. */
+/** Age is advisory; only the session deadline is a hard expiry. */
 export function guestSnapshotFreshness(snapshot: GuestSnapshot, now = Date.now()) {
   const age = Math.max(0, now - snapshot.generatedAt);
   return {

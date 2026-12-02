@@ -10,7 +10,7 @@ const headers = {
   "Referrer-Policy": "no-referrer",
   "X-Robots-Tag": "noindex, nofollow",
 };
-/** 200 events of about 250 bytes each, with room to spare. */
+/** 200 events of ~250 bytes, with headroom. */
 const MAX_BODY_BYTES = 128 * 1024;
 
 type Dependencies = {
@@ -21,7 +21,7 @@ type Dependencies = {
   ) => Promise<{ acks: ScanEventAck[]; revoked: boolean }>;
 };
 
-/** POST /api/checkin/sync: a gate device uploads the scans it made offline (TICKET-173). */
+/** POST /api/checkin/sync: offline scans from a gate device. */
 export async function scanSyncResponse(request: Request, deps: Dependencies): Promise<Response> {
   try {
     const actor = await deps.authorize();
@@ -48,7 +48,7 @@ export async function scanSyncResponse(request: Request, deps: Dependencies): Pr
       return Response.json({ error: "These scans could not be read." }, { status: 400, headers });
 
     const { acks, revoked } = await deps.reconcile(actor, parsed.data.events);
-    // Stored scans stay acknowledged; the rest wait on the device for a signed-in upload.
+    // Stored scans stay acknowledged; the rest wait for a signed-in upload.
     return Response.json({ acks, signedOut: revoked }, { status: 200, headers });
   } catch (error) {
     unstable_rethrow(error);

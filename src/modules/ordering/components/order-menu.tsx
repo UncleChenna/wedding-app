@@ -10,7 +10,7 @@ export function OrderMenu({
 }: {
   menu: MenuLoad;
   table: number;
-  /** Guest ordering is open right now (ORD-7). */
+  /** Guest ordering is open right now. */
   open: boolean;
 }) {
   const items: MenuItem[] = menu.status === "ready" ? menu.items : [];

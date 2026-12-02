@@ -84,7 +84,7 @@ async function renderOrderPage(request: Request, event: PreviewEventDetails) {
   );
 }
 
-/** Native POST/redirect/GET retains no-JavaScript table selection and origin checks. */
+/** POST/redirect/GET keeps no-JS table selection working. */
 export async function selectOrderTable(request: Request) {
   const url = new URL(request.url);
   if (request.headers.get("origin") !== url.origin)
@@ -111,7 +111,7 @@ export async function selectOrderTable(request: Request) {
   return new Response(null, { status: 303, headers });
 }
 
-/** Bound streamed bytes too: Content-Length is optional and cannot be trusted. */
+/** Bound streamed bytes: Content-Length can't be trusted. */
 async function boundedFormBody(request: Request): Promise<string | null> {
   const reader = request.body?.getReader();
   if (!reader) return "";

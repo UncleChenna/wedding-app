@@ -11,10 +11,7 @@ import type { drainOrderAlerts as DrainOrderAlerts } from "../../src/modules/ord
 import type { AlertSender } from "../../src/modules/ordering/server/alert-drain";
 import type { Station } from "../../src/modules/ordering/lib/stations";
 
-/**
- * ADR 0022 against Postgres. The drain sees every pending alert in this local database, so
- * assertions only look at lines for this run's tables.
- */
+/** ADR 0022 against Postgres. The drain sees every pending alert, so assert only on this run's tables. */
 describe.runIf(process.env.RUN_ORDER_ALERT_DB_TESTS === "1")("order alert outbox", () => {
   let sql: Sql;
   let database: Db;
@@ -135,7 +132,6 @@ describe.runIf(process.env.RUN_ORDER_ALERT_DB_TESTS === "1")("order alert outbox
   it("sends the last pending batch on the schedule with no further orders, exactly once", async () => {
     const table = await newTable();
     const id = await order(table);
-    // Traffic stops. The next scheduled ticks still send it, and a later tick never repeats it.
     const first = recorder();
     await drain(database, first.send, later(60));
     expect(first.linesFor([table])).toHaveLength(2);
@@ -167,7 +163,6 @@ describe.runIf(process.env.RUN_ORDER_ALERT_DB_TESTS === "1")("order alert outbox
       { status: "pending", attempts: 1 },
       { status: "pending", attempts: 1 },
     ]);
-    // A failed alert never touches the order, and the next order still goes through.
     expect((await sql`select 1 from orders where id = ${id}`).length).toBe(1);
     await order(await newTable());
     for (let tick = 0; tick < 4; tick++) await drain(database, down.send, later(70 + tick * 10));

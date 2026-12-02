@@ -11,13 +11,10 @@ for (const theme of listThemes()) {
       if (request.resourceType() === "font") fonts.push(request.url());
     });
     await page.setViewportSize({ width: 375, height: 900 });
-    // Boot with the registered Jost-based dark theme, then apply the selected
-    // theme at the root as real active-theme selection does. The preview's
-    // scoped styles alone cannot change the body's inherited font family.
+    // Boot in the Jost dark theme, then apply the selected theme at the root (preview styles can't change the body font).
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto(`/dev/invitation/letter?theme=${theme.id}`);
-    // Install the selected variables before switching the emulated scheme;
-    // otherwise the default light theme briefly requests its own Inter face.
+    // Set variables before switching scheme, or the light theme briefly requests Inter.
     await page.evaluate((vars) => {
       for (const [key, value] of Object.entries(vars))
         document.documentElement.style.setProperty(key, value);
@@ -34,7 +31,6 @@ for (const theme of listThemes()) {
         family,
       ).toBe(true);
     }
-    // Real accented and Igbo text must still request its complete body face.
     const sample = await page
       .getByText("Dear Amara,", { exact: true })
       .evaluate(async (element) => {

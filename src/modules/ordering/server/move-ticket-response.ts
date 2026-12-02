@@ -23,7 +23,7 @@ const refused = {
   not_found: { code: 404, error: "That order isn't on this board any more." },
 } as const;
 
-/** POST /api/<station>/tickets: move one ticket. */
+/** POST /api/<station>/tickets */
 export async function moveTicketResponse(
   station: BoardStation,
   request: Request,

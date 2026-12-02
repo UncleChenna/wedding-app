@@ -8,7 +8,7 @@ export interface CheckboxProps
   label: string;
 }
 
-/** Native checkbox; the whole label row is the 44px tap target. */
+/** The whole label row is the 44px target. */
 export function Checkbox({ label, hint, error, id, className, ...props }: CheckboxProps) {
   const ids = useFieldIds({ id, hint, error });
   return (

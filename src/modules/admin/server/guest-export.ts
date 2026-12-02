@@ -4,7 +4,7 @@ import { db, type Db } from "@/modules/shared/server/db/client";
 import { guests, invitations, menuItems, rsvps, tables } from "@/modules/shared/server/db/schema";
 import type { ExportInvitation } from "../lib/guest-export";
 
-/** Internal read: the download boundary authorizes before calling this query. */
+/** The download boundary authorizes before calling this. */
 export async function readGuestExport(
   database: Pick<Db, "transaction"> = db,
 ): Promise<ExportInvitation[]> {
@@ -13,7 +13,6 @@ export async function readGuestExport(
       const rows = await tx
         .select({
           id: invitations.id,
-          householdName: invitations.householdName,
           status: invitations.status,
           tokenVersion: invitations.tokenVersion,
           side: invitations.side,
@@ -37,7 +36,7 @@ export async function readGuestExport(
           dietaryNotes: guests.dietaryNotes,
         })
         .from(guests)
-        // Legacy meal text may not be a UUID; never cast it. Include unavailable menu items.
+        // Legacy meal text may not be a UUID; never cast it.
         .leftJoin(menuItems, eq(sql<string>`${menuItems.id}::text`, guests.mealChoice))
         .orderBy(desc(guests.isPrimary), asc(guests.createdAt), asc(guests.id));
       const grouped = new Map<string, ExportInvitation["guests"]>();
@@ -56,10 +55,7 @@ export async function readGuestExport(
         const guests = grouped.get(row.id) ?? [];
         return {
           id: row.id,
-          name:
-            row.householdName ||
-            guests.map((guest) => guest.name).join(" & ") ||
-            "Unnamed invitation",
+          name: guests.map((guest) => guest.name).join(" & ") || "Unnamed invitation",
           status: row.status,
           tokenVersion: row.tokenVersion,
           guests,

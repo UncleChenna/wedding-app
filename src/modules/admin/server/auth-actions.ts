@@ -21,7 +21,7 @@ export async function adminSignInAction(
     const allowed = parseAdminEmails(serverEnv.ADMIN_EMAIL_ALLOWLIST);
     const client = await createSupabaseServerClient();
     if (form.get("intent") === "verify") {
-      // Local development only (TICKET-250): swap the shared code for a real one from local Auth.
+      // Local development only: swap the shared code for a real one from local Auth.
       const typed = form.get("code");
       const email = String(form.get("email") ?? "")
         .trim()

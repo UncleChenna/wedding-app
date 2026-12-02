@@ -11,13 +11,12 @@ import {
 import { totp } from "../lib/totp";
 
 /**
- * Server side of the local-only shared sign-in code (TICKET-250). Each helper still completes the
- * real sign-in: Supabase issues a genuine email code or checks a genuine authenticator code, and
- * staff get a real PIN session. Nothing here is reachable unless `isLocalSignInCode` passes.
+ * Server side of the local sign-in code. Each helper completes a real sign-in (genuine Supabase
+ * codes, real PIN sessions) and is unreachable unless `isLocalSignInCode` passes.
  */
 const log = createLogger({ module: "local-sign-in" });
 
-/** True only for the local code, on a fully local setup, opened from localhost. */
+/** Only for the local code, on a fully local setup, from localhost. */
 export async function usesLocalSignInCode(value: unknown): Promise<boolean> {
   const host = (await headers()).get("host");
   const local = isLocalSignInCode(value, process.env, host);
@@ -45,7 +44,7 @@ const DATABASE_HINT =
 
 const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
-/** A one-minute service-role token for the local Auth admin API, signed with the local secret. */
+/** One-minute service-role token for the local Auth admin API. */
 function localServiceToken(secret: string): string {
   const now = Math.floor(Date.now() / 1000);
   const header = encode({ alg: "HS256", typ: "JWT" });
@@ -54,9 +53,9 @@ function localServiceToken(secret: string): string {
   return `${header}.${body}.${signature}`;
 }
 
-/** Asks local Supabase Auth for a real one-time email code for this address, without sending mail. */
+/** Gets a real email code from local Auth without sending mail. */
 export async function localEmailCode(email: string): Promise<string | null> {
-  // Loaded only when the local code is used, so importing this module never reads configuration.
+  // Loaded lazily so importing this module reads no config.
   const [{ serverEnv }, { clientEnv }] = await Promise.all([
     import("./env"),
     import("../lib/env/client"),
@@ -98,7 +97,7 @@ export async function localEmailCode(email: string): Promise<string | null> {
   return failed("email code", "local Supabase Auth returned no code");
 }
 
-/** The current code for one of the signed-in admin's own authenticator factors, read locally. */
+/** Current code for one of the admin's own factors. */
 export async function localAuthenticatorCode(factorId: string): Promise<string | null> {
   let secret: string | null | undefined;
   try {

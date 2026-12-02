@@ -6,7 +6,7 @@ export interface QrGeometry {
   path: string;
 }
 
-/** Pure SVG renderer; encoding stays on the server, including for client-side enrolment forms. */
+/** Pure SVG renderer; encoding stays on the server. */
 export function QrMark({
   geometry,
   label,

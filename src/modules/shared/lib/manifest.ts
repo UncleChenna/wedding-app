@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { installationIcons } from "./pwa-assets";
 import type { Theme } from "@/modules/theming";
 
-/** Only public event identity belongs here, never invitation or staff state. */
+/** Public event identity only. */
 export function buildWeddingManifest(
   coupleNames: readonly [string, string],
   theme: Theme,

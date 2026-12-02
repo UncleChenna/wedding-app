@@ -1,15 +1,16 @@
+import { sql } from "drizzle-orm";
 import "server-only";
 import { asc, desc, eq } from "drizzle-orm";
 import type { Db } from "@/modules/shared/server/db/client";
 import { guests, invitations } from "@/modules/shared/server/db/schema";
 import { manualHouseholdName, searchGuestNames } from "../lib/manual-search";
 
-/** Authenticated callers only. No contact, meal, dietary, invitation-token or note columns. */
+/** Authenticated callers only; no contact, meal, dietary, token or note columns. */
 export async function searchManualGuests(database: Pick<Db, "select">, query: string) {
   const rows = await database
     .select({
       invitationId: invitations.id,
-      householdName: invitations.householdName,
+      householdName: sql<null>`null`,
       name: guests.name,
       isPrimary: guests.isPrimary,
     })

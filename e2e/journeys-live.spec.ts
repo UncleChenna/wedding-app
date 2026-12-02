@@ -111,7 +111,7 @@ test("all production journeys connect, including authenticated sharing", async (
     );
     for (const path of found) visited.add(path);
 
-    // Offline is an automatic worker entry, not a menu page: prove the fallback from a guest route.
+    // Offline is a worker fallback, not a page: prove it from a guest route.
     await page.goto(appRoutes.home.path);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await expect
@@ -139,6 +139,7 @@ test("all production journeys connect, including authenticated sharing", async (
       contentType: "application/json",
     });
   } finally {
+    // Cleanup uses captured cookies, so it runs even if the browser closed.
     try {
       if (ids.length) await db`delete from invitations where id in ${db(ids)}`;
     } finally {

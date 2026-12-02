@@ -19,7 +19,7 @@ test("@smoke public manifest has complete branding and safe launch paths", async
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("application/manifest+json");
   manifestSchema.parse(await response.json());
-  // A deployment must not serve a prerendered manifest indefinitely after a theme change.
+  // The manifest must not stay prerendered after a theme change.
   expect(response.headers()["cache-control"] ?? "").not.toMatch(/immutable|s-maxage=31536000/);
   const ordinary = await response.json();
   const supplied = await request.get(

@@ -9,10 +9,7 @@ const hexToRgb = (hex: string) => {
   return `rgb(${r}, ${g}, ${b})`;
 };
 
-/**
- * Each guest sees the theme that matches their device setting (TICKET-204): Ivory & Gold in
- * light mode, Midnight & Champagne in dark mode, straight from the server HTML.
- */
+/** Light devices get Ivory & Gold, dark devices Midnight & Champagne, straight from the server HTML. */
 test.describe("device colour scheme @smoke", () => {
   const themes = getActiveThemes();
 

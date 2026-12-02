@@ -25,9 +25,8 @@ export type SnapshotCredentialState =
   "current" | "replaced" | "revoked" | "unknown" | "invalid" | "not-attending";
 
 /**
- * Call only after signature verification. "current" certifies the credential version,
- * not admission or remaining seats. Live session/allowance checks remain mandatory.
- * A disconnected device cannot infer a change absent from its last snapshot.
+ * Call after signature verification. "current" certifies the credential version only, not admission
+ * or seats; live session/allowance checks still apply.
  */
 export function snapshotCredentialState(
   payload: GatePassPayload,
@@ -45,7 +44,7 @@ export function snapshotCredentialState(
   return "current";
 }
 
-/** ADR 0020: refresh after five minutes; warn after thirty, with no invented hard expiry. */
+/** ADR 0020: refresh after 5 minutes, warn after 30, no hard expiry. */
 export function snapshotFreshness(snapshot: CredentialSnapshot, now: number) {
   const age = Math.max(0, now - Date.parse(snapshot.generatedAt));
   return {

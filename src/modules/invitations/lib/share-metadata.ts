@@ -20,13 +20,13 @@ export function invitationPreviewCopy(event: PreviewEventDetails) {
   };
 }
 
-/** Public event details only. Never accept an invitation, guest, token or request URL. */
+/** Public event details only; never invitation, guest or token data. */
 export function invitationPreviewMetadata(
   siteUrl: string,
   event: PreviewEventDetails = defaultEventSettings,
 ): Metadata {
   const copy = invitationPreviewCopy(event);
-  // Absolute image URLs need no metadataBase, and a URL object can't be cached by "use cache".
+  // Absolute URLs need no metadataBase, and URL objects can't be cached by "use cache".
   const image = new URL("/invitation-preview", new URL(siteUrl).origin).href;
   return {
     openGraph: {
@@ -44,7 +44,7 @@ export function invitationPreviewMetadata(
   };
 }
 
-/** Equivalent public preview tags for native documents outside Next layouts. */
+/** Same preview tags for native documents outside Next layouts. */
 export function invitationPreviewHtml(siteUrl: string, event: PreviewEventDetails) {
   const copy = invitationPreviewCopy(event);
   const image = new URL("/invitation-preview", new URL(siteUrl).origin).href;

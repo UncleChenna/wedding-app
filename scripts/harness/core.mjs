@@ -17,19 +17,16 @@ export function protectedPath(path) {
     p.endsWith("themes/theme.schema.json")
   );
 }
-/** Drizzle migration output, which `pnpm db:generate` may add to without approval (TICKET-217). */
+/** Drizzle output, which `pnpm db:generate` may add to without approval. */
 export function migrationPath(path) {
   return /^drizzle\//.test(path.replaceAll("\\", "/").replace(/^\.\//, ""));
 }
 
-/**
- * SQL that can lose data or break running code, so it still needs the owner's sign-off even in a
- * generated migration. Comments are ignored; matching is deliberately broad.
- */
+/** SQL that can lose data or break running code; needs owner sign-off. Deliberately broad. */
 export function destructiveSql(sql) {
   const code = sql.replace(/--[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
   return [
-    // Dropping an index or constraint loses no data, so routine schema tidying stays unflagged.
+    // Dropping an index or constraint loses no data.
     /\bdrop\s+(table|column|schema|type|view|materialized\s+view|policy)\b/i,
     /\balter\s+column\b[^;]*\b(type|set\s+data\s+type)\b/i,
     /\btruncate\b/i,

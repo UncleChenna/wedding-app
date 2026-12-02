@@ -21,13 +21,9 @@ import {
 } from "drizzle-orm/pg-core";
 
 /**
- * Database schema (single source of truth). Change it here, then run
- * `pnpm db:generate` to create a migration. Never edit applied migrations.
- *
- * Every table has row-level security enabled with no policies: the browser
- * (Supabase anon/publishable key) cannot read or write anything directly.
- * Server code connects with DATABASE_URL and is the only data path until a
- * feature adds explicit policies.
+ * Database schema. Change it here, then `pnpm db:generate`. Never edit applied migrations.
+ * Every table has RLS with no policies, so the browser key can't read or write anything;
+ * server code via DATABASE_URL is the only data path.
  */
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -37,7 +33,7 @@ const updatedAt = () =>
     .defaultNow()
     .$onUpdate(() => new Date());
 
-/** Private expiring CSV previews; committed rows retain only digest and receipt IDs. */
+/** Private expiring CSV previews; committed rows keep only digest and receipt ids. */
 export const guestImportBatches = pgTable(
   "guest_import_batches",
   {
@@ -62,7 +58,7 @@ const photoBytes = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "bytea",
 });
 
-/** Bounded private invitation assets; original uploads and filenames are never stored. */
+/** Original uploads and filenames are never stored. */
 export const invitationPhotos = pgTable(
   "invitation_photos",
   {
@@ -89,7 +85,7 @@ export const invitationPhotos = pgTable(
   ],
 ).enableRLS();
 
-/** Only this selected design is published; uploaded photos remain private until selected. */
+/** Uploaded photos stay private until selected. */
 export const invitationDesign = pgTable(
   "invitation_design",
   {
@@ -114,7 +110,7 @@ export const invitationDesign = pgTable(
   ],
 ).enableRLS();
 
-/** Ephemeral keyed network counters; no credentials or raw addresses are stored. */
+/** Keyed network counters; no credentials or raw addresses. */
 export const requestBudgets = pgTable(
   "request_budgets",
   {
@@ -169,12 +165,12 @@ export const orderStatus = pgEnum("order_status", [
 
 // ─── Theming ──────────────────────────────────────────────────────────────
 
-/** Themes stored in the DB (future admin theme picker). JSON files remain the default source. */
+/** Themes stored in the DB; JSON files remain the default source. */
 export const themes = pgTable("themes", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   tokens: jsonb("tokens").notNull(),
-  /** Immutable to draft saves; replaced only by an explicit atomic publication. */
+  /** Replaced only by an atomic publication. */
   publishedTokens: jsonb("published_tokens"),
   isActive: boolean("is_active").notNull().default(false),
   createdAt: createdAt(),
@@ -187,20 +183,20 @@ export const staff = pgTable(
   "staff",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    /** Supabase Auth is for admins; PIN-only staff do not need an email account. */
+    /** Supabase Auth is for admins; PIN-only staff need no email. */
     authUserId: uuid("auth_user_id").unique(),
     name: text("name").notNull(),
     email: text("email").unique(),
     role: staffRole("role").notNull(),
-    /** Encoded scrypt parameters, salt and digest. Never a raw PIN. */
+    /** Encoded scrypt parameters, salt and digest. */
     pinHash: text("pin_hash"),
     pinIssuedAt: timestamp("pin_issued_at", { withTimezone: true }),
     pinExpiresAt: timestamp("pin_expires_at", { withTimezone: true }),
     credentialVersion: integer("credential_version").notNull().default(1),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
-    /** E.164, e.g. +2348031234567. Used only for kitchen and bar order alerts (TICKET-086). */
+    /** E.164, e.g. +2348031234567. For kitchen and bar alerts only. */
     whatsappNumber: text("whatsapp_number"),
-    /** Only opted-in kitchen and bar staff receive order alerts (PRD ORD-9). */
+    /** Only opted-in kitchen and bar staff get alerts. */
     alertsOptIn: boolean("alerts_opt_in").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -228,7 +224,7 @@ export const staff = pgTable(
   ],
 ).enableRLS();
 
-/** Stable IDs survive renaming and revocation. Legacy text IDs remain representable. */
+/** Stable ids survive renaming and revocation. */
 export const registeredDevices = pgTable(
   "registered_devices",
   {
@@ -247,12 +243,12 @@ export const registeredDevices = pgTable(
   (t) => [
     check("registered_devices_id_format", sql`${t.id} ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$'`),
     check("registered_devices_name_length", sql`char_length(trim(${t.name})) between 1 and 120`),
-    // Any PIN role. Written as "not admin" so adding a role never needs this literal list.
+    // Any PIN role, written as "not admin".
     check("registered_devices_staff_role", sql`${t.role} <> 'admin'`),
   ],
 ).enableRLS();
 
-/** Anonymous device attempts persist across app instances; no PIN or guest data. */
+/** Device attempts persist across instances; no PIN or guest data. */
 export const staffPinAttempts = pgTable(
   "staff_pin_attempts",
   {
@@ -269,14 +265,16 @@ export const staffPinAttempts = pgTable(
 
 // ─── Invitations ──────────────────────────────────────────────────────────
 
-/** One invitation is the unit of RSVP and gate admission. */
+/** The unit of RSVP and gate admission. */
 export const invitations = pgTable(
   "invitations",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    // Permanent printed identifier; sequence gaps are intentional, never renumber existing cards.
-    cardNumber: integer("card_number").generatedAlwaysAsIdentity().notNull().unique(),
-    // Application inserts use 256 random bits; raw SQL must supply its own secure token.
+    cardNumber: integer("card_number")
+      .generatedAlwaysAsIdentity({ startWith: 151 })
+      .notNull()
+      .unique(),
+    // App inserts use 256 random bits; raw SQL must supply a secure token.
     token: text("token")
       .notNull()
       .unique()
@@ -301,7 +299,7 @@ export const invitations = pgTable(
   ],
 ).enableRLS();
 
-/** Minimal sharing-attempt history; never stores bearer links or recipient contacts. */
+/** Never stores bearer links or recipient contacts. */
 export const invitationShareEvents = pgTable(
   "invitation_share_events",
   {
@@ -347,7 +345,7 @@ export const tables = pgTable(
   (t) => [check("tables_capacity_positive", sql`${t.capacity} > 0`)],
 ).enableRLS();
 
-/** The tables a table host looks after (TICKET-082). Only `host` staff should appear here. */
+/** Tables a host looks after; `host` staff only. */
 export const hostTables = pgTable(
   "host_tables",
   {
@@ -375,7 +373,7 @@ export const guests = pgTable(
     name: text("name").notNull(),
     email: text("email"),
     phone: text("phone"),
-    /** The named invitee (false for tag-alongs added by the household). */
+    /** False for tag-alongs. */
     isPrimary: boolean("is_primary").notNull().default(false),
     mealChoice: text("meal_choice"),
     dietaryNotes: text("dietary_notes"),
@@ -393,7 +391,6 @@ export const guests = pgTable(
   ],
 ).enableRLS();
 
-/** One RSVP per invitation. */
 export const rsvps = pgTable(
   "rsvps",
   {
@@ -419,7 +416,7 @@ export const rsvps = pgTable(
 
 // ─── Gate check-in ────────────────────────────────────────────────────────
 
-/** Canonical admissions; cross-table guards must enforce the current RSVP allowance. */
+/** Canonical admissions; guards enforce the current RSVP allowance. */
 export const admissionCounters = pgTable(
   "admission_counters",
   {
@@ -439,7 +436,7 @@ export const admissionCounters = pgTable(
   ],
 ).enableRLS();
 
-/** Preserve physical reports separately from canonical allocation; never store a PIN or QR. */
+/** Physical reports, separate from canonical allocation. Never a PIN or QR. */
 export const scanEvents = pgTable(
   "scan_events",
   {
@@ -504,7 +501,7 @@ export const scanEvents = pgTable(
   ],
 ).enableRLS();
 
-/** Separate append-only admin resolutions; no arbitrary text or scan evidence mutation. */
+/** Append-only admin resolutions. */
 export const scanResolutionNotes = pgTable(
   "scan_resolution_notes",
   {
@@ -528,7 +525,7 @@ export const scanResolutionNotes = pgTable(
   ],
 ).enableRLS();
 
-/** Admin-reviewed imports retain intent digests, not copied device files or credentials. */
+/** Imports keep intent digests, not device files or credentials. */
 export const scanRecoveryAudits = pgTable(
   "scan_recovery_audits",
   {
@@ -555,7 +552,7 @@ export const scanRecoveryAudits = pgTable(
   ],
 ).enableRLS();
 
-/** Historical guest-level archive, retained unchanged during invitation-level migration. */
+/** Historical guest-level archive, kept unchanged. */
 export const checkIns = pgTable(
   "check_ins",
   {
@@ -566,10 +563,10 @@ export const checkIns = pgTable(
     staffId: uuid("staff_id").references(() => staff.id, {
       onDelete: "set null",
     }),
-    /** When the scan happened on the device (may be earlier than sync time when offline). */
+    /** Device time; earlier than sync time when offline. */
     checkedInAt: timestamp("checked_in_at", { withTimezone: true }).notNull(),
     deviceId: text("device_id"),
-    /** Idempotency key generated on the device, so offline scans can be retried safely. */
+    /** Device-generated idempotency key. */
     clientEventId: uuid("client_event_id").notNull(),
     createdAt: createdAt(),
   },
@@ -587,7 +584,7 @@ export const menuItems = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
     description: text("description"),
-    /** Archived classification retained for pre-migration records. */
+    /** Archived classification for pre-migration records. */
     legacyCategory: legacyMenuCategory("category"),
     category: menuCategory("category_v2").notNull(),
     maxPerOrder: integer("max_per_order").notNull().default(5),
@@ -613,7 +610,7 @@ export const orders = pgTable(
       .notNull()
       .references(() => tables.id, { onDelete: "restrict" }),
     guestName: text("guest_name"),
-    /** Set when staff entered the order from a board for a guest without signal (TICKET-079). */
+    /** Entered by staff from a board. */
     enteredByStaffId: uuid("entered_by_staff_id").references(() => staff.id, {
       onDelete: "set null",
     }),
@@ -625,7 +622,7 @@ export const orders = pgTable(
   (t) => [index("orders_status_created_at_idx").on(t.status, t.createdAt)],
 ).enableRLS();
 
-/** One kitchen/bar projection per guest submission; table limits count orders, not these rows. */
+/** One kitchen/bar projection per submission; limits count orders, not these rows. */
 export const stationOrders = pgTable(
   "station_orders",
   {
@@ -645,7 +642,7 @@ export const stationOrders = pgTable(
   ],
 ).enableRLS();
 
-/** Every status move a board makes, with who, which device and when (ORD-5, TICKET-078). */
+/** Every status move, with who, device and when. */
 export const stationOrderEvents = pgTable(
   "station_order_events",
   {
@@ -703,8 +700,8 @@ export const orderItems = pgTable(
 ).enableRLS();
 
 /**
- * Order alert outbox (ADR 0022): one row per station ticket, written in the order's transaction
- * and drained on a schedule. The message can include a guest's note, so it is never logged.
+ * Order alert outbox (ADR 0022): one row per station ticket, written with the order.
+ * Messages can include a guest's note, so never log them.
  */
 export const orderAlerts = pgTable(
   "order_alerts",
@@ -724,7 +721,7 @@ export const orderAlerts = pgTable(
     createdAt: createdAt(),
   },
   (t) => [
-    // One alert per ticket, so a replayed order can never queue a second message.
+    // One alert per ticket, so a replay can't queue a second.
     uniqueIndex("order_alerts_station_order_key").on(t.stationOrderId),
     index("order_alerts_pending_idx").on(t.status, t.station, t.createdAt),
     index("order_alerts_push_pending_idx").on(t.pushStatus, t.station, t.createdAt),
@@ -734,7 +731,7 @@ export const orderAlerts = pgTable(
   ],
 ).enableRLS();
 
-/** Optional per-device browser subscriptions; no browser database access. */
+/** Optional per-device push subscriptions. */
 export const staffPushSubscriptions = pgTable(
   "staff_push_subscriptions",
   {
@@ -764,7 +761,7 @@ export const staffPushSubscriptions = pgTable(
   ],
 ).enableRLS();
 
-// Event configuration stays a draft until the venue time zone and other details are supplied.
+// Draft until the venue time zone and other details are set.
 export const eventSettings = pgTable(
   "event_settings",
   {
@@ -786,7 +783,7 @@ export const eventSettings = pgTable(
     /** Guests with a printed card RSVP by call or SMS to this number. */
     rsvpPhone: text("rsvp_phone").default("09160665114"),
     dressCode: text("dress_code"),
-    /** The venue router's Wi-Fi, printed on every table card (TICKET-094). */
+    /** Venue Wi-Fi, printed on table cards. */
     wifiName: text("wifi_name"),
     wifiPassword: text("wifi_password"),
     rsvpLockAt: timestamp("rsvp_lock_at", { withTimezone: true }).default(
@@ -838,7 +835,7 @@ export const eventSettings = pgTable(
   ],
 ).enableRLS();
 
-/** Append-only enforcement and runtime privilege revocations live in the custom migration. */
+/** Append-only enforcement and privilege revocations live in the custom migration. */
 export const rsvpChanges = pgTable(
   "rsvp_changes",
   {
@@ -862,7 +859,7 @@ export const rsvpChanges = pgTable(
   ],
 ).enableRLS();
 
-/** Dedicated lifecycle history; capabilities and guest contact data are never recorded. */
+/** Lifecycle history; no capabilities or contact data. */
 export const invitationLifecycleEvents = pgTable(
   "invitation_lifecycle_events",
   {
@@ -892,7 +889,7 @@ export const invitationLifecycleEvents = pgTable(
   ],
 ).enableRLS();
 
-/** Public recovery requests; only the authenticated server admin queue reads them. */
+/** Public recovery requests; only the admin queue reads them. */
 export const invitationLinkRequests = pgTable(
   "invitation_link_requests",
   {

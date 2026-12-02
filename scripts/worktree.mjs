@@ -79,7 +79,6 @@ async function main() {
       if (action !== "new")
         throw new Error("Usage: worktree.sh new <name> | list | remove <name> | prune");
       if (!state[id]) {
-        // The worktree's branch is named after it (a ticket id such as TICKET-123, or any slug).
         const task = { branch: id, path: "" };
         if (existsSync(path))
           throw new Error("Path already exists and is not managed; refusing overwrite.");
@@ -139,8 +138,7 @@ async function main() {
         copyFileSync(source, join(path, ".env.local")); // Never print credentials.
       }
       pnpm(["install", "--frozen-lockfile"], path);
-      // The database is on demand: db:migrate, db:seed and db:reset start this worktree's stack
-      // the first time they need it; --db starts it now.
+      // The database starts on first db:migrate/seed/reset; --db starts it now.
       if (withDatabase) {
         pnpm(["db:start"], path);
         pnpm(["db:migrate"], path);
